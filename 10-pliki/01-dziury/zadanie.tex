@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{10: Pliki i katalogi}{10.1}{plik z dziurami}{A}{15}
+
+\begin{tresc}{10.1}
+Napisz program \kod{./zadanie PLIK N [K...]}, który tworzy plik \kod{PLIK} (albo czyści
+istniejący) o rozmiarze dokładnie \kod{N} bloków po 4096 bajtów. Dane zawierają tylko bloki o
+numerach \kod{K} podanych w argumentach (numerujemy od \kod{0}): blok \kod{K} wypełnij w
+całości literą o kodzie \kod{'A' + K \% 26}. Pozostałych bloków nie zapisuj, mają zostać
+dziurami (czytane dają zera i nie zajmują miejsca na dysku). Na koniec wypisz
+\kod{rozmiar: S B, zajete: Z B}, gdzie \kod{S} to rozmiar pliku, a \kod{Z} to liczba bajtów
+faktycznie zajętych na dysku według metadanych pliku.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie plik.bin 100 0 50
+rozmiar: 409600 B, zajete: 8192 B
+$ od -c plik.bin | head -3
+0000000   A   A   A   A   A   A   A   A   A   A   A   A   A   A   A   A
+*
+0010000  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 5, zadanie 8 (\kod{mkholes} i \kod{st\_blocks}). Tam program był gotowy, tu piszesz go
+sam: \kod{lseek} albo \kod{pwrite} za koniec pliku, \kod{ftruncate} i \kod{fstat}.
+
+\begin{teoria}
+Zapis w miejscu dalszym niż koniec pliku (po \kod{lseek} albo przez \kod{pwrite}) tworzy dziurę:
+bajty pomiędzy czyta się jako zera, ale system plików nie przydziela im bloków.
+\kod{st\_size} to logiczny rozmiar pliku, a \kod{st\_blocks} to liczba zajętych jednostek po
+\textbf{512 bajtów} (niezależnie od \kod{st\_blksize}, które jest rozmiarem bloku dla wydajnego
+I/O).
+
+Sam \kod{lseek} za koniec niczego nie zmienia, dopóki nic nie zapiszesz. Żeby plik kończył się
+dziurą, ustaw rozmiar przez \kod{ftruncate(fd, N * 4096)}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Bez \kod{O\_TRUNC} stary, dłuższy plik zostawi w ,,dziurach'' swoje dane.
+  \item \kod{st\_blocks} bywa większe niż liczba bloków z danymi (metadane, bloki pośrednie,
+        prealokacja). Na niektórych systemach plików jest ostateczne dopiero po zapisie na
+        dysk: przed \kod{fstat} możesz wywołać \kod{fsync}.
+  \item Typy: \kod{off\_t} i \kod{blkcnt\_t} wypisuj przez rzutowanie na \kod{long long}
+        i \kod{\%lld}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Zawartość pliku (dane i zera), rozmiar, zgodność wypisanego \kod{Z} z \kod{stat -c \%b},
+czy plik jest rzadki (o ile system plików robi dziury), dziura na końcu, czyszczenie
+istniejącego pliku.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{open(PLIK, O\_WRONLY | O\_CREAT | O\_TRUNC, 0644)}.
+  \item Dla każdego \kod{K}: \kod{memset(buf, 'A' + K \% 26, 4096);
+        pwrite(fd, buf, 4096, K * 4096);}
+  \item \kod{ftruncate}, \kod{fstat}, \kod{printf(..., (long long)sb.st\_size,
+        (long long)sb.st\_blocks * 512)}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{lseek}{2} (dziury), \man{pwrite}{2}, \man{ftruncate}{2}, \man{fstat}{2},
+\man{stat}{3type} albo \man{inode}{7} (\kod{st\_blocks}).
+\end{document}

@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{8: Multipleksowanie wejścia}{8.1}{dwa źródła}{A}{20}
+
+\begin{tresc}{8.1}
+Napisz program, który bez używania \kod{sleep} i pokrewnych, a także bez aktywnego czekania,
+czyta jednocześnie ze standardowego wejścia i z nazwanej kolejki fifo \kod{kanal}, która
+istnieje już w bieżącym katalogu. Do kolejki mogą kolejno pisać różne procesy: każdy otwiera ją,
+zapisuje linię i ją zamyka. Każdą odczytaną porcję danych wypisz od razu na standardowe
+wyjście, poprzedzając ją napisem \kod{[stdin] } albo \kod{[kanal] }. Możesz założyć, że każda
+porcja to jedna linia zakończona znakiem nowej linii. Gdy skończy się standardowe wejście, wypisz
+\kod{koniec} i zakończ program kodem \kod{0}, także wtedy, gdy nikt nie otworzył kolejki do zapisu.
+\wskazowka{Otwórz kolejkę z flagą do zapisu i odczytu.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ mkfifo kanal
+$ (echo ala; sleep 1; echo ma kota; sleep 1) | ./zadanie &
+[stdin] ala
+$ echo hej > kanal
+[kanal] hej
+[stdin] ma kota
+koniec
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+To pierwszy krok do zadania z przykładowego kolokwium (sumowanie liczb z trzech kolejek fifo)
+i do punktu 6 pierwszej pracowni: program czeka naraz na kilka źródeł danych i reaguje na to,
+które jest gotowe, bez \kod{sleep} i bez kręcenia się w pętli.
+
+\begin{teoria}
+\kod{poll(fds, n, timeout)} usypia proces, aż któryś z deskryptorów w tablicy
+\kod{struct pollfd} będzie gotowy (\kod{-1} oznacza czekanie bez limitu). Po powrocie pole
+\kod{revents} mówi, co się stało: \kod{POLLIN} (są dane albo EOF), \kod{POLLHUP} (druga strona
+zamknięta), \kod{POLLERR}. Po \kod{POLLIN} jedno \kod{read} na pewno nie zablokuje.
+
+Kolejka fifo (\kod{mkfifo}) to rura z nazwą w systemie plików. Otwarcie jej tylko do odczytu
+(\kod{O\_RDONLY}) blokuje, aż ktoś otworzy ją do zapisu. Gdy ostatni piszący ją zamknie,
+\kod{read} zwraca \kod{0}, a \kod{poll} od tej pory bez przerwy zgłasza \kod{POLLHUP}: pętla z
+\kod{poll} staje się aktywnym czekaniem. Otwarcie z \kod{O\_RDWR} rozwiązuje oba problemy,
+bo nasz proces sam jest piszącym: \kod{open} nie czeka, a kolejka nigdy nie ma ,,zero
+piszących''.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Nie czytaj przez \kod{fgets}/\kod{scanf}: \kod{stdio} może wczytać do swojego bufora
+        więcej niż jedną linię, a \kod{poll} nie wie o danych w tym buforze. Z \kod{poll}
+        używaj \kod{read}.
+  \item Pisz przez \kod{write} (albo \kod{printf} + \kod{fflush}): stdout prowadzi do pliku,
+        więc \kod{printf} buforuje.
+  \item \kod{poll} z krótkim limitem czasu (np. 10~ms) w pętli to też aktywne czekanie.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Koniec bez żadnego piszącego (zawieszenie na \kod{open}), natychmiastowe wypisywanie, kilku
+kolejnych piszących, zużycie procesora i liczba wybudzeń w czasie bezczynności (także po
+zamknięciu kolejki przez piszącego), stdin z pliku.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{int k = open("kanal", O\_RDWR);} i tablica
+        \kod{struct pollfd p[2] = \{\{0, POLLIN\}, \{k, POLLIN\}\};}.
+  \item Pętla: \kod{poll(p, 2, -1)}, potem dla każdego \kod{i} z ustawionym \kod{revents}:
+        \kod{read}, a gdy \kod{n == 0} na stdin, wypisz \kod{koniec} i zakończ.
+  \item \kod{EINTR} z \kod{poll} to nie błąd: wywołaj je jeszcze raz.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{poll}{2}, \man{fifo}{7}, \man{mkfifo}{3}, \man{open}{2} (\kod{O\_RDWR}),
+\man{pipe}{7} (sekcja o zamykaniu końców).
+\end{document}

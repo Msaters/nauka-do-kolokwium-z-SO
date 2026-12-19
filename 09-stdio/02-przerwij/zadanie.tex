@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{9: Buforowanie stdio}{9.2}{przerwij i zapisz}{B}{25}
+
+\begin{tresc}{9.2}
+Napisz program \kod{./zadanie PLIK}, który czyta standardowe wejście i zapisuje je do pliku
+\kod{PLIK} (tworzy go albo czyści), poprzedzając każdą linię jej numerem w postaci \kod{N: }
+(liczymy od \kod{1}; ostatnia linia może nie mieć znaku nowej linii). Do pliku pisz przez
+strumień biblioteki stdio z pełnym buforowaniem i buforem o rozmiarze 1 MiB, tak by nic nie
+trafiało do pliku przed zapełnieniem bufora. Gdy wejście się skończy, wypisz na standardowe
+wyjście \kod{koniec, linii: N} i zakończ program kodem \kod{0}. Program da się przerwać
+sygnałem \kod{SIGINT}: ma wtedy od razu (także w trakcie czekania na dane) zapisać do pliku
+wszystko, co dotąd przeczytał, wypisać \kod{przerwano, linii: N} i zakończyć się kodem
+\kod{130}. W procedurach obsługi sygnałów wolno korzystać tylko z funkcji wielobieżnych.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie wynik.txt
+ala
+ma kota
+^C
+przerwano, linii: 2
+$ cat wynik.txt
+1: ala
+2: ma kota
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 8, zadanie 1: ,,Działanie programu da się przerwać sygnałem SIGINT. Ma on wtedy opróżnić
+wszystkie bufory otwartych strumieni i dopiero wtedy wyjść. Zaproponuj rozwiązanie pamiętając,
+że w procedurach obsługi sygnału nie wolno korzystać z funkcji, które nie są wielobieżne''.
+Tu piszesz to rozwiązanie.
+
+\begin{teoria}
+\kod{fflush}, \kod{fclose}, \kod{exit} i \kod{printf} nie są wielobieżne: jeśli sygnał
+przerwie program w środku \kod{fprintf}, struktura \kod{FILE} jest w połowie zmieniona, a
+wywołanie \kod{fflush} z procedury obsługi może zapisać śmieci albo się zakleszczyć. Bezpiecznie
+jest wyjść z \kod{\_exit} (wielobieżne), ale wtedy bufor przepada.
+
+Rozwiązanie: procedura obsługi niczego nie wypisuje, a o sygnale dowiaduje się zwykły kod. Dwa
+sposoby:
+\begin{itemize}
+  \item \kod{SIGINT} zablokowany i odbierany przez \kod{signalfd} w \kod{poll} razem ze stdin
+        (jak w 8.4). Bez wyścigu, bez \kod{EINTR}.
+  \item Procedura ustawia flagę \kod{volatile sig\_atomic\_t}, \kod{sigaction} \textbf{bez}
+        \kod{SA\_RESTART}: \kod{read} albo \kod{fgets} wraca z błędem \kod{EINTR}, pętla
+        sprawdza flagę. Działa, ale ma mały wyścig między sprawdzeniem flagi a wejściem do
+        \kod{read}.
+\end{itemize}
+Potem w zwykłym kodzie: \kod{fclose(f)} (opróżnia bufor), komunikat, \kod{return 130}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Z \kod{SA\_RESTART} (albo z \kod{signal}, które w glibc go ustawia) \kod{fgets} po
+        sygnale czeka dalej i program reaguje dopiero po następnej linii.
+  \item Kod \kod{130} = 128 + numer \kod{SIGINT} (2): tak powłoka raportuje proces zabity
+        przez \kod{SIGINT}, a programy, które same obsłużyły \kod{SIGINT}, zwyczajowo kończą się
+        tym kodem.
+  \item Numeruj linie bajt po bajcie (flaga ,,jestem na początku linii''): wtedy nie potrzebujesz
+        bufora na linię, a ostatnia linia bez \kod{'\textbackslash n'} działa sama.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Wynik po EOF, plik pusty przed końcem (bufor 1 MiB), natychmiastowa reakcja na \kod{SIGINT} w
+czasie czekania na dane, kompletny plik po \kod{SIGINT} (także ok. 800~KB, gdy część bufora
+już poszła na dysk), kody \kod{0} i \kod{130}.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{FILE *f = fopen(argv[1], "w"); setvbuf(f, NULL, \_IOFBF, 1 << 20);}
+  \item \kod{sigprocmask(SIG\_BLOCK, ...)} + \kod{signalfd} + \kod{poll} na
+        \kod{\{0, sfd\}}, jak w zadaniu 8.4.
+  \item Dane: \kod{read(0, buf, ...)}, potem dla każdego bajtu: \kod{if (at\_start)
+        fprintf(f, "\%ld: ", ++n); fputc(c, f); at\_start = c == '\textbackslash n';}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{signal-safety}{7} (lista funkcji wielobieżnych), \man{sigaction}{2} (\kod{SA\_RESTART}),
+\man{signalfd}{2}, \man{setvbuf}{3}, \man{fclose}{3}.
+\end{document}

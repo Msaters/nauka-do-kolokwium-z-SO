@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{8: Multipleksowanie wejścia}{8.4}{sygnały jako dane}{B}{25}
+
+\begin{tresc}{8.4}
+Napisz program, który bez używania \kod{sleep} i pokrewnych, a także bez aktywnego czekania,
+czyta liczby całkowite ze standardowego wejścia (każda w nowej linii, jednym odczytem możesz
+dostać kilka liczb) i sumuje je, nic przy tym nie wypisując. Po otrzymaniu sygnału
+\kod{SIGUSR1} wypisz od razu linię \kod{|N|S|}, gdzie \kod{N} to liczba odczytanych dotąd
+liczb, a \kod{S} ich suma. Po \kod{SIGUSR2} wyzeruj \kod{N} i \kod{S} i wypisz
+\kod{zerowanie}. Po \kod{SIGINT} wypisz \kod{przerwano |N|S|} i zakończ program kodem
+\kod{1}. Gdy skończy się standardowe wejście, wypisz \kod{koniec |N|S|} i zakończ program
+kodem \kod{0}. Sygnał, który przyjdzie w trakcie czekania na dane, nie może zakończyć programu
+ani spowodować zgubienia danych.
+\wskazowka{Sygnały można odbierać przez deskryptor pliku, tak jak dane.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ mkfifo we; ./zadanie < we &
+$ exec 3> we; printf '5\n3\n' >&3
+$ kill -USR1 %1
+|2|8|
+$ kill -USR2 %1
+zerowanie
+$ echo 7 >&3; exec 3>&-
+koniec |1|7|
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+W pierwszej pracowni program reaguje naraz na dane z rur, czasomierz i sygnały
+(\kod{SIGUSR2} wypisuje linię \kod{|S|K|}, \kod{SIGCHLD} mówi o końcu aplikacji testowej). Tu
+ćwiczysz samą część z sygnałami: zamiast procedury obsługi sygnał staje się kolejnym
+deskryptorem w tablicy \kod{poll}.
+
+\begin{teoria}
+\kod{signalfd(-1, \&mask, 0)} tworzy deskryptor, z którego \kod{read} zwraca strukturę
+\kod{struct signalfd\_siginfo} dla każdego oczekującego sygnału z \kod{mask} (numer w polu
+\kod{ssi\_signo}, nadawca w \kod{ssi\_pid}). Warunek: te sygnały muszą być
+\textbf{zablokowane} przez \kod{sigprocmask(SIG\_BLOCK, \&mask, NULL)}, inaczej zostaną
+obsłużone ,,normalnie'' (np. domyślna akcja \kod{SIGUSR1} zabija proces), zanim trafią do
+deskryptora.
+
+Wtedy cała obsługa dzieje się w zwykłym kodzie, więc wolno używać \kod{printf}, a \kod{poll}
+nie jest przerywany (\kod{EINTR}), bo żadna procedura obsługi się nie wykonuje.
+
+Alternatywa bez \kod{signalfd}: procedura obsługi tylko ustawia flagę
+\kod{volatile sig\_atomic\_t}, \kod{sigaction} bez \kod{SA\_RESTART}, a po \kod{EINTR} z
+\kod{read}/\kod{poll} sprawdzasz flagi. Działa, ale ma wyścig: sygnał, który przyjdzie między
+sprawdzeniem flag a wejściem do \kod{read}, zostanie obsłużony dopiero po następnych danych.
+Z \kod{SA\_RESTART} \kod{read} wznawia się sam i program w ogóle nie zauważy sygnału na czas.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Maska sygnałów jest dziedziczona przez \kod{fork} i \kod{execve}. Jeśli program
+        uruchamia inne programy, przywróć w dziecku pustą maskę przed \kod{exec} (zadanie 8.5).
+  \item Kilka takich samych sygnałów wysłanych szybko może się skleić w jeden (sygnały
+        standardowe nie są kolejkowane).
+  \item \kod{printf} bez \kod{fflush} nie wypisze linii od razu: stdout prowadzi do pliku.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Wejście z pliku i puste, \kod{SIGUSR1} przed danymi i po nich, zerowanie, 20 sygnałów w trakcie
+czekania (program ma działać dalej), \kod{SIGINT} i kod \kod{1}, koniec po EOF, brak aktywnego
+czekania.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{sigemptyset}, \kod{sigaddset} dla trzech sygnałów, \kod{sigprocmask(SIG\_BLOCK,
+        ...)}, \kod{sfd = signalfd(-1, \&mask, 0)}.
+  \item \kod{struct pollfd p[2] = \{\{0, POLLIN\}, \{sfd, POLLIN\}\};}
+  \item Po \kod{POLLIN} na \kod{sfd}: \kod{struct signalfd\_siginfo si; read(sfd, \&si,
+        sizeof si);} i \kod{switch (si.ssi\_signo)}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{signalfd}{2} (jest tam cały przykład), \man{sigprocmask}{2}, \man{sigsetops}{3},
+\man{poll}{2}, \man{signal}{7} (sekcja o dziedziczeniu maski).
+\end{document}

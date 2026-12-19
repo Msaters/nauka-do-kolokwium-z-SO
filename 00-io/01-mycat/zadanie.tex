@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{0: I/O}{0.1}{mycat}{A}{15}
+
+\begin{tresc}{0.1}
+Napisz program, który działa jak uproszczony \kod{cat}: przepisuje na standardowe wyjście
+zawartość plików podanych jako argumenty (w podanej kolejności), a wywołany bez argumentów --
+standardowe wejście aż do jego końca. Pliki mogą być binarne. Do przesyłania danych używaj
+wyłącznie \kod{read} i \kod{write} (bez \kod{stdio}). Jeśli któregoś pliku nie da się otworzyć
+lub przeczytać (np. nie istnieje albo jest katalogiem), wypisz komunikat na standardowe wyjście
+błędu, przejdź do następnego pliku, a na koniec zakończ program kodem \kod{1}. Jeśli wszystko
+się udało, zakończ program kodem \kod{0}.
+\wskazowka{\kod{read} może zwrócić mniej bajtów, niż prosiłeś -- to jeszcze nie koniec pliku.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie a.txt brak.txt b.txt
+Ala ma kota.
+Kot ma Ale.
+brak.txt: No such file or directory          <- to idzie na stderr
+Druga linia pliku b
+$ echo $?
+1
+$ echo test | ./zadanie
+test
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Napisać od zera własną wersję \kod{cat}, używając wyłącznie wywołań systemowych
+\man{open}{2}, \man{read}{2}, \man{write}{2} i \man{close}{2}. To fundament wszystkich
+kolejnych zadań: każdy program na kolokwium czyta i pisze przez deskryptory.
+Zadanie jest rozwinięciem zadania 10 z listy 0 (program \kod{2\_cat}).
+
+\begin{teoria}
+Deskryptor pliku to mała liczba całkowita, indeks w tablicy otwartych plików procesu.
+Każdy proces startuje z trzema: \kod{0} (stdin), \kod{1} (stdout), \kod{2} (stderr).
+\kod{open} zwraca najmniejszy wolny numer.
+
+\kod{read(fd, buf, n)} zwraca liczbę \emph{faktycznie} przeczytanych bajtów: może to być mniej
+niż \kod{n} (np. z rury przychodzą dane kawałkami), \kod{0} oznacza koniec pliku (EOF),
+a \kod{-1} błąd (szczegóły w \kod{errno}). Podobnie \kod{write} może zapisać mniej, niż prosiliśmy.
+
+Próba czytania katalogu przez \kod{read} kończy się błędem \kod{EISDIR}, choć samo
+\kod{open(katalog, O\_RDONLY)} się udaje.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{read} zwraca \kod{0} tylko na końcu pliku -- pętla ma się kończyć dopiero wtedy.
+  \item Nie używaj funkcji na napisach (\kod{strlen}, \kod{printf("\%s")}) do danych z pliku:
+        plik binarny zawiera bajty zerowe.
+  \item Zamykaj deskryptory po każdym pliku.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Jeden i kilka plików, czytanie stdin, brakujący plik w środku listy (reszta ma się wypisać,
+kod \kod{1}), katalog jako argument, plik binarny 1~MiB oraz stdin z rury, który przychodzi
+kawałkami. Uruchom: \kod{make test}.
+
+\wskazowki
+\begin{enumerate}
+  \item Napisz najpierw funkcję \kod{int copy\_fd(int fd)}, która kopiuje deskryptor na
+        \kod{STDOUT\_FILENO} w pętli \kod{while ((n = read(fd, buf, sizeof buf)) > 0)}.
+        Wtedy przypadek bez argumentów to po prostu \kod{copy\_fd(0)}.
+  \item Pełny zapis: \kod{write} w pętli, przesuwając wskaźnik o liczbę zapisanych bajtów.
+  \item Błąd \kod{EISDIR} pojawia się przy \kod{read}, nie przy \kod{open} -- sprawdzaj oba.
+  \item Szkielet: \kod{\#include <fcntl.h>} (dla \kod{open}), \kod{<unistd.h>} (dla
+        \kod{read}, \kod{write}, \kod{close}), \kod{<stdio.h>} (dla \kod{perror}).
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{open}{2} (flagi \kod{O\_RDONLY}), \man{read}{2} (sekcja RETURN VALUE),
+\man{write}{2}, \man{close}{2}, \man{perror}{3}, \man{errno}{3}.
+
+\end{document}

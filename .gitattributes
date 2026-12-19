@@ -1,0 +1,6 @@
+# Skrypty i kod zawsze z koncami linii LF (bash nie lubi CRLF), także po klonowaniu na Windowsie.
+* text=auto eol=lf
+*.pdf binary
+*.img binary
+*.bin binary
+*.png binary

@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{8: Multipleksowanie wejścia}{8.2}{suma z kolejek fifo}{B}{25}
+
+\begin{tresc}{8.2}
+Napisz program, który bez używania \kod{sleep} i pokrewnych, a także bez aktywnego czekania,
+nasłuchuje na liczby zapisywane do nazwanych kolejek fifo \kod{1.txt}, \kod{2.txt},
+\kod{3.txt} i oblicza ich sumę. Każda liczba wpisywana będzie do fifo w nowej linii. Po
+odczytaniu liczby wypisz od razu sumę na standardowe wyjście (nie buforuj do czasu odczytania
+następnej liczby). Kolejki istnieją już w bieżącym katalogu, a do każdej z nich mogą kolejno
+pisać różne procesy. Jednym odczytem możesz dostać kilka liczb: po każdej z nich wypisz bieżącą
+sumę w osobnej linii. Suma mieści się w typie \kod{long}. Program działa, dopóki nie zostanie
+zabity.
+\wskazowka{W celu konwersji stringa do inta można użyć funkcji \kod{strtol}.}
+\wskazowka[Wskazówka 2]{Otwórz kolejki z flagą do zapisu i odczytu, tak by nie dostawać
+informacji o braku procesów piszących podczas czekania na dane.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ mkfifo 1.txt 2.txt 3.txt
+$ ./zadanie &
+$ echo 5 > 1.txt
+5
+$ echo 10 > 3.txt
+15
+$ printf '1\n-2\n' > 2.txt
+16
+14
+$ kill %1
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+To jest zadanie 1 z przykładowego kolokwium, uzupełnione tylko o rzeczy, które sprawdzaczka
+może sprawdzić (kilka liczb w jednym odczycie, kolejni piszący, duże liczby). Zrób je po
+zadaniu 8.1 i mierz czas: na kolokwium masz na nie ok. 30 minut razem z czytaniem manuala.
+
+\begin{teoria}
+Trzy kolejki to trzy deskryptory w jednej tablicy \kod{struct pollfd}. Program śpi w
+\kod{poll(p, 3, -1)}, a po obudzeniu obsługuje każdą kolejkę, która ma \kod{POLLIN}.
+
+Dlaczego \kod{O\_RDWR}: otwarcie \kod{O\_RDONLY} czeka na pierwszego piszącego (program
+utknąłby na \kod{1.txt}, choć dane przychodzą do \kod{3.txt}), a po zamknięciu kolejki przez
+ostatniego piszącego \kod{poll} bez przerwy zgłasza \kod{POLLHUP} i pętla kręci się w miejscu.
+Gdy sami trzymamy koniec do zapisu, żadna z tych sytuacji nie nastąpi.
+
+\kod{strtol(s, \&end, 10)} pomija początkowe białe znaki (także \kod{\textbackslash n}),
+czyta liczbę i ustawia \kod{end} za nią. Jeśli \kod{end == s}, liczby już nie ma. Tak w pętli
+przejdziesz po wszystkich liczbach z bufora.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Po \kod{read} dopisz \kod{'\textbackslash 0'} na końcu (bufor o jeden bajt większy),
+        bo \kod{strtol} czyta napis.
+  \item Wypisuj przez \kod{dprintf(1, ...)} albo \kod{printf} + \kod{fflush(stdout)}.
+  \item Liczba może w ogólności przyjść w dwóch kawałkach (np. przy zapisach dłuższych niż
+        \kod{PIPE\_BUF}). Pełne rozwiązanie trzyma osobny bufor na niedokończoną linię dla
+        każdej kolejki. Testy tego nie wymagają, bo każdy zapis to pełne linie.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Natychmiastowe wypisywanie, kolejka, do której nikt jeszcze nie pisał, liczby ujemne, kilka
+liczb w jednym zapisie, sumy większe niż \kod{int}, piszący trzymający kolejkę otwartą, brak
+aktywnego czekania (CPU i liczba wybudzeń), 60 zapisów na przemian do trzech kolejek.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{for (i = 0; i < 3; i++) \{ p[i].fd = open(nazwy[i], O\_RDWR); p[i].events =
+        POLLIN; \}}
+  \item W pętli: \kod{poll}, potem dla każdego \kod{i} z \kod{p[i].revents \& POLLIN}:
+        \kod{n = read(...)}, \kod{buf[n] = 0} i pętla \kod{strtol}.
+  \item Po każdej liczbie: \kod{sum += x; dprintf(1, "\%ld\textbackslash n", sum);}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{poll}{2}, \man{fifo}{7}, \man{open}{2}, \man{strtol}{3}, \man{dprintf}{3}.
+\end{document}

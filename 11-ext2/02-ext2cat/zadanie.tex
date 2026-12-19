@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{11: System plików ext2}{11.2}{ext2cat}{C}{60}
+
+\begin{tresc}{11.2}
+Napisz program \kod{./zadanie OBRAZ /ŚCIEŻKA}, który bez montowania odczytuje funkcją
+\kod{pread} plik o podanej ścieżce bezwzględnej z obrazu systemu plików ext2 (rewizja~1,
+struktury w \kod{ext2.h}). Ścieżkę tłumacz od katalogu głównego (i-węzeł~2), składowa po
+składowej, przeglądając wpisy katalogów. Ścieżka nie zawiera dowiązań symbolicznych poza
+być może ostatnią składową.
+\begin{itemize}
+  \item Dla zwykłego pliku wypisz na standardowe wyjście dokładnie jego zawartość. Obsłuż
+        bloki bezpośrednie, pośrednie, podwójnie i potrójnie pośrednie oraz dziury (adres
+        \kod{0} oznacza blok zer).
+  \item Dla katalogu wypisz jego wpisy (także \kod{.} i \kod{..}) w kolejności z dysku, każdy w
+        osobnej linii w postaci \kod{INO NAZWA}. Pomiń wpisy usunięte.
+  \item Dla dowiązania symbolicznego wypisz \kod{-> CEL}.
+\end{itemize}
+Jeśli ścieżki nie ma w obrazie albo któraś składowa poza ostatnią nie jest katalogiem, zakończ
+program kodem różnym od \kod{0}.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie obraz.img /katalog
+137 .
+2 ..
+138 gleboki
+140 plik.txt
+141 pusty
+$ ./zadanie obraz.img /katalog/plik.txt
+ala ma kota
+$ ./zadanie obraz.img /link
+-> katalog/plik.txt
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Druga pracownia w jednym programie: \kod{ext2\_inode\_read}, \kod{ext2\_blkaddr\_read},
+\kod{ext2\_read}, \kod{ext2\_readdir}, \kod{ext2\_lookup} i \kod{ext2\_readlink}, ale bez bufora
+bloków i bez szablonu. Większe niż zadanie z kolokwium; zrób je po 11.1.
+
+\begin{teoria}
+\textbf{I-węzeł \kod{n}} (od 1!) leży w grupie \kod{(n-1) / s\_inodes\_per\_group} na pozycji
+\kod{(n-1) \% s\_inodes\_per\_group}. Adres: \kod{bg\_inode\_table * bsize + pozycja *
+s\_inode\_size}. Rozmiar i-węzła na dysku bierz z superbloku (128 albo 256), nawet jeśli czytasz
+tylko pierwsze 128 bajtów.
+
+\textbf{Blok \kod{k} pliku.} Niech \kod{P = bsize / 4} (adresów w bloku pośrednim). Dla
+\kod{k < 12} adres to \kod{i\_block[k]}. Dalej \kod{k -= 12}: dla \kod{k < P} jest to pozycja
+\kod{k} w bloku \kod{i\_block[12]}; dalej \kod{k -= P}: dla \kod{k < P*P} najpierw pozycja
+\kod{k / P} w \kod{i\_block[13]}, a w znalezionym bloku pozycja \kod{k \% P}; podobnie potrójnie
+pośredni. Adres \kod{0} na dowolnym poziomie to dziura.
+
+\textbf{Katalog} to plik, którego bloki zawierają wpisy \kod{ext2\_dirent\_t}. Kolejny wpis
+zaczyna się \kod{rec\_len} bajtów dalej (nie \kod{8 + name\_len}: usunięcie wpisu dokleja jego
+miejsce do poprzedniego). \kod{inode == 0} to wpis pusty. Nazwa nie ma \kod{'\textbackslash 0'}:
+porównuj \kod{name\_len} i \kod{memcmp}.
+
+\textbf{Dowiązanie}: cel krótszy niż 60 bajtów jest zapisany w samej tablicy \kod{i\_block}
+(\kod{(char *)in.i\_block}), dłuższy w bloku danych 0, jak zawartość pliku.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Rozmiar pliku to \kod{i\_size}: ostatni blok wypisz tylko do tej długości.
+  \item Porównanie \kod{strncmp(d->name, nazwa, d->name\_len)} przyjmie \kod{plik} jako
+        \kod{plik.txt}. Sprawdź też, że długości są równe.
+  \item \kod{strtok} zmienia napis, a kolejne \kod{//} traktuje jak jedno \kod{/}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Pliki: mały, pusty, w podkatalogach, 116~KB (blok pośredni), 740~KB (podwójnie pośredni),
+z dziurami na różnych poziomach, z i-węzłem w drugiej grupie, z obrazu o blokach 4~KiB i
+i-węzłach 256~B. Katalogi (także na pięciu blokach) porównane z \kod{debugfs}. Szybkie i długie
+dowiązanie. Skasowany wpis, brak pliku, plik w roli katalogu, przedrostek nazwy.
+
+\wskazowki
+\begin{enumerate}
+  \item Funkcje pomocnicze: \kod{read\_inode(ino, \&in)}, \kod{ind(blk, i)} (jeden adres z bloku
+        pośredniego, 0 dla \kod{blk == 0}), \kod{blkaddr(\&in, k)},
+        \kod{read\_fblock(\&in, k, buf)} (zera dla dziury).
+  \item Wpisy katalogu: \kod{for (n = 0; n * bsize < in.i\_size; n++)} czytaj blok i idź po
+        nim \kod{off += d->rec\_len}.
+  \item \kod{lookup}: ten sam przegląd wpisów, zwraca \kod{d->inode} przy pasującej nazwie.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pread}{2}, \man{strtok}{3}, \man{memcmp}{3}, \man{inode}{7} (\kod{S\_ISDIR},
+\kod{S\_ISLNK}). Format ext2 opisują komentarze w \kod{ext2.h}.
+\end{document}

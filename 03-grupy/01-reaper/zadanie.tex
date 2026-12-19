@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{3: Grupy procesów i sieroty}{3.1}{reaper}{B}{25}
+
+\begin{tresc}{3.1}
+Napisz program, w którym proces główny przygarnia osieroconego wnuka. Proces główny ustawia się
+jako \emph{subreaper} i tworzy syna. Syn zakłada nową grupę procesów, tworzy wnuka, który czeka
+na sygnał, po czym od razu kończy się kodem \kod{0}. Proces główny czeka na syna i wypisuje
+\kod{glowny: syn zakonczony (exit 0)}. Następnie, nie znając PID-u wnuka, wysyła mu sygnał
+\kod{SIGINT} i wypisuje \kod{glowny: wyslano SIGINT do grupy syna}. Potem grzebie wszystkie
+swoje dzieci, dla każdego wypisując \kod{glowny: pogrzebano wnuka (signal S)}, a gdy dzieci
+zabraknie -- \kod{glowny: brak dalszych dzieci}, i kończy się kodem \kod{0}.
+Wysyłanie \kod{SIGINT} do procesu głównego oraz \kod{sleep} są zabronione.
+\wskazowka{W rozwiązaniu należy wykorzystać \kod{prctl}, \kod{setpgid}, \kod{pause},
+\kod{waitpid} i \kod{kill}.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie 2>/dev/null
+glowny: syn zakonczony (exit 0)
+glowny: wyslano SIGINT do grupy syna
+glowny: pogrzebano wnuka (signal 2)
+glowny: brak dalszych dzieci
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Napisać od zera program z zadania 7 listy 2: proces główny przygarnia osieroconego wnuka,
+a potem zabija go sygnałem wysłanym do \emph{grupy procesów} i grzebie. Ćwiczysz
+\man{prctl}{2}, \man{setpgid}{2}, \man{kill}{2} z ujemnym argumentem, \man{pause}{2}
+i \man{waitpid}{2}.
+
+\begin{teoria}
+Gdy proces umiera, jego dzieci stają się \emph{sierotami} i jądro przepina je do
+najbliższego przodka oznaczonego jako \emph{subreaper} (\kod{prctl(PR\_SET\_CHILD\_SUBREAPER, 1)}),
+a jeśli takiego nie ma -- do \kod{init}. Od tej chwili \kod{waitpid} w przygarniającym
+procesie może je pogrzebać, bo są jego dziećmi.
+
+Grupa procesów to zbiór procesów, do których można jednym \kod{kill(-pgid, sig)} wysłać
+sygnał. \kod{setpgid(0, 0)} tworzy nową grupę o numerze równym PID wołającego; dzieci
+dziedziczą grupę po \kod{fork}. Dlatego proces główny, który nie zna PID-u wnuka, może go
+zabić, znając tylko PID syna (= numer grupy). Uwaga: \kod{kill(0, sig)} albo
+\kod{kill(-getpgrp(), sig)} trafiłoby także w proces główny.
+
+\kod{pause()} usypia proces do nadejścia dowolnego sygnału, bez aktywnego czekania.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Bez subreapera wnuka przygarnie \kod{init}, a \kod{waitpid(-1)} od razu zwróci
+        \kod{ECHILD} -- test to wykryje.
+  \item Wyścig przy \kod{setpgid}: jeśli rodzic wyśle sygnał do grupy, zanim syn ją założy,
+        sygnał nie trafi. Tu nie grozi, bo rodzic czeka na śmierć syna, ale w powłoce
+        (lista 5, zadanie 2) \kod{setpgid} woła się w obu procesach.
+  \item Wydruki przed \kod{fork} -- pamiętaj o buforze stdout.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item Syn: \kod{setpgid(0, 0); if (fork() == 0) \{ pause(); \_exit(0); \} \_exit(0);}
+  \item Główny po śmierci syna: \kod{kill(-syn, SIGINT);}
+  \item Pętla grzebania: \kod{while ((pid = waitpid(-1, \&st, 0)) > 0) \{ ... \}}, a po niej
+        \kod{if (errno == ECHILD) ...}
+  \item \kod{\#include <sys/prctl.h>} dla \kod{prctl}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{prctl}{2} (\kod{PR\_SET\_CHILD\_SUBREAPER}), \man{setpgid}{2}, \man{kill}{2} (akapit
+o ujemnym \kod{pid}), \man{pause}{2}, \man{waitpid}{2} (\kod{pid == -1}, błąd \kod{ECHILD}),
+\man{credentials}{7}.
+
+\end{document}

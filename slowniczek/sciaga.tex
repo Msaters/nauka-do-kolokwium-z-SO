@@ -1,0 +1,93 @@
+\documentclass[9pt]{extarticle}
+\usepackage{zadanie}
+\usepackage{multicol}
+\usepackage{needspace}
+\newgeometry{margin=0.8cm}
+\pagestyle{empty}
+\setlength{\parskip}{0.1em}
+\setlength{\columnsep}{0.6cm}
+\renewcommand{\kod}[1]{\texttt{#1}}
+\newcommand{\f}[1]{\par\noindent\textbf{\texttt{#1}}\ }
+\newcommand{\sek}[1]{\par\needspace{4\baselineskip}\vspace{0.35em}\noindent{\color{blue!50!black}\bfseries\large #1}\par\vspace{0.1em}}
+\begin{document}
+\noindent{\bfseries\large Ściąga SO -- funkcje} \hfill {\small błąd: \kod{-1} + \kod{errno}, chyba że napisano inaczej}
+\vspace{0.05em}\hrule
+\begin{multicols}{2}\sloppy
+\sek{I/O na deskryptorach}
+\f{open(path, flags, 0644)} \kod{O\_RDONLY|WRONLY|RDWR}, \kod{O\_CREAT}, \kod{O\_EXCL} (atom.\ blokada), \kod{O\_TRUNC}, \kod{O\_APPEND}, \kod{O\_CLOEXEC}. fifo: \kod{O\_RDWR} = bez czekania i bez \kod{POLLHUP}.
+\f{read(fd, buf, n)} $\to$ ile, \kod{0} = EOF, może mniej niż \kod{n}. Bez \kod{'\textbackslash 0'}.
+\f{write(fd, buf, n)} może mniej (pętla); rura bez czytelnika $\to$ \kod{SIGPIPE}/\kod{EPIPE}. Wielobieżne.
+\f{pread/pwrite(fd, buf, n, off)} bez ruszania pozycji; zapis za końcem = dziura.
+\f{lseek(fd, off, SEEK\_SET|CUR|END)} $\to$ pozycja; pozycja wspólna po \kod{fork}/\kod{dup}.
+\f{ftruncate(fd, len)} rozmiar (wydłuża dziurą). \f{fsync(fd)}
+\f{dup2(old, new)} \kod{new} = kopia \kod{old}; potem \kod{close(old)}.
+\f{fcntl(fd, F\_SETFD, FD\_CLOEXEC)} zamknij przy exec. \kod{F\_GETFL \& O\_ACCMODE}.
+\f{close(fd)} EOF w rurze dopiero po zamknięciu \textbf{wszystkich} końców do zapisu.
+
+\sek{stdio i napisy}
+\f{printf} bufor: terminal liniami, plik/rura \textbf{pełny} $\to$ \kod{fflush(stdout)} albo \kod{dprintf(1, ...)}. \kod{\%.*s}, \kod{\%ld}, \kod{\%lld}, \kod{\%u}.
+\f{fflush(stdout)} \textbf{przed fork}. \kod{exit} opróżnia, \kod{\_exit} nie.
+\f{setvbuf(f, buf, \_IONBF|\_IOLBF|\_IOFBF, size)} przed 1.~użyciem, bufor \kod{static}.
+\f{fopen/fclose/fdopen/fgets/getline} nie mieszaj stdio z \kod{poll}.
+\f{strtol(s, \&end, 10)} \kod{end == s} $\to$ brak liczby; pętla po buforze.
+\f{snprintf(b, n, ...)} \f{sscanf(l, "read \%ld\%c", \&n, \&c) == 1}
+\f{memchr / memcmp / memmove / memset} \f{perror(s)} na stderr.
+
+\sek{Procesy}
+\f{fork()} dziecko \kod{0}, rodzic PID. Dziedziczy pamięć (bufory!), fd, maskę, obsługę sygnałów.
+\f{waitpid(pid|-1, \&st, 0|WNOHANG)} $\to$ PID / \kod{0} / \kod{-1 ECHILD}. \kod{WIFEXITED}$\to$\kod{WEXITSTATUS}, \kod{WIFSIGNALED}$\to$\kod{WTERMSIG}. Kod sygnału w shellu: 128+S.
+\f{execvp(file, argv)} \kod{argv[0]} nazwa, \kod{NULL} na końcu; wraca tylko przy błędzie $\to$ \kod{\_exit(127)}. Przez exec: fd (bez CLOEXEC), maska, \kod{SIG\_IGN}; handlery $\to$ \kod{SIG\_DFL}.
+\f{setpgid(0,0)} w dziecku i \kod{setpgid(pid,pid)} w rodzicu; \kod{kill(-pgid, s)}.
+\f{prctl(PR\_SET\_CHILD\_SUBREAPER, 1)} wnuki-sieroty trafiają do nas.
+\f{getpid / getppid}
+
+\sek{Sygnały}
+\f{kill(pid, sig)} \kod{pid<-1} grupa, \kod{sig 0} test istnienia.
+\f{sigaction(sig, \&sa, NULL)} \kod{memset 0}; \kod{sa\_handler} | \kod{SIG\_IGN} | \kod{SIG\_DFL}; \kod{SA\_RESTART} (bez: \kod{EINTR}); \kod{SA\_SIGINFO} $\to$ \kod{sa\_sigaction(int, siginfo\_t*, void*)}: \kod{si\_addr}, \kod{si\_code}, \kod{si\_pid}. \kod{signal()} = z \kod{SA\_RESTART}.
+\f{sigemptyset/sigaddset/sigfillset/sigismember}
+\f{sigprocmask(SIG\_BLOCK|UNBLOCK|SETMASK, \&s, \&old)} dziedziczona przez fork i exec.
+\f{sigsuspend(\&old)} atomowo odblokuj + śpij. Wzorzec: blokuj, \kod{while (!flaga) sigsuspend(\&old);}
+\f{alarm(s)} \kod{SIGALRM}. \f{sigsetjmp(env, 1) / siglongjmp(env, v)} przywraca maskę.
+\f{volatile sig\_atomic\_t} w handlerze tylko flagi i funkcje wielobieżne: \kod{write}, \kod{\_exit}, \kod{kill}. NIE: \kod{printf}, \kod{malloc}, \kod{exit}, \kod{fflush}.
+\f{signalfd(-1, \&mask, 0)} sygnały \textbf{zablokowane}! \kod{read} $\to$ \kod{struct signalfd\_siginfo} (\kod{ssi\_signo}, \kod{ssi\_pid}). \kod{SIGCHLD} blokuj przed fork.
+
+\sek{Pamięć}
+\f{mmap(addr, len, prot, flags, fd|-1, 0)} \kod{PROT\_READ|WRITE|EXEC}, \kod{MAP\_PRIVATE|SHARED|ANONYMOUS|FIXED}; błąd = \kod{MAP\_FAILED}.
+\f{mprotect(addr, len, prot) / munmap} adres wyrównany do strony. \kod{SEGV\_MAPERR} brak mapowania, \kod{SEGV\_ACCERR} brak prawa.
+
+\sek{Rury, fifo, gniazda}
+\f{pipe(fd)} \kod{[0]} czyt., \kod{[1]} zapis, ok.\ 64~KiB, zamykaj nieużywane końce.
+\f{mkfifo(path, 0644)} \kod{EEXIST} gdy jest. \kod{O\_RDONLY}: czeka na piszącego, potem \kod{read 0} + ciągły \kod{POLLHUP}.
+\f{socketpair(AF\_UNIX, SOCK\_STREAM, 0, sv)} dwukierunkowe; \f{shutdown(fd, SHUT\_WR)} EOF dla drugiej strony, czytać można dalej.
+
+\sek{poll i czas}
+\f{poll(p, n, ms|-1)} \kod{\{fd, events, revents\}}; \kod{POLLIN} (dane/EOF), \kod{POLLHUP}, \kod{POLLERR}; \kod{fd<0} pomijany; \kod{0} = limit minął; \kod{EINTR} $\to$ ponów. Krótki limit w pętli = busy wait.
+\f{timerfd\_create(CLOCK\_MONOTONIC, 0)} \f{timerfd\_settime(t, 0, \&its, NULL)} \kod{its.it\_interval} okres, \kod{its.it\_value} pierwszy raz (0 = stop); \kod{read} $\to$ \kod{uint64\_t} liczba okresów.
+\f{clock\_gettime(CLOCK\_MONOTONIC, \&ts)} \kod{tv\_nsec < 1e9}; ms = \kod{s*1000 + ns/1000000}.
+
+\sek{Pliki i katalogi}
+\f{stat/fstat/lstat(…, \&sb)} \kod{st\_mode}, \kod{st\_size}, \kod{st\_blocks}$\times$512, \kod{st\_nlink}, \kod{st\_uid/gid}, \kod{st\_rdev} $\to$ \kod{major/minor} (\kod{<sys/sysmacros.h>}). \kod{lstat}: nie idzie za symlinkiem.
+\f{fstatat(dirfd(d), name, \&sb, AT\_SYMLINK\_NOFOLLOW)}
+\f{S\_ISREG/DIR/LNK/CHR/BLK/FIFO/SOCK(m)} \kod{04000} suid, \kod{02000} sgid, \kod{01000} sticky ($s/S$, $t/T$).
+\f{opendir / readdir / closedir / dirfd} \kod{d\_name}; są \kod{.} i \kod{..}; kolejność dowolna.
+\f{readlink(p, buf, n-1)} brak \kod{'\textbackslash 0'}: \kod{buf[r] = 0}.
+\f{getuid / getgid / getgroups(0, NULL)} liczba grup dod. (bez gwarancji \kod{getgid}).
+\f{getpwuid(u)->pw\_name / getgrgid(g)->gr\_name} \kod{NULL} gdy brak.
+\f{access(p, R\_OK|W\_OK|X\_OK)} root: r,w zawsze, x gdy jakiś bit x; właściciel $\to$ tylko bity właściciela; grupa $\to$ grupy; reszta. TOCTTOU.
+\f{chmod/fchmod(…, mode) / umask(m)}  \f{/proc/self/fd/N} readlink = ścieżka.
+
+\sek{ext2}
+SB @1024, \kod{0xEF53}, bs \kod{= 1024<<log}; GDT w bloku \kod{first\_data\_block+1}; ino $n$: grupa \kod{(n-1)/ipg}, poz.\ \kod{(n-1)\%ipg}, \kod{itable*bs + poz*inode\_size}; 12 bezp.\ + pośr.\ (\kod{bs/4}) + 2$\times$ + 3$\times$, 0 = dziura; dirent: \kod{rec\_len}, \kod{name\_len} (bez \kod{'\textbackslash 0'}), \kod{inode 0} pusty; korzeń 2; symlink $<$60 B w \kod{i\_block}.
+
+\sek{Najczęstsze błędy}
+\begin{itemize}[leftmargin=1em,itemsep=0pt,topsep=1pt]
+  \item brak \kod{close(p[1])} w rodzicu $\to$ nigdy EOF; \kod{waitpid} przed czytaniem $\to$ zakleszczenie przy $>$64 KiB
+  \item \kod{printf} bez \kod{fflush} (stdout do pliku) / brak \kod{fflush} przed \kod{fork} $\to$ dublowanie
+  \item fifo \kod{O\_RDONLY} $\to$ wiszące \kod{open} i busy wait na \kod{POLLHUP}
+  \item sygnał niezablokowany przed \kod{fork}/\kod{signalfd} $\to$ zgubiony albo zabija
+  \item maska/\kod{SIG\_IGN} przechodzą przez exec $\to$ przywróć w dziecku
+  \item \kod{EINTR} z \kod{poll}/\kod{read} to nie błąd
+  \item \kod{stat(e->d\_name)} zamiast \kod{fstatat(dirfd, …)}; \kod{readlink} bez \kod{'\textbackslash 0'}
+\end{itemize}
+\end{multicols}
+\end{document}

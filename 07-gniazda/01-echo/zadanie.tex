@@ -1,0 +1,68 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{7: Gniazda lokalne}{7.1}{echo}{B}{20}
+
+\begin{tresc}{7.1}
+Napisz program, który tworzy proces potomny połączony z nim dwukierunkowym gniazdem
+utworzonym przez \kod{socketpair}. Rodzic czyta dane ze standardowego wejścia i przesyła je
+dziecku. Dziecko zamienia w nich małe litery na wielkie i odsyła je rodzicowi, który od razu
+wypisuje je na standardowe wyjście (odpowiedź na linię ma się pojawić, zanim przyjdzie
+następna). Po końcu wejścia rodzic informuje dziecko, że danych już nie będzie, nie zamykając
+gniazda. Dziecko odsyła wtedy jeszcze linię \kod{dziecko: przetworzono N bajtow} i kończy się.
+Rodzic wypisuje wszystko, co dostał, grzebie dziecko i kończy się kodem \kod{0}.
+\wskazowka{Dziecko odsyła dokładnie tyle bajtów, ile dostało.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ printf 'Ala ma kota\nKot ma Ale 123!\n' | ./zadanie
+ALA MA KOTA
+KOT MA ALE 123!
+dziecko: przetworzono 28 bajtow
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 7, zadanie 6 (\kod{mergesort}) używa \man{socketpair}{2} do rozmowy rodzica z dzieckiem.
+Tu ćwiczysz samą komunikację dwukierunkową i zamykanie jednego kierunku.
+
+\begin{teoria}
+\kod{socketpair(AF\_UNIX, SOCK\_STREAM, 0, sv)} tworzy parę połączonych gniazd. W odróżnieniu
+od rury oba końce są dwukierunkowe: co zapiszesz do \kod{sv[0]}, przeczytasz z \kod{sv[1]}
+i odwrotnie. Po \kod{fork} rodzic zostawia sobie \kod{sv[0]}, a dziecko \kod{sv[1]}.
+
+\kod{close} zamyka gniazdo w obu kierunkach. \kod{shutdown(fd, SHUT\_WR)} zamyka tylko
+kierunek ,,ode mnie'': druga strona dostaje EOF przy \kod{read}, ale nadal może do nas
+pisać. Tak rodzic mówi ,,to wszystko'' i odbiera podsumowanie.
+
+Gdyby rodzic najpierw wysłał całe wejście, a dopiero potem czytał, przy dużych danych obaj
+utknęliby z pełnymi buforami gniazda (zakleszczenie). Dlatego odbiera odpowiedź po każdym
+wysłanym kawałku.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{toupper} przyjmuje \kod{int}; rzutuj bajt na \kod{unsigned char}.
+  \item Odpowiedź może przyjść w kilku kawałkach -- czytaj, aż dostaniesz tyle bajtów, ile
+        wysłałeś.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Krótkie i puste wejście, ok. 400~KB danych (zakleszczenie przy złej kolejności), odpowiedź od
+razu po linii, podsumowanie po EOF, pogrzebanie dziecka.
+
+\wskazowki
+\begin{enumerate}
+  \item Dziecko: \kod{while ((n = read(sock, buf, sizeof buf)) > 0) \{ toupper...;
+        write(sock, buf, n); \}}, potem \kod{dprintf(sock, ...)}.
+  \item Rodzic: \kod{read(0)} $\rightarrow$ \kod{write(sock)} $\rightarrow$ pętla
+        \kod{read(sock)} aż do \kod{n} bajtów $\rightarrow$ \kod{write(1)}. Po EOF:
+        \kod{shutdown(sock, SHUT\_WR)} i czytanie do końca.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{socketpair}{2}, \man{unix}{7}, \man{shutdown}{2}, \man{toupper}{3}.
+\end{document}

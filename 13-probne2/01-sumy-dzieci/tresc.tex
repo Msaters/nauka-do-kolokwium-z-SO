@@ -1,0 +1,20 @@
+\begin{tresc}{1}
+Napisz program \kod{./zadanie N PLIK} ($1 \le N \le 64$), który liczy sumę liczb całkowitych
+zapisanych w pliku \kod{PLIK} (jedna w linii, suma i każda suma częściowa mieści się w
+\kod{long}) przy pomocy \kod{N} procesów potomnych działających równocześnie. Dziecko numer
+\kod{i} (od \kod{0}) sumuje liczby z linii o numerach \kod{k} (od \kod{0}) takich, że
+\kod{k \% N == i}, i przekazuje wynik rodzicowi przez rurę. Rodzic tworzy wszystkie dzieci,
+a dopiero potem odbiera wyniki i wypisuje je w kolejności numerów: \kod{dziecko i: S}, a na końcu
+\kod{suma: S}. Rodzic grzebie wszystkie dzieci. Gdy pliku nie da się czytać, program kończy się
+kodem różnym od \kod{0}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ seq 1 10 > liczby.txt
+$ ./zadanie 3 liczby.txt
+dziecko 0: 22
+dziecko 1: 15
+dziecko 2: 18
+suma: 55
+\end{Verbatim}

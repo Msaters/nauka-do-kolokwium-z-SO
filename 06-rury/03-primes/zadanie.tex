@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{6: Rury}{6.3}{primes}{C}{30}
+
+\begin{tresc}{6.3}
+Napisz program \kod{./zadanie N} ($2 \le N \le 100000$), który wypisuje liczby pierwsze
+z przedziału od 2 do $N$, każdą w osobnej linii, w kolejności rosnącej, używając sita
+Eratostenesa na łańcuchu procesów. Proces główny tworzy dwa procesy potomne: generator, który
+wpisuje do rury kolejne liczby od 2 do $N$, oraz pierwszy filtr. Każdy filtr najpierw czyta
+od poprzednika liczbę pierwszą $p$ i ją wypisuje, a następnie kopiuje do następnika (filtra
+tworzonego dopiero wtedy, gdy jest dla niego pierwsza liczba) kolejne liczby, pomijając
+podzielne przez $p$. Liczby przesyłaj binarnie. Program musi działać dla $N = 10000$
+(powstanie wtedy ponad 1200 procesów). Proces główny kończy się kodem \kod{0} po wypisaniu
+wszystkich liczb.
+\wskazowka{Rozwiązania, które nie grzebią umarłych dzieci lub nie zamykają nieużywanych końców
+rur, są uważane za błędne.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie 20
+2
+3
+5
+7
+11
+13
+17
+19
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 8, zadanie 6 (program \kod{primes}), tym razem bez szkieletu. Łączy rury, \kod{fork},
+grzebanie dzieci i pilnowanie, kto trzyma które końce rur.
+
+\begin{teoria}
+Filtr to pętla \kod{while (read(in, \&x, sizeof x) == sizeof x)}. Kończy się dopiero wtedy,
+gdy wszystkie końce do pisania jego rury wejściowej zostaną zamknięte. Dlatego każdy
+proces musi zamknąć te końce rur, których nie używa. Jeśli np. filtr $k+1$ odziedziczy po
+filtrze $k$ jego rurę wejściową i jej nie zamknie, to nic się nie zawiesi. Jeśli jednak
+odziedziczy \emph{koniec do pisania} swojej własnej rury, nigdy nie zobaczy EOF i cały
+łańcuch utknie.
+
+Zakończenie przebiega kaskadą: generator zamyka rurę, filtr 1 dostaje EOF, zamyka rurę do
+filtra 2 i czeka na niego (\kod{waitpid}), filtr 2 dostaje EOF itd. Każdy filtr grzebie
+swojego następnika, więc nie powstają zombie.
+
+Kolejność wydruków jest gwarantowana: filtr $k$ wypisuje $p_k$, zanim utworzy filtr $k+1$.
+Wypisuj jednak bez bufora \kod{stdio} (\kod{dprintf} albo \kod{write}), bo przy \kod{fork}
+niepusty bufor zostałby skopiowany do dziecka.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Funkcja filtra wołana w dziecku nie może wrócić do pętli rodzica: po jej powrocie
+        dziecko robi \kod{\_exit}.
+  \item Zapisy po 4 bajty do rury są atomowe (\kod{PIPE\_BUF}), więc \kod{read} na
+        \kod{sizeof(int)} odczyta całą liczbę.
+  \item 1200 procesów to dużo -- najpierw testuj dla małych $N$.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+$N \in \{2, 10, 100, 1000, 10000\}$, stdout do rury, brak zombie w trakcie działania
+i brak procesów po zakończeniu.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{void filter(int in)}: przeczytaj \kod{p} (jeśli się nie da -- \kod{return}),
+        wypisz, potem pętla po \kod{x}. Przy pierwszym \kod{x} niepodzielnym przez \kod{p}:
+        \kod{pipe(fds); if ((next = fork()) == 0) \{ close(in); close(fds[1]);
+        filter(fds[0]); \_exit(0); \} close(fds[0]);}
+  \item Po pętli: \kod{close(in); if (next != -1) \{ close(fds[1]); waitpid(next, NULL, 0); \}}
+  \item W \kod{main}: generator zamyka \kod{gen[0]}, pierwszy filtr \kod{gen[1]}, rodzic oba.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pipe}{2}, \man{pipe}{7}, \man{fork}{2}, \man{waitpid}{2}, \man{dprintf}{3}.
+\end{document}

@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{4: Sygnały}{4.4}{demand}{C}{30}
+
+\begin{tresc}{4.4}
+Napisz program \kod{./zadanie [STRONA...]}, który obsługuje błędy stron w zakresie adresów od
+\kod{0x10000000} do \kod{0x10010000} (16 stron po 4096 bajtów). Na starcie strony o numerach
+podanych w argumentach (0--15) mapuje jako anonimowe, tylko do odczytu. Następnie czyta ze
+standardowego wejścia adresy szesnastkowo (po jednym w linii), pod każdy zapisuje jeden bajt
+i po udanym zapisie wypisuje \kod{ok 0x<adres>}. Procedura obsługi \kod{SIGSEGV}:
+dla brakującej strony wypisuje \kod{MAPERR 0x<strona>: mapuje strone} i mapuje ją do odczytu
+i zapisu; dla strony tylko do odczytu wypisuje \kod{ACCERR 0x<strona>: odblokowuje zapis}
+i odblokowuje zapis; dla adresu spoza zakresu wypisuje \kod{poza zakresem 0x<adres>} i program
+ma się zakończyć z takim kodem wyjścia, jakby został zabity sygnałem \kod{SIGSEGV}.
+Adresy wypisuj małymi literami, bez zer wiodących. Po końcu wejścia kod \kod{0}.
+\wskazowka{W procedurze obsługi sygnału można używać tylko procedur wielobieżnych.}
+\wskazowka[Wskazówka 2]{Adres i rodzaj błędu znajdziesz w argumencie procedury obsługi
+o typie \kod{siginfo\_t}.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ printf '0x10003fc0\n0x10002010\n0x10010000\n' | ./zadanie 2; echo $?
+MAPERR 0x10003000: mapuje strone
+ok 0x10003fc0
+ACCERR 0x10002000: odblokowuje zapis
+ok 0x10002010
+poza zakresem 0x10010000
+139
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Program \kod{demand} z zadania 8 listy 2, napisany od zera: przechwytywać \kod{SIGSEGV}
+i ,,ręcznie'' obsługiwać błędy stron w wybranym zakresie adresów, mapując brakujące strony
+(\man{mmap}{2}) i odblokowując zapis (\man{mprotect}{2}).
+
+\begin{teoria}
+Procedura zainstalowana z flagą \kod{SA\_SIGINFO} ma postać
+\kod{void h(int sig, siginfo\_t *si, void *uc)}. Dla \kod{SIGSEGV} pole \kod{si->si\_addr}
+to adres, którego dotyczył błąd, a \kod{si->si\_code} mówi, dlaczego:
+\kod{SEGV\_MAPERR} -- pod adresem nic nie jest zmapowane, \kod{SEGV\_ACCERR} -- strona jest,
+ale brak uprawnień (tu: zapis do strony tylko do odczytu).
+
+Gdy procedura obsługi wróci, procesor wykona \emph{ponownie} instrukcję, która spowodowała
+błąd. Jeśli procedura naprawiła mapowanie, zapis się uda. Jeśli przywróci domyślną akcję
+(\kod{SIG\_DFL}) i wróci bez naprawy, ten sam błąd zabije proces sygnałem \kod{SIGSEGV} -- kod
+wyjścia będzie taki, jakby proces zabito (139 w powłoce).
+
+Adres strony to adres wyrównany w dół do 4096: \kod{addr \& \textasciitilde(4096 - 1)}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Zapis rób przez \kod{volatile char *}, żeby kompilator go nie usunął.
+  \item Wydruki z \kod{main} i z procedury obsługi idą na ten sam stdout: ustaw stdout bez
+        bufora (\kod{setvbuf}), inaczej kolejność się pomiesza.
+  \item \kod{mmap} i \kod{mprotect} nie ma na liście funkcji async-signal-safe, ale to
+        zwykłe wywołania systemowe i lista 2 używa ich w procedurze obsługi tak samo.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item Formatowanie hex: zbieraj cyfry \kod{"0123456789abcdef"[x \% 16]} od końca do
+        tablicy, potem przepisz odwrotnie; całą linię złóż w buforze i wypisz jednym
+        \kod{write}.
+  \item Poza zakresem: \kod{signal(sig, SIG\_DFL); return;} -- instrukcja wykona się
+        ponownie i proces zginie.
+  \item MAPERR: \kod{mmap(page, 4096, PROT\_READ|PROT\_WRITE,
+        MAP\_FIXED|MAP\_PRIVATE|MAP\_ANONYMOUS, -1, 0);}
+  \item Czytanie adresów: \kod{fgets} + \kod{strtoul(line, \&end, 16)} (akceptuje
+        przedrostek \kod{0x}).
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{sigaction}{2} (\kod{SA\_SIGINFO}, struktura \kod{siginfo\_t}, kody \kod{SEGV\_*}),
+\man{mmap}{2} (\kod{MAP\_FIXED}, \kod{MAP\_ANONYMOUS}), \man{mprotect}{2},
+\man{signal-safety}{7}, \man{strtoul}{3}.
+
+\end{document}

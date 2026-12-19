@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{0: I/O}{0.2}{sumlines}{B}{20}
+
+\begin{tresc}{0.2}
+Napisz program, który czyta ze standardowego wejścia, wyłącznie przy pomocy \kod{read},
+liczby całkowite zapisane po jednej w linii i po odczytaniu każdej poprawnej linii wypisuje
+od razu sumę wszystkich dotychczas odczytanych liczb (nie buforuj wyjścia do czasu odczytania
+następnej liczby). Liczba może być ujemna i poprzedzona spacjami. Linie puste, z innymi znakami
+po liczbie lub z liczbą spoza zakresu \kod{long} pomiń. Linie mają najwyżej 100 znaków, a
+ostatnia może nie kończyć się znakiem nowej linii. Po końcu wejścia zakończ program kodem
+\kod{0}.
+\wskazowka{W celu konwersji stringa do inta można użyć funkcji \kod{strtol}.}
+\wskazowka[Wskazówka 2]{Jedno wywołanie \kod{read} może zwrócić fragment linii albo kilka
+linii naraz.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ printf '10\n20\nabc\n-5\n  7\n12x\n3' | ./zadanie
+10
+30
+25
+32
+35
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Nauczyć się czytać \emph{linie} z deskryptora przy pomocy \man{read}{2}, zamieniać tekst na
+liczby funkcją \man{strtol}{3} i wypisywać wynik \emph{od razu}, bez buforowania.
+Dokładnie ten kawałek kodu jest potrzebny w przykładowym zadaniu z kolokwium (suma liczb
+z kolejek FIFO) -- tutaj ćwiczysz go osobno.
+
+\begin{teoria}
+\kod{read} nie wie nic o liniach: jednym wywołaniem może zwrócić pół linii, dwie i pół linii
+albo kilka tysięcy linii. Trzeba więc trzymać własny bufor: dopisywać do niego to, co przyszło,
+wycinać z niego wszystkie pełne linie (do \kod{'\textbackslash n'}), a niedokończoną resztę
+przesunąć na początek (\man{memmove}{3}) i czekać na dalsze dane.
+
+Gdy stdout prowadzi do pliku albo rury (a tak jest w sprawdzarce), \kod{printf} buforuje
+\emph{całe bloki} i nic nie wypisze aż do zapełnienia bufora lub końca programu.
+Rozwiązania: \kod{fflush(stdout)} po każdym wypisaniu, \kod{setvbuf}, albo \man{dprintf}{3}
+/ \kod{snprintf}+\kod{write}, które piszą od razu do deskryptora.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{strtol} nie zgłasza błędu przez wartość zwracaną. Poprawność sprawdzasz tak:
+        \kod{endptr != początek} (była jakaś cyfra), \kod{*endptr == '\textbackslash 0'}
+        (nic po liczbie), \kod{errno != ERANGE} (przed wywołaniem ustaw \kod{errno = 0}).
+  \item Bufor z \kod{read} nie jest zakończony znakiem \kod{'\textbackslash 0'}! Zanim
+        przekażesz linię do \kod{strtol}, wstaw \kod{'\textbackslash 0'} w miejsce
+        \kod{'\textbackslash n'}.
+  \item Liczba może przyjść w dwóch kawałkach (\kod{"4"}, potem \kod{"2\textbackslash n"}) --
+        nie wolno przetworzyć \kod{4} od razu.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Poprawne i niepoprawne linie, brak \kod{'\textbackslash n'} na końcu, puste wejście,
+20\,000 linii (linie przecinają granicę bufora), a w trybie interaktywnym: liczba przysłana
+w dwóch kawałkach i to, czy suma pojawia się na stdout \emph{zanim} przyjdzie kolejna dana
+(test wykryje brak \kod{fflush}).
+
+\wskazowki
+\begin{enumerate}
+  \item Struktura: \kod{char buf[4096]; size\_t len = 0;} i pętla
+        \kod{n = read(0, buf + len, sizeof(buf) - 1 - len)}. Po każdym odczycie
+        \kod{len += n}, a następnie pętla po \kod{memchr(start, '\textbackslash n', ...)}.
+  \item Po wycięciu pełnych linii: \kod{len = buf + len - start; memmove(buf, start, len);}
+  \item Funkcja \kod{handle\_line(char *line)} z \kod{strtol} i wypisaniem sumy upraszcza
+        obsługę ostatniej linii bez \kod{'\textbackslash n'} (po pętli: jeśli \kod{len > 0},
+        dopisz \kod{'\textbackslash 0'} i wywołaj ją jeszcze raz).
+  \item Najprostsze wypisanie bez bufora: \kod{dprintf(1, "\%ld\textbackslash n", sum);}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{read}{2}, \man{strtol}{3} (koniecznie przykład w sekcji EXAMPLES i opis \kod{endptr}
+oraz \kod{ERANGE}), \man{memchr}{3}, \man{memmove}{3}, \man{dprintf}{3} (strona
+\kod{printf(3)}), \man{fflush}{3}.
+
+\end{document}

@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{1: Procesy}{1.2}{fileref}{B}{20}
+
+\begin{tresc}{1.2}
+Napisz program \kod{./zadanie PLIK}, który pokazuje, jak procesy współdzielą otwarte pliki.
+Rodzic otwiera \kod{PLIK} i wypisuje \kod{rodzic: pozycja P}. Następnie tworzy dziecko, które
+czyta 4 bajty, wypisuje \kod{dziecko: przeczytalo 'XXXX', pozycja P}, zamyka deskryptor i się
+kończy. Rodzic po zakończeniu dziecka wypisuje \kod{rodzic: pozycja P}, czyta 4 bajty i wypisuje
+\kod{rodzic: przeczytal 'XXXX', pozycja P}. Potem tworzy drugie dziecko, które samo otwiera
+\kod{PLIK} od nowa, czyta 4 bajty i wypisuje \kod{dziecko2: przeczytalo 'XXXX', pozycja P}.
+Na koniec rodzic wypisuje \kod{rodzic: pozycja P} i kończy się kodem \kod{0}.
+\kod{XXXX} to przeczytane bajty, a \kod{P} to pozycja kursora pliku w danym procesie po
+operacji. Nie używaj \kod{sleep}. Gdy pliku nie da się otworzyć, zakończ program kodem \kod{1}.
+\wskazowka{Pozycję kursora można odczytać funkcją \kod{lseek}.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie alfabet.txt          # ABCDEFGHIJKLMNOPQRSTUVWXYZ
+rodzic: pozycja 0
+dziecko: przeczytalo 'ABCD', pozycja 4
+rodzic: pozycja 4
+rodzic: przeczytal 'EFGH', pozycja 8
+dziecko2: przeczytalo 'ABCD', pozycja 4
+rodzic: pozycja 8
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Pokazać programem, że po \man{fork}{2} rodzic i dziecko \emph{współdzielą} otwarty plik
+(a więc i kursor), a osobne \man{open}{2} daje niezależny kursor. To zadanie 9 z listy 1,
+tym razem bez \kod{libcsapp} i z wyjściem, które da się sprawdzić automatycznie.
+
+\begin{teoria}
+W jądrze są trzy poziomy: \emph{tablica deskryptorów} procesu $\rightarrow$
+\emph{otwarty plik} (ang. open file description: kursor, flagi \kod{O\_*}) $\rightarrow$
+i-węzeł. \kod{fork} kopiuje tablicę deskryptorów, ale oba wpisy wskazują \emph{ten sam}
+otwarty plik: \kod{read} w dziecku przesuwa kursor także dla rodzica. \kod{close} w dziecku
+usuwa tylko jego wpis -- plik zostaje otwarty u rodzica. Nowe \kod{open} tworzy nowy otwarty
+plik z własnym kursorem. (APUE 8.3, rys. 3.9.)
+
+Bieżącą pozycję odczytasz przez \kod{lseek(fd, 0, SEEK\_CUR)}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Dane z \kod{read} nie kończą się \kod{'\textbackslash 0'} -- dopisz go przed
+        \kod{printf("\%s")}.
+  \item Wydruki rodzica i dzieci idą na to samo stdout (rura w testach): pamiętaj o buforze
+        przy \kod{fork}. Najprościej na początku \kod{setvbuf(stdout, NULL, \_IONBF, 0)}.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item Pomocnicza funkcja \kod{long pos(int fd) \{ return lseek(fd, 0, SEEK\_CUR); \}}.
+  \item Schemat każdej części: \kod{pid = fork(); if (pid == 0) \{ ...; \_exit(0); \}
+        waitpid(pid, NULL, 0);}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{fork}{2} (akapit o deskryptorach: ,,The child inherits copies of the parent's set of open
+file descriptors\dots''), \man{open}{2} (sekcja o open file description), \man{lseek}{2},
+\man{setvbuf}{3}.
+
+\end{document}

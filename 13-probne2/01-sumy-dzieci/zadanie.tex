@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{2}{sumy w dzieciach}{25}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduły 1, 5 i 6: wiele dzieci, każde ze swoją rurą do rodzica, i współdzielenie (albo nie)
+otwartych plików. Każde dziecko otwiera plik samo po \kod{fork}, więc ma własny kursor i czyta
+cały plik od początku.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Plik otwarty przez rodzica \textbf{przed} \kod{fork} ma jeden wspólny kursor (lista 4,
+        \kod{fileref}): dzieci wyrywałyby sobie kolejne kawałki pliku, a każde ma jeszcze własną
+        kopię bufora \kod{FILE}. Wynik byłby losowy.
+  \item Dziecko \kod{i} dziedziczy końce do czytania rur dzieci \kod{0..i-1}: zamknij je.
+        Nie szkodzą tu poprawności, ale tak trzyma się porządek deskryptorów.
+  \item Czytanie wyniku z rury od razu po \kod{fork} pierwszego dziecka zrobiłoby z programu
+        wersję sekwencyjną. Najpierw utwórz wszystkie dzieci.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+\kod{N} od 1 do 16 (także więcej niż linii), liczby ujemne i większe niż \kod{int}, pusty plik,
+300\,000 linii, pogrzebanie dzieci, brak pliku.
+
+\wskazowki
+\begin{enumerate}
+  \item Pętla: \kod{pipe(p); pid[i] = fork();} w dziecku \kod{fopen}, \kod{fscanf("\%ld")}
+        z licznikiem linii, \kod{dprintf(p[1], "\%ld\textbackslash n", sum); \_exit(0);}
+  \item W rodzicu: \kod{close(p[1]); rd[i] = p[0];}, a po pętli \kod{read} z każdej rury,
+        \kod{strtol}, \kod{waitpid}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{fork}{2}, \man{pipe}{2}, \man{fopen}{3}, \man{fscanf}{3}, \man{waitpid}{2}.
+\end{document}

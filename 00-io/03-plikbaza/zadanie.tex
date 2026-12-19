@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{0: I/O}{0.3}{plikbaza}{C}{30}
+
+\begin{tresc}{0.3}
+Napisz program \kod{./zadanie PLIK}, który otwiera \kod{PLIK} do odczytu i zapisu (tworzy go
+z prawami \kod{0644}, jeśli nie istnieje, ale istniejącego nie czyści), a następnie obsługuje
+polecenia czytane ze standardowego wejścia, po jednym w linii, odpowiadając na każde od razu:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Polecenie & Działanie & Odpowiedź na stdout \\
+\midrule
+\kod{size} & rozmiar pliku w bajtach & \kod{<rozmiar>\textbackslash n} \\
+\kod{read OFF N} & czyta do \kod{N} bajtów od pozycji \kod{OFF} & surowe bajty, potem \kod{\textbackslash n} \\
+\kod{write OFF TEKST} & zapisuje \kod{TEKST} od pozycji \kod{OFF} & \kod{ok <liczba bajtów>\textbackslash n} \\
+\kod{append TEKST} & dopisuje \kod{TEKST} na końcu pliku & \kod{ok <liczba bajtów>\textbackslash n} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\kod{OFF} $\ge 0$, $1 \le$ \kod{N} $\le 4096$; jeśli od \kod{OFF} jest mniej bajtów, \kod{read}
+zwraca tyle, ile jest (za końcem pliku -- sam znak nowej linii). \kod{TEKST} to reszta linii
+po spacji (może zawierać spacje, nie jest pusty). Polecenie nieznane lub z niepoprawnymi
+argumentami zgłoś na stderr i kontynuuj. Po końcu wejścia zakończ program kodem \kod{0};
+brak argumentu lub błąd otwarcia pliku -- kod \kod{1}.
+\wskazowka{Zapis za końcem pliku tworzy w nim dziurę wypełnioną bajtami zerowymi.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie nowy.txt
+size
+0
+write 0 Ala ma kota
+ok 11
+read 4 100
+ma kota
+append !
+ok 1
+read 0 3
+Ala
+foo                    <- na stderr: niepoprawne polecenie
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Połączyć czytanie poleceń linia po linii (zadanie 0.2) z dostępem swobodnym do pliku przez
+\man{lseek}{2}. Format ,,polecenie w linii, odpowiedź od razu'' jest taki sam jak w pierwszej
+pracowni (\kod{read N}, \kod{block CCC N}, \kod{restart}) i często pojawia się w zadaniach
+z kolokwium.
+
+\begin{teoria}
+Każdy otwarty plik ma \emph{kursor} (offset). \kod{read} i \kod{write} zaczynają od kursora
+i przesuwają go o liczbę przetworzonych bajtów. \kod{lseek(fd, off, SEEK\_SET)} ustawia go na
+\kod{off}, a \kod{lseek(fd, 0, SEEK\_END)} na koniec pliku i zwraca nową pozycję, czyli
+rozmiar pliku.
+
+Kursor można ustawić \emph{za} końcem pliku. Zapis w takim miejscu tworzy \emph{dziurę}:
+bajty pomiędzy starym końcem a miejscem zapisu czyta się jako zera, choć nie zajmują
+bloków na dysku (lista 5, zadanie 8, \kod{mkholes}).
+
+Zamiast pary \kod{lseek}+\kod{read} można użyć \man{pread}{2}/\man{pwrite}{2}, które
+przyjmują offset jako argument i nie ruszają kursora.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{O\_TRUNC} wyczyściłby istniejący plik -- tu go nie chcemy.
+  \item Odpowiedź na \kod{read} to surowe bajty (mogą być zerami w dziurze), więc wypisuj je
+        przez \kod{write}, nie przez \kod{printf("\%s")}.
+  \item Każda odpowiedź musi pojawić się na stdout od razu (stdout to rura).
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Wszystkie polecenia na nowym i istniejącym pliku, zawartość pliku na dysku, zapis za końcem
+pliku (dziura z zerami), listę błędnych poleceń (\kod{read -1 5}, \kod{read 0 0},
+\kod{read 0 5000}, \kod{foo}, \kod{write 5}, \dots), natychmiastowość odpowiedzi oraz kody
+wyjścia przy braku argumentu i nieudanym \kod{open}.
+
+\wskazowki
+\begin{enumerate}
+  \item Skopiuj pętlę czytania linii z zadania 0.2 -- zmienia się tylko \kod{handle\_line}.
+  \item Rozpoznawanie: \kod{strcmp(line, "size") == 0},
+        \kod{strncmp(line, "read ", 5) == 0} itd.
+  \item Parsowanie \kod{read OFF N}: \kod{p = line + 5; off = strtol(p, \&end, 10);}
+        sprawdź \kod{end != p \&\& *end == ' '}, potem \kod{p = end + 1} i drugi \kod{strtol},
+        po którym musi być \kod{*end == '\textbackslash 0'}.
+  \item Dla \kod{write OFF TEKST} po pierwszym \kod{strtol} i spacji resztą linii jest tekst:
+        \kod{lseek(fd, off, SEEK\_SET); write(fd, p, strlen(p));}
+  \item Wspólną obsługę błędu najłatwiej zrobić przez \kod{goto bad;} na końcu funkcji.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{open}{2} (\kod{O\_RDWR}, \kod{O\_CREAT}, argument \kod{mode}), \man{lseek}{2}
+(\kod{SEEK\_SET}, \kod{SEEK\_END}, akapit o dziurach), \man{pread}{2}, \man{strtol}{3},
+\man{strncmp}{3}, \man{dprintf}{3}.
+
+\end{document}

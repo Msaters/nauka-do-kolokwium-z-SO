@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{2: exec i środowisko}{2.2}{rownolegle}{B}{25}
+
+\begin{tresc}{2.2}
+Napisz program \kod{./zadanie K} ($1 \le K \le 16$), który czyta ze standardowego wejścia
+polecenia (po jednym w linii; słowa oddzielone spacjami, najwyżej 15 argumentów, puste linie
+pomijamy) i uruchamia je po kolei tak, by jednocześnie działało najwyżej $K$ z nich. Gdy limit
+jest osiągnięty, program czeka na zakończenie dowolnego z działających poleceń i od razu
+uruchamia kolejne. Po zakończeniu każdego polecenia wypisz od razu \kod{[nr] exit W} albo
+\kod{[nr] signal S}, gdzie \kod{nr} to numer polecenia (od 1). Po końcu wejścia poczekaj na
+wszystkie polecenia i zakończ program kodem \kod{0}. Nieudane uruchomienie -- kod \kod{127}.
+\wskazowka{Wynik każdego polecenia ma się pojawić od razu, a nie dopiero na końcu programu.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ printf 'sleep 0.6\nsleep 0.2\nsleep 0.4\n' | ./zadanie 3
+[2] exit 0
+[3] exit 0
+[1] exit 0
+$ printf 'echo a\nfalse\n' | ./zadanie 1
+a
+[1] exit 0
+[2] exit 1
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Zarządzać kilkoma procesami naraz: uruchamiać polecenia ze standardowego wejścia, pilnować
+limitu jednocześnie działających i reagować na zakończenie \emph{dowolnego} dziecka przez
+\man{wait}{2}. To uproszczona wersja \kod{xargs -P}.
+
+\begin{teoria}
+\kod{wait(\&status)} (czyli \kod{waitpid(-1, \&status, 0)}) blokuje się, aż zakończy się
+\emph{którekolwiek} dziecko, i zwraca jego PID. Żeby wiedzieć, które to polecenie, trzeba
+pamiętać pary (PID, numer polecenia).
+
+Gdy rodzic czyta polecenia przez \kod{fgets}, a wynik pisze \kod{printf}-em do rury, jego
+wydruki zostają w buforze, a wyjście dzieci trafia od razu -- kolejność się rozjeżdża.
+Rodzic powinien opróżniać stdout po każdej linii wyniku.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{fgets} zostawia \kod{'\textbackslash n'} na końcu linii -- dodaj go do separatorów
+        \kod{strtok}.
+  \item Tablica dla \kod{execvp} musi kończyć się \kod{NULL}.
+  \item Testy mierzą czas: \kod{4 x sleep 0.5} przy $K=4$ ma trwać ok. 0,5 s,
+        a przy $K=2$ ok. 1 s.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item Trzymaj tablice \kod{pid\_t slot\_pid[16]; int slot\_nr[16];} (0 = wolny slot)
+        i licznik \kod{running}.
+  \item Funkcja \kod{reap\_one()}: \kod{pid = wait(\&st)}, znajdź slot z tym PID-em, wypisz,
+        \kod{fflush(stdout)}, zwolnij slot, \kod{running--}.
+  \item Pętla główna: wczytaj i podziel linię; \kod{if (running == k) reap\_one();} potem
+        \kod{fork} + \kod{execvp}. Po pętli: \kod{while (running > 0) reap\_one();}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{wait}{2}, \man{waitpid}{2}, \man{exec}{3}, \man{fgets}{3}, \man{strtok}{3},
+\man{fflush}{3}.
+
+\end{document}

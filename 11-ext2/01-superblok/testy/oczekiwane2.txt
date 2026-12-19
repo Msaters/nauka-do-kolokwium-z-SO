@@ -1,0 +1,9 @@
+etykieta: drugi
+rozmiar bloku: 4096
+bloki: 1024, wolne: 995
+i-wezly: 128, wolne: 115
+grupy: 4
+grupa 0: bitmapa blokow 2, bitmapa i-wezlow 3, tablica i-wezlow 4, wolne bloki 243, wolne i-wezly 19
+grupa 1: bitmapa blokow 258, bitmapa i-wezlow 259, tablica i-wezlow 260, wolne bloki 250, wolne i-wezly 32
+grupa 2: bitmapa blokow 512, bitmapa i-wezlow 513, tablica i-wezlow 514, wolne bloki 252, wolne i-wezly 32
+grupa 3: bitmapa blokow 770, bitmapa i-wezlow 771, tablica i-wezlow 772, wolne bloki 250, wolne i-wezly 32

@@ -1,0 +1,77 @@
+% Wspolny styl tresci zadan.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{zadanie}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[polish]{babel}
+\RequirePackage{lmodern}
+\RequirePackage[a4paper,margin=2.2cm]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{fancyvrb}
+\RequirePackage{upquote}
+\RequirePackage{enumitem}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{hyperref}
+\RequirePackage{titlesec}
+\RequirePackage{booktabs}
+
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\titleformat{\section}{\large\bfseries\color{blue!40!black}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.3em}
+
+% \c{...} -- kod w tekscie
+\newcommand{\kod}[1]{\texttt{#1}}
+% \man{fork}{2}
+\newcommand{\man}[2]{\texttt{#1(#2)}}
+
+\fvset{fontsize=\small,frame=single,framesep=2mm,rulecolor=\color{black!30}}
+
+% \naglowek{modul}{nr}{tytul}{poziom A/B/C}{czas w minutach}
+\newcommand{\naglowek}[5]{%
+  {\small SO -- przygotowanie do kolokwium \hfill Moduł #1 \quad
+   poziom \textbf{#4} \quad ok. \textbf{#5 min}}\\[-0.4em]
+  \rule{\textwidth}{0.4pt}\\[0.2em]
+  {\Large\bfseries #3}\\[0.1em]
+  {\small Standardowe wyjście błędu jest ignorowane przez testy -- możesz na nim wypisywać
+   komunikaty diagnostyczne. Rozwiązanie piszesz w \kod{zadanie.c}, sprawdzasz \kod{make test}.}
+  \par\vspace{0.6em}}
+
+% \naglowekp{nr zestawu}{tytul}{czas w minutach} -- zadanie z probnego kolokwium
+\newcommand{\naglowekp}[3]{%
+  {\small SO -- przygotowanie do kolokwium \hfill Próbne kolokwium #1 \quad
+   ok. \textbf{#3 min}}\\[-0.4em]
+  \rule{\textwidth}{0.4pt}\\[0.2em]
+  {\Large\bfseries #2}\\[0.1em]
+  {\small Standardowe wyjście błędu jest ignorowane przez testy -- możesz na nim wypisywać
+   komunikaty diagnostyczne. Rozwiązanie piszesz w \kod{zadanie.c}, sprawdzasz \kod{make test}.}
+  \par\vspace{0.6em}}
+
+% Strona tytulowa probnego kolokwium (jak na prawdziwym).
+\newcommand{\kolokwium}[1]{%
+  \begin{center}{\Large Systemy operacyjne}\\[0.3em]
+  Próbne kolokwium #1 (ścieżka przygotowań)\\
+  czas trwania: 150 minut\end{center}
+  \vspace{0.5em}
+  Standardowe wyjście błędu wypisywane przez programy będzie ignorowane w sprawdzaczce, można
+  więc je wykorzystać do wypisywania swoich komunikatów diagnostycznych. Należy jednak uważać, by
+  nie przesadzić i nie spowolnić nadmiernie wykonania programu. Każde zadanie rozwiązujesz w
+  \kod{NN-nazwa/zadanie.c} i sprawdzasz przez \kod{make test} w jego folderze. Dozwolone są tylko
+  manuale (\kod{man}).\par\vspace{1em}}
+
+% Tresc w stylu kolokwium.
+\newenvironment{tresc}[1]{\par\noindent\textbf{Zadanie #1 (10).}\ \ignorespaces}{\par}
+\newcommand{\wskazowka}[2][Wskazówka]{\par\vspace{0.2em}{\small\textit{#1:} #2}\par}
+\newcommand{\materialy}{\clearpage
+  \begin{center}{\Large\bfseries Materiały do nauki}\\[0.2em]
+  {\small (tej części nie będzie na kolokwium)}\end{center}}
+
+\newtcolorbox{uwaga}[1][Na co uważać]{colback=orange!6,colframe=orange!60!black,
+  boxrule=0.5pt,arc=2pt,title={#1},fonttitle=\bfseries\small}
+\newtcolorbox{teoria}[1][Jak to działa]{colback=black!3,colframe=black!50,
+  boxrule=0.5pt,arc=2pt,title={#1},fonttitle=\bfseries\small}
+
+% Wskazowki na osobnej stronie, zeby nie podgladac przypadkiem.
+\newcommand{\wskazowki}{\clearpage\section*{Wskazówki (czytaj dopiero, gdy utkniesz)}}

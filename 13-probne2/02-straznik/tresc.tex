@@ -1,0 +1,19 @@
+\begin{tresc}{2}
+Napisz program \kod{./zadanie T PROGRAM [ARG...]}, który uruchamia \kod{PROGRAM} z podanymi
+argumentami i bez używania \kod{sleep} i pokrewnych, a także bez aktywnego czekania, przepisuje
+od razu na swoje standardowe wyjście wszystko, co \kod{PROGRAM} wypisze na swoje standardowe
+wyjście. Jeśli przez \kod{T} milisekund od ostatnich danych (albo od startu) \kod{PROGRAM} nic nie
+wypisze, wypisz \kod{straznik: cisza przez T ms} i zabij sygnałem \kod{SIGKILL} \kod{PROGRAM}
+oraz wszystkie procesy, które on utworzył. Na koniec wypisz \kod{straznik: kod K} albo
+\kod{straznik: sygnal S}, zależnie od tego, jak zakończył się \kod{PROGRAM}, i zakończ program
+kodem \kod{0}. Jeśli \kod{PROGRAM} nie da się uruchomić, proces potomny kończy się kodem
+\kod{127}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ ./zadanie 500 sh -c 'echo start; sleep 10; echo nigdy'
+start
+straznik: cisza przez 500 ms
+straznik: sygnal 9
+\end{Verbatim}

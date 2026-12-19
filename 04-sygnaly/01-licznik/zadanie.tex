@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{4: Sygnały}{4.1}{licznik}{A}{15}
+
+\begin{tresc}{4.1}
+Napisz program, który po starcie wypisuje \kod{gotowy}, a następnie bez używania \kod{sleep}
+i bez aktywnego czekania zlicza otrzymane sygnały \kod{SIGUSR1}. Po otrzymaniu \kod{SIGUSR2}
+wypisuje od razu \kod{usr1: N}, gdzie \kod{N} to dotychczasowa liczba sygnałów \kod{SIGUSR1}.
+Po otrzymaniu \kod{SIGTERM} wypisuje \kod{koniec: N} i kończy się kodem \kod{0}.
+W procedurach obsługi sygnałów wolno używać tylko funkcji wielobieżnych.
+\wskazowka{\kod{printf} nie jest wielobieżny.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie &
+gotowy
+$ kill -USR1 %1; kill -USR1 %1; kill -USR2 %1
+usr1: 2
+$ kill -TERM %1
+koniec: 2
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Poprawnie obsłużyć sygnały: zainstalować procedury przez \man{sigaction}{2}, czekać na
+sygnał bez aktywnego czekania i bez wyścigu (\man{sigprocmask}{2} + \man{sigsuspend}{2}),
+a całą ,,prawdziwą'' pracę wykonywać poza procedurą obsługi. To punkt 4 pierwszej pracowni
+(licznik i wydruk po \kod{SIGUSR2}).
+
+\begin{teoria}
+Procedura obsługi sygnału może przerwać program w dowolnym miejscu, np. w środku
+\kod{printf}. Dlatego wolno w niej wołać tylko funkcje \emph{async-signal-safe}
+(\man{signal-safety}{7}): \kod{write}, \kod{kill}, \kod{\_exit}\dots{} ale nie \kod{printf}
+ani \kod{malloc}. Typowy wzorzec: procedura tylko ustawia flagę typu
+\kod{volatile sig\_atomic\_t}, a pętla główna ją sprawdza.
+
+Naiwna pętla \kod{while (!flaga) pause();} ma wyścig: sygnał może przyjść między sprawdzeniem
+flagi a \kod{pause()} i program zaśnie na zawsze. Rozwiązanie: zablokować sygnały przez
+\kod{sigprocmask}, a czekać przez \kod{sigsuspend(\&stara\_maska)}, które \emph{atomowo}
+odblokowuje sygnały i usypia proces. Po powrocie maska znów jest zablokowana.
+
+Sygnały standardowe się nie kolejkują: dwa \kod{SIGUSR1} wysłane, gdy pierwszy jeszcze
+czeka na dostarczenie, liczą się jako jeden.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Zablokuj sygnały \emph{przed} wypisaniem \kod{gotowy} -- test wysyła je zaraz potem.
+  \item stdout to rura: bez \kod{fflush}/\kod{setvbuf} wydruki pojawią się dopiero na końcu.
+  \item Test mierzy zużycie CPU przez 1 s bezczynności.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{sigset\_t block, old; sigemptyset(\&block); sigaddset(\&block, SIGUSR1); ...
+        sigprocmask(SIG\_BLOCK, \&block, \&old);}
+  \item \kod{struct sigaction sa = \{0\}; sa.sa\_handler = handler; sigaction(SIGUSR1, \&sa, NULL);}
+        -- jedna procedura dla wszystkich trzech sygnałów, rozróżnia je po argumencie.
+  \item Pętla: \kod{for (;;) \{ sigsuspend(\&old); if (got\_usr2) \{...\} if (got\_term) \{...\} \}}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{sigaction}{2}, \man{sigprocmask}{2}, \man{sigsuspend}{2}, \man{sigsetops}{3}
+(\kod{sigemptyset}, \kod{sigaddset}), \man{signal-safety}{7}, \man{signal}{7}.
+
+\end{document}

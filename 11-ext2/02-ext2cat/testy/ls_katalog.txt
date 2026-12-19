@@ -1,0 +1,5 @@
+137 .
+2 ..
+138 gleboki
+140 plik.txt
+141 pusty

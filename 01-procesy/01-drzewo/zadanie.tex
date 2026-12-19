@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{1: Procesy}{1.1}{drzewo}{A}{15}
+
+\begin{tresc}{1.1}
+Napisz program \kod{./zadanie N} ($1 \le N \le 50$), który wypisuje \kod{start N}, a następnie
+tworzy $N$ procesów potomnych działających jednocześnie. Dziecko numer $i$ ($i = 0, \dots, N-1$)
+kończy się kodem $i^2 \bmod 256$, chyba że $i \bmod 4 = 3$ -- wtedy wysyła samo sobie sygnał
+\kod{SIGUSR1}. Rodzic czeka na dzieci w kolejności ich tworzenia i dla każdego wypisuje
+\kod{dziecko i: exit K} albo \kod{dziecko i: signal S}, a na końcu \kod{koniec} i kończy się
+kodem \kod{0}. Przy złych argumentach zakończ program kodem \kod{1}.
+\wskazowka{Standardowe wyjście będzie przekierowane do pliku lub potoku.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie 5 > wynik.txt; cat wynik.txt
+start 5
+dziecko 0: exit 0
+dziecko 1: exit 1
+dziecko 2: exit 4
+dziecko 3: signal 10
+dziecko 4: exit 16
+koniec
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Utworzyć kilka procesów potomnych przez \man{fork}{2}, odebrać ich status przez
+\man{waitpid}{2} i rozróżnić zakończenie przez \kod{exit} od zabicia sygnałem. Przy okazji
+poznasz pułapkę bufora \kod{stdio} przy \kod{fork} (lista 8, zadanie 1).
+
+\begin{teoria}
+\kod{fork} tworzy kopię procesu: w rodzicu zwraca PID dziecka, w dziecku \kod{0}, przy błędzie
+\kod{-1}. Kopiowana jest cała pamięć, \emph{łącznie z buforem \kod{stdout}}: jeśli przed
+\kod{fork} wypisałeś coś \kod{printf}-em, a stdout prowadzi do pliku lub rury (bufor pełny,
+nie liniowy), to tekst siedzi w buforze i każde dziecko wypisze go jeszcze raz przy
+\kod{exit}. Ratunek: \kod{fflush(stdout)} przed \kod{fork}, a w dziecku \kod{\_exit} zamiast
+\kod{exit} (nie opróżnia buforów).
+
+\kod{waitpid(pid, \&status, 0)} czeka na konkretne dziecko i ,,grzebie'' je (usuwa zombie).
+Status dekodujesz makrami: \kod{WIFEXITED}/\kod{WEXITSTATUS} (normalne zakończenie, kod
+0--255) oraz \kod{WIFSIGNALED}/\kod{WTERMSIG} (zabity sygnałem).
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Dziecko musi zakończyć się w swojej gałęzi \kod{if} -- inaczej wróci do pętli
+        i samo zacznie tworzyć dzieci.
+  \item Testy przekierowują stdout do pliku i do rury: bez \kod{fflush} przed \kod{fork}
+        linia \kod{start} pojawi się wiele razy.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+$N \in \{1, 5, 12, 50\}$ ze stdout do pliku, $N=8$ ze stdout do rury, błędne argumenty.
+
+\wskazowki
+\begin{enumerate}
+  \item Zapamiętuj PID-y w tablicy \kod{pid\_t pid[50]}, żeby potem wołać
+        \kod{waitpid(pid[i], ...)} po kolei.
+  \item W dziecku: \kod{if (i \% 4 == 3) kill(getpid(), SIGUSR1); \_exit(i * i \% 256);}
+  \item Numer \kod{SIGUSR1} na Linuksie x86-64 to 10, ale wypisuj \kod{WTERMSIG(status)},
+        nie stałą.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{fork}{2}, \man{waitpid}{2} (sekcja o makrach \kod{W*}), \man{\_exit}{2}, \man{exit}{3},
+\man{kill}{2}, \man{signal}{7} (tabela akcji domyślnych), \man{fflush}{3}.
+
+\end{document}

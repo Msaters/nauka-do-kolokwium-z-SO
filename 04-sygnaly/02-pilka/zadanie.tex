@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{4: Sygnały}{4.2}{pilka}{B}{25}
+
+\begin{tresc}{4.2}
+Napisz program \kod{./zadanie N R} ($1 \le N \le 20$, $1 \le R \le 100$), w którym procesy grają
+w piłkę przy pomocy sygnału \kod{SIGUSR1}. Proces główny tworzy $N$ dzieci o numerach
+$0, \dots, N-1$ (dziecko 0 jest najstarsze). Każde dziecko czeka na piłkę, a po jej otrzymaniu
+wypisuje \kod{dziecko i: pilka} i podaje ją starszemu bratu; najstarsze podaje ją ojcu. Ojciec
+rozgrywa $R$ rund: wypisuje \kod{rodzic: runda k}, rzuca piłkę najmłodszemu dziecku i czeka,
+aż wróci. Po $R$ rundach wypisuje \kod{rodzic: koniec}, kończy dzieci sygnałem \kod{SIGTERM},
+grzebie je i kończy się kodem \kod{0}. Użycie \kod{sleep} lub podobnych do uszeregowania
+procesów jest zabronione.
+\wskazowka{W rozwiązaniu należy wykorzystać \kod{sigprocmask}, \kod{sigsuspend} i \kod{kill}.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie 3 2
+rodzic: runda 1
+dziecko 2: pilka
+dziecko 1: pilka
+dziecko 0: pilka
+rodzic: runda 2
+dziecko 2: pilka
+dziecko 1: pilka
+dziecko 0: pilka
+rodzic: koniec
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Program \kod{cycle} z zadania 4 listy 3, napisany od zera: procesy podają sobie ,,piłkę''
+sygnałem \kod{SIGUSR1}. Kluczowe jest zablokowanie sygnału \emph{przed} \kod{fork}, żeby
+piłka rzucona do dziecka, które jeszcze nie czeka, nie zabiła go domyślną akcją.
+
+\begin{teoria}
+Domyślna akcja \kod{SIGUSR1} to zakończenie procesu. Dziecko dziedziczy po rodzicu maskę
+sygnałów i procedury obsługi (\man{fork}{2}). Jeśli rodzic zablokuje \kod{SIGUSR1} i ustawi
+procedurę obsługi przed utworzeniem dzieci, to sygnał wysłany do dziecka przed jego
+\kod{sigsuspend} zostanie \emph{oczekujący} (pending) i dostarczony, gdy dziecko zacznie
+czekać. Nic nie ginie i nie trzeba \kod{sleep}.
+
+Procedura obsługi może być pusta: samo dostarczenie sygnału przerywa \kod{sigsuspend}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Dziecko $i$ zna PID-y starszych braci, bo powstało po nich (tablica skopiowana przy
+        \kod{fork}). Ojca znajdzie przez \kod{getppid()}.
+  \item Wydruk przed podaniem piłki dalej -- inaczej linie mogą się zamienić miejscami.
+  \item Test uruchamia program wielokrotnie: wyścig objawia się losowo.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item Na początku: \kod{sigprocmask(SIG\_BLOCK, \{SIGUSR1\}, \&old)} i
+        \kod{sigaction(SIGUSR1, ...)} z pustą procedurą.
+  \item Dziecko: \kod{next = i ? pids[i-1] : getppid(); for (;;) \{ sigsuspend(\&old);
+        printf(...); kill(next, SIGUSR1); \}}
+  \item Rodzic w każdej rundzie: \kod{kill(pids[n-1], SIGUSR1); sigsuspend(\&old);}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{sigprocmask}{2}, \man{sigsuspend}{2}, \man{sigaction}{2}, \man{kill}{2},
+\man{getppid}{2}, \man{fork}{2} (co dziedziczy dziecko: maska i dyspozycje sygnałów).
+
+\end{document}

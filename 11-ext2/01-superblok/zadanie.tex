@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{11: System plików ext2}{11.1}{superblok i grupy}{B}{25}
+
+\begin{tresc}{11.1}
+Napisz program \kod{./zadanie OBRAZ}, który odczytuje funkcją \kod{pread} superblok obrazu
+systemu plików ext2 (rewizja~1) i tablicę deskryptorów grup bloków, a następnie wypisuje:
+\begin{Verbatim}
+etykieta: E
+rozmiar bloku: B
+bloki: N, wolne: F
+i-wezly: N, wolne: F
+grupy: G
+grupa 0: bitmapa blokow X, bitmapa i-wezlow Y, tablica i-wezlow Z, wolne bloki U, wolne i-wezly V
+...
+\end{Verbatim}
+(jedna linia \kod{grupa} dla każdej grupy). Etykieta ma do 16 znaków i nie musi kończyć się
+znakiem \kod{'\textbackslash 0'}. Jeśli plik nie zawiera systemu ext2 (zła liczba magiczna albo
+za krótki plik), nie wypisuj nic na standardowe wyjście i zakończ program kodem różnym
+od~\kod{0}. Struktury dyskowe są opisane w pliku \kod{ext2.h}.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie obraz.img
+etykieta: so-kolokwium
+rozmiar bloku: 1024
+bloki: 8192, wolne: 7121
+i-wezly: 512, wolne: 369
+grupy: 4
+grupa 0: bitmapa blokow 3, bitmapa i-wezlow 4, tablica i-wezlow 5, wolne bloki 1163, ...
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Druga pracownia (,,System plików''), procedura \kod{ext2\_mount}: ,,wczytuje i weryfikuje
+superblok oraz tablicę deskryptorów grup bloków''. Zamiast bufora bloków z szablonu czytasz
+wprost z pliku obrazu przez \kod{pread}. Nagłówek \kod{pliki/ext2.h} jest uproszczoną wersją
+definicji z pracowni; w \kod{zadanie.c} dołącz go przez \kod{\#include "ext2.h"} (Makefile
+dodaje \kod{-Ipliki}).
+
+\begin{teoria}
+Obraz to zwykły plik podzielony na bloki o rozmiarze \kod{1024 << s\_log\_block\_size}.
+Superblok leży \textbf{zawsze} 1024 bajty od początku obrazu, niezależnie od rozmiaru bloku, a
+\kod{s\_magic} musi być równe \kod{0xEF53}.
+
+Bloki od \kod{s\_first\_data\_block} są podzielone na grupy po \kod{s\_blocks\_per\_group}
+(ostatnia może być krótsza), więc grup jest
+$\lceil (\text{\kod{s\_blocks\_count}} - \text{\kod{s\_first\_data\_block}}) /
+\text{\kod{s\_blocks\_per\_group}} \rceil$. Tablica 32-bajtowych deskryptorów grup leży w
+bloku \kod{s\_first\_data\_block + 1}. Dla bloków 1~KiB \kod{s\_first\_data\_block = 1} (blok 0
+to sektor rozruchowy i superblok), a dla większych \kod{0}, bo superblok mieści się w bloku 0.
+
+\kod{pread(fd, \&s, sizeof s, off)} czyta \kod{sizeof s} bajtów spod pozycji \kod{off} wprost do
+struktury, bez \kod{lseek}. Zwraca mniej bajtów, gdy plik się kończy: to też trzeba sprawdzić.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Stała 2048 jako położenie tablicy grup działa dla bloków 1~KiB i 2~KiB, ale nie dla
+        4~KiB (\kod{obraz2.img}). Licz ją ze wzoru.
+  \item Etykietę wypisz przez \kod{printf("\%.16s", ...)}: precyzja ogranicza liczbę znaków,
+        więc brak \kod{'\textbackslash 0'} nie szkodzi.
+  \item Pola mają typy \kod{uint32\_t}/\kod{uint16\_t}: wypisuj je przez \kod{\%u}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Dwa obrazy (bloki 1~KiB z czterema grupami oraz bloki 4~KiB z i-węzłami po 256~B), wyniki
+porównane z \kod{dumpe2fs}; etykieta z 16 znaków; plik z samymi zerami, za krótki plik,
+brak pliku.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{ext2\_super\_t sb; pread(fd, \&sb, sizeof sb, EXT2\_SB\_OFFSET)}, potem
+        sprawdzenie wyniku i \kod{sb.s\_magic}.
+  \item \kod{bsize = 1024u << sb.s\_log\_block\_size;}
+        \kod{gdt = (off\_t)(sb.s\_first\_data\_block + 1) * bsize;}
+  \item Grupa \kod{g}: \kod{pread(fd, \&gd, sizeof gd, gdt + g * sizeof gd)}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pread}{2}, \man{open}{2}, \man{printf}{3} (precyzja dla \kod{\%s}). Format ext2 nie ma
+strony w manualu: wszystko potrzebne jest w komentarzach \kod{ext2.h}.
+\end{document}

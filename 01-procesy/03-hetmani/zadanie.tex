@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{1: Procesy}{1.3}{hetmani}{C}{30}
+
+\begin{tresc}{1.3}
+Napisz program \kod{./zadanie N} ($1 \le N \le 9$), który rozwiązuje problem $N$ hetmanów przy
+pomocy procesów. Mając niekonfliktujące ustawienie hetmanów w wierszach $0, \dots, k-1$,
+proces tworzy $N$ procesów potomnych, z których $j$-ty próbuje postawić hetmana w wierszu $k$
+i kolumnie $j$. Proces, który wykryje konflikt, kończy się; w przeciwnym razie zachowuje się
+jak rodzic dla wiersza $k+1$. Proces, który ustawi wszystkie $N$ hetmanów, wypisuje rozwiązanie
+w jednej linii: kolumny hetmanów w kolejnych wierszach oddzielone spacją (np. \kod{1 3 0 2}).
+Linie mogą pojawić się w dowolnej kolejności, ale nie mogą się przeplatać. Każdy proces musi
+pogrzebać swoje dzieci, a proces główny kończy się (kodem \kod{0}) dopiero, gdy wszystkie
+rozwiązania zostały wypisane. Złe argumenty: kod \kod{1}.
+\wskazowka{Uważaj, żeby nie zaprogramować fork bomby!}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie 4
+1 3 0 2
+2 0 3 1
+$ ./zadanie 8 | wc -l
+92
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Rozwiązać problem $N$ hetmanów drzewem procesów, jak w zadaniu 10 z listy 1, ale bez
+dostarczonej procedury \kod{ndselect}: sam piszesz rekurencję na \kod{fork}, grzebanie dzieci
+i wypisywanie bez przeplotu.
+
+\begin{teoria}
+Każdy proces ,,zna'' poprawne ustawienie pierwszych $k$ hetmanów (tablica \kod{board} została
+skopiowana przy \kod{fork}). Tworzy $N$ dzieci; dziecko $j$ stawia hetmana w wierszu $k$,
+w kolumnie $j$. Jeśli bije on któregoś z poprzednich -- dziecko od razu się kończy.
+W przeciwnym razie staje się rodzicem dla wiersza $k+1$. Proces, który ustawi wszystkie $N$
+hetmanów, wypisuje rozwiązanie.
+
+Wiele procesów pisze na ten sam stdout. Pojedynczy \kod{write} do rury lub pliku o rozmiarze
+do \kod{PIPE\_BUF} jest atomowy, więc linia zapisana \emph{jednym} wywołaniem nie przepleci się
+z innymi. Kilka \kod{printf} bez kontroli bufora takiej gwarancji nie daje.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Fork bomba: dziecko \emph{zawsze} kończy się \kod{\_exit} po swojej pracy i nigdy nie
+        wraca do pętli rodzica. Testuj najpierw dla małych $N$.
+  \item Jeśli rodzic tworzy dziecko i od razu na nie czeka, program też zadziała, ale będzie
+        sekwencyjny. Lepiej najpierw utworzyć $N$ dzieci, potem na wszystkie poczekać.
+  \item Testy sprawdzają, czy po zakończeniu programu nie został żaden proces.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Zbiór linii (po posortowaniu) dla $N \in \{1,2,3,4,5,6,8\}$, brak procesów po zakończeniu,
+liczbę wywołań \kod{fork} (jeśli w systemie jest \kod{strace}) i błędne argumenty.
+
+\wskazowki
+\begin{enumerate}
+  \item Zmienne globalne \kod{int n, board[16];} i funkcja \kod{void solve(int k)}.
+        \kod{main} woła \kod{solve(0)}.
+  \item W \kod{solve}: jeśli \kod{k == n} -- wypisz i wróć. W przeciwnym razie pętla po
+        \kod{j}: \kod{if ((pids[j] = fork()) == 0) \{ board[k] = j; if (ok(k)) solve(k+1);
+        \_exit(0); \}}, a po pętli \kod{waitpid} dla każdego \kod{pids[j]}.
+  \item Test bicia: \kod{board[i] == board[k] || abs(board[i] - board[k]) == k - i}.
+  \item Linię składaj \kod{snprintf}-em do bufora i wypisz jednym \kod{write}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{fork}{2}, \man{waitpid}{2}, \man{\_exit}{2}, \man{write}{2}, \man{snprintf}{3},
+\man{pipe}{7} (akapit ,,PIPE\_BUF'' o atomowości zapisu).
+
+\end{document}

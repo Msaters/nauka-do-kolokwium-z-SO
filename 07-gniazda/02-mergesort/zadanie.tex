@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{7: Gniazda lokalne}{7.2}{mergesort}{C}{30}
+
+\begin{tresc}{7.2}
+Napisz program, który wczytuje ze standardowego wejścia liczbę naturalną $n$, a po niej $n$
+liczb całkowitych (oddzielonych białymi znakami), sortuje je przez scalanie na drzewie procesów
+i wypisuje posortowane, po jednej w linii. Proces główny wczytuje dane i uruchamia proces
+sortujący, z którym rozmawia przez gniazdo utworzone przez \kod{socketpair}, przesyłając mu
+$n$ i liczby. Proces sortujący, który dostał jedną liczbę, odsyła ją od razu. W przeciwnym razie
+uruchamia lewe i prawe dziecko (tak samo połączone), przesyła im odpowiednio pierwszą
+i drugą połowę liczb, a następnie scala otrzymywane od nich posortowane ciągi i odsyła wynik
+rodzicowi. Wszystkie procesy muszą działać w stałej pamięci, zamykać niepotrzebne gniazda
+i grzebać swoje dzieci. Kod wyjścia \kod{0}.
+\wskazowka{Liczby można przesyłać binarnie, po \kod{sizeof(int)} bajtów.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ printf '5\n3 -1 7\n0 2\n' | ./zadanie
+-1
+0
+2
+3
+7
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 7, zadanie 6 (pomysłodawca: Tomasz Wierzbicki), tym razem w całości: tworzenie
+procesów i gniazd, protokół, scalanie strumieni.
+
+\begin{teoria}
+Protokół jest prosty: rodzic wysyła najpierw liczbę elementów, potem elementy; dziecko odsyła
+tyle samo elementów, posortowanych. Dzięki temu nikt nie musi czekać na EOF i nie trzeba
+zamykać gniazd w określonej kolejności, żeby program się skończył.
+
+Stała pamięć oznacza, że nikt nie trzyma tablicy liczb. Proces sortujący przekazuje liczby
+dzieciom w miarę ich odbierania, a scalając, trzyma tylko \emph{po jednej} bieżącej liczbie
+z każdego dziecka: mniejszą odsyła i na jej miejsce odbiera kolejną z tej samej strony.
+
+Zakleszczenia nie ma, bo dane najpierw płyną tylko w dół drzewa, a w górę dopiero wtedy,
+gdy proces odebrał już wszystko, co miał dostać.
+
+Dziecko utworzone dla prawej połowy dziedziczy gniazdo do rodzica rodzica i gniazdo do lewego
+brata. Nie są mu potrzebne, więc powinno je zamknąć.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Gniazdo strumieniowe nie zachowuje granic komunikatów: \kod{read} może zwrócić mniej
+        niż \kod{sizeof(int)}. Napisz \kod{recv\_int}, który doczytuje do skutku.
+  \item Proces główny nie powinien nic wypisywać przed \kod{fork} (bufor \kod{stdout}).
+  \item Drzewo dla $n$ liczb ma ok. $2n$ procesów -- testuj najpierw małe $n$.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+$n \in \{0, 1, 2, 3, 10, 100, 1000\}$, liczby w jednej linii, powtórzenia, liczbę deskryptorów
+każdego procesu w trakcie działania (najwyżej 0, 1, 2 i trzy gniazda), brak procesów po
+zakończeniu.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{int spawn\_sorter(int c1, int c2)}: \kod{socketpair}, \kod{fork}; w dziecku zamknij
+        \kod{sv[0]}, \kod{c1}, \kod{c2}, wywołaj \kod{sort(sv[1])} i \kod{\_exit(0)};
+        rodzic zamyka \kod{sv[1]} i zwraca \kod{sv[0]}.
+  \item \kod{sort(fd)}: \kod{n = recv\_int(fd)}; dla \kod{n == 1} odeślij liczbę. W przeciwnym
+        razie \kod{left = spawn\_sorter(fd, -1); right = spawn\_sorter(fd, left);}, wyślij
+        im liczności i liczby, potem scalaj.
+  \item Scalanie: \kod{a = recv(left), b = recv(right)}; dopóki zostały liczby, wyślij mniejszą
+        i odbierz następną z tej strony (pilnuj liczników \kod{nl}, \kod{nr}).
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{socketpair}{2}, \man{unix}{7}, \man{fork}{2}, \man{wait}{2}, \man{scanf}{3}.
+\end{document}

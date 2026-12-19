@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{5: Dziedziczenie deskryptorów}{5.3}{innocent}{C}{30}
+
+\begin{tresc}{5.3}
+W katalogu \kod{pliki/} znajduje się program \kod{leaky.c}, który otwiera dane wrażliwe pod
+deskryptorem o nieustalonym numerze, a następnie uruchamia program podany w argumencie.
+Napisz program, który przeszuka swoje otwarte deskryptory i dla każdego deskryptora większego
+niż 2, wskazującego na plik zwykły, w kolejności rosnących numerów wypisze linię
+\kod{File descriptor N is 'ŚCIEŻKA' file!} (ścieżka bezwzględna), a pod nią całą zawartość
+pliku od początku. Kod wyjścia \kod{0}. Następnie (bez testu automatycznego) napraw
+\kod{leaky.c} tak, by przy założeniu, że nie może on zamknąć pliku z danymi, Twój program nie
+mógł go już odczytać.
+\wskazowka{Żeby odnaleźć nazwę pliku, należy wykorzystać zawartość katalogu
+\kod{/proc/self/fd}.}
+\wskazowka[Wskazówka 2]{Zauważ, że pliki zwykłe posiadają kursor.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ gcc -o leaky pliki/leaky.c && cd pliki && ../leaky ../zadanie
+File descriptor 50 is '/home/student/.../pliki/notatki.txt' file!
+notatka 1: kupic mleko
+notatka 2: kolokwium 15 stycznia
+File descriptor 613 is '/home/student/.../pliki/mypasswd' file!
+root:$6$Xb3k9$abcdefghijklmnopqrstuv:0:0:root:/root:/bin/bash
+student:$6$Q1w2e3$...:1000:1000:Student:/home/student:/bin/bash
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Zadanie 7 z listy 5, od zera: program ,,innocent'' uruchomiony przez nieostrożny program
+\kod{leaky} wykrada pliki, które \kod{leaky} zostawił otwarte przy \kod{execve}. Ćwiczysz
+czytanie katalogu (\man{opendir}{3}, \man{readdir}{3}), \man{readlink}{2}, \man{fstat}{2}
+i \man{lseek}{2}, a w drugiej części flagę \kod{FD\_CLOEXEC} (\man{fcntl}{2}).
+
+\begin{teoria}
+\kod{execve} zachowuje wszystkie otwarte deskryptory, które nie mają flagi
+\kod{FD\_CLOEXEC}. Jeśli program z dostępem do tajnych danych uruchamia cudzy program, ten
+dostaje jego otwarte pliki -- nawet pod ,,dziwnymi'' numerami.
+
+Katalog \kod{/proc/self/fd} zawiera po jednym wpisie na każdy otwarty deskryptor
+procesu. Wpis to dowiązanie symboliczne do otwartego pliku, więc \kod{readlink} zwraca jego
+ścieżkę (bez kończącego \kod{'\textbackslash 0'}!). Uwaga: samo \kod{opendir} też otwiera
+deskryptor -- zobaczysz go na liście (\kod{dirfd(dir)}).
+
+Odziedziczony deskryptor współdzieli kursor z ofiarą. Jeśli ofiara coś już przeczytała,
+trzeba wrócić na początek przez \kod{lseek}.
+
+Naprawa po stronie ofiary: \kod{fcntl(fd, F\_SETFD, FD\_CLOEXEC)} albo od razu
+\kod{open(..., O\_CLOEXEC)}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{readlink} nie dopisuje \kod{'\textbackslash 0'} -- zrób to sam, korzystając
+        z wartości zwracanej.
+  \item Wypisujesz nagłówek \kod{printf}-em, a zawartość \kod{write}-em: ustaw stdout bez
+        bufora, inaczej kolejność się pomiesza.
+  \item Pomiń wpisy \kod{.} i \kod{..}.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{DIR *d = opendir("/proc/self/fd"); int me = dirfd(d);} i pętla
+        \kod{while ((de = readdir(d)))}, numer z \kod{atoi(de->d\_name)}.
+  \item Ścieżka dowiązania: \kod{snprintf(link, sizeof link, "/proc/self/fd/\%d", fd);}
+  \item Kopiowanie zawartości jak w zadaniu 0.1, po \kod{lseek(fd, 0, SEEK\_SET)}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{opendir}{3}, \man{readdir}{3}, \man{dirfd}{3}, \man{readlink}{2} (RETURN VALUE),
+\man{fstat}{2} i \man{inode}{7} (\kod{S\_ISREG}), \man{lseek}{2}, \man{proc\_pid\_fd}{5}
+(lub \man{proc}{5}), \man{fcntl}{2} (\kod{F\_SETFD}, \kod{FD\_CLOEXEC}), \man{execve}{2}
+(akapit o deskryptorach).
+
+\end{document}

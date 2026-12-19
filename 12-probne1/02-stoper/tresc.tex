@@ -1,0 +1,23 @@
+\begin{tresc}{2}
+Napisz program \kod{./zadanie T}, który bez używania \kod{sleep} i pokrewnych, a także bez
+aktywnego czekania, co \kod{T} milisekund wypisuje od razu linię \kod{tik K} (\kod{K} to
+numer tiku, od \kod{1}). Sygnał \kod{SIGUSR1} przełącza pauzę: za pierwszym razem program
+wypisuje \kod{pauza} i przestaje odliczać, za drugim wypisuje \kod{wznowienie} i odlicza dalej,
+przy czym następny tik ma nastąpić po pełnych \kod{T}~ms od wznowienia; i tak dalej. Po
+otrzymaniu \kod{SIGINT} program wypisuje \kod{koniec po K tikach} i kończy się kodem \kod{0}.
+Sygnały nie mogą przerwać działania programu w inny sposób. W czasie pauzy proces ma spać.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ ./zadanie 1000 &
+tik 1
+tik 2
+$ kill -USR1 %1
+pauza
+$ kill -USR1 %1
+wznowienie
+tik 3
+$ kill -INT %1
+koniec po 3 tikach
+\end{Verbatim}

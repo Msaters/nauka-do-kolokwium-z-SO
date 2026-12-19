@@ -1,0 +1,39 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{3}{statystyki kolejek}{25}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Połączenie zadań 8.2 i 8.4: tablica \kod{pollfd} z \kod{N} kolejkami otwartymi przez
+\kod{O\_RDWR} i jednym \kod{signalfd} na końcu. Jeden odczyt może przynieść kilka linii: dziel
+bufor po \kod{'\textbackslash n'} przez \kod{memchr}.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Linię statystyki zbuduj w buforze (\kod{snprintf} z dopisywaniem) i wypisz jednym
+        \kod{write}, albo użyj \kod{printf} i \kod{fflush} na końcu.
+  \item \kod{SIGTERM} też trzeba zablokować: inaczej domyślna akcja zabije proces bez
+        statystyki.
+  \item Bez \kod{O\_RDWR} po odejściu pierwszego piszącego program zacznie się kręcić na
+        \kod{POLLHUP}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Natychmiastowe wypisywanie, kilka linii w jednym zapisie, kolejni piszący, statystyka w kolejności
+argumentów, brak aktywnego czekania, 30 zapisów, \kod{SIGTERM} i kod \kod{0}.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{p[i].fd = open(argv[i + 1], O\_RDWR);} dla kolejek i \kod{p[n].fd = signalfd(...)}.
+  \item \kod{for (s = buf; (nl = memchr(s, '\textbackslash n', buf + n - s)); s = nl + 1)
+        printf("\%s: \%.*s\textbackslash n", ...);}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{poll}{2}, \man{fifo}{7}, \man{signalfd}{2}, \man{memchr}{3}, \man{snprintf}{3}.
+\end{document}

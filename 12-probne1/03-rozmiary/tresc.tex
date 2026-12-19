@@ -1,0 +1,17 @@
+\begin{tresc}{3}
+Napisz program \kod{./zadanie KATALOG}, który dla katalogu \kod{KATALOG} i każdego katalogu w
+jego poddrzewie wypisuje linię \kod{SUMA ŚCIEŻKA}, gdzie \kod{SUMA} to suma rozmiarów
+(\kod{st\_size}) wszystkich plików zwykłych w poddrzewie tego katalogu, a \kod{ŚCIEŻKA} to
+\kod{KATALOG} z dopisanymi kolejnymi nazwami oddzielonymi znakiem \kod{/}. Liczą się także pliki,
+których nazwy zaczynają się od kropki. Nie podążaj za dowiązaniami symbolicznymi i nie wliczaj
+ich rozmiarów; pomiń też pliki innych typów. Kolejność linii jest dowolna. Gdy \kod{KATALOG}
+nie jest katalogiem, zakończ program kodem różnym od \kod{0}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ mkdir -p d/a; printf abc > d/p; printf 12345 > d/a/q; ln -s .. d/a/petla
+$ ./zadanie d
+5 d/a
+8 d
+\end{Verbatim}

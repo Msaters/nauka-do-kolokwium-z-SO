@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{1}{stoper}{30}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduł 8 (zadania 8.3 i 8.4): \kod{timerfd} i \kod{signalfd} w jednym \kod{poll}. Pauza to
+wyłączenie czasomierza: \kod{timerfd\_settime} z zerowym \kod{it\_value}. Wznowienie to
+ponowne ustawienie \kod{it\_value = it\_interval = T}, dzięki czemu następny tik jest po
+pełnych \kod{T}~ms. \kod{timerfd\_settime} zeruje też licznik niezczytanych okresów, więc po
+pauzie nie wyskoczy ,,zaległy'' tik.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Sama flaga ,,pauza'' przy działającym czasomierzu to zły pomysł: proces budzi się co
+        \kod{T}~ms także w czasie pauzy, a po wznowieniu tik przychodzi po reszcie okresu.
+  \item Zablokuj \kod{SIGUSR1} i \kod{SIGINT} przed \kod{signalfd}. Niezablokowany
+        \kod{SIGUSR1} zabija proces.
+  \item Kilka \kod{SIGUSR1} wysłanych naraz może się skleić w jeden: testy wysyłają je w
+        odstępach.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Odstępy tików, natychmiastowa reakcja na sygnały, brak tików i wybudzeń w czasie pauzy, pełny
+okres po wznowieniu, \kod{SIGINT} i kod \kod{0}, kilka przełączeń pod rząd.
+
+\wskazowki
+\begin{enumerate}
+  \item Funkcja \kod{arm(tfd, ms)} ustawiająca \kod{it\_value} i \kod{it\_interval} na
+        \kod{ms} (\kod{0} wyłącza).
+  \item Pętla \kod{poll} na \kod{\{tfd, sfd\}}; z \kod{tfd} czytaj \kod{uint64\_t}, z \kod{sfd}
+        \kod{struct signalfd\_siginfo}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{timerfd\_create}{2}, \man{signalfd}{2}, \man{sigprocmask}{2}, \man{poll}{2}.
+\end{document}

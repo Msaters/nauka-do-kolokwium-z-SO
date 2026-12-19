@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{10: Pliki i katalogi}{10.3}{prawa dostępu}{B}{25}
+
+\begin{tresc}{10.3}
+Napisz program \kod{./zadanie TRYB PLIK...}, gdzie \kod{TRYB} to niepusty napis złożony z
+liter \kod{r}, \kod{w}, \kod{x} (np. \kod{rw}). Dla każdego pliku wypisz w osobnej linii
+\kod{PLIK: tak}, jeśli proces o tożsamości zadanej przez \kod{getuid}, \kod{getgid} i
+\kod{getgroups} ma do niego wszystkie prawa z \kod{TRYB}, \kod{PLIK: nie}, jeśli nie ma, albo
+\kod{PLIK: brak}, jeśli nie da się pobrać metadanych pliku. Decyzję podejmij na podstawie
+metadanych pliku, tak jak robi to jądro, ale bez używania funkcji z rodziny \kod{access}
+(\kod{access}, \kod{faccessat}, \kod{euidaccess}). Uwzględnij użytkownika \kod{root}. Nie
+sprawdzaj praw do katalogów na ścieżce.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ touch a; chmod 070 a
+$ ./zadanie r a /etc/passwd /etc/shadow /nie/ma
+a: nie
+/etc/passwd: tak
+/etc/shadow: nie
+/nie/ma: brak
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 9, zadanie 1: ,,Napisz w pseudokodzie i zreferuj procedurę
+\kod{bool my\_access(struct stat *sb, int mode)}''. Tu piszesz ją w C, razem z grupami
+dodatkowymi z zadania 6 tej listy.
+
+\begin{teoria}
+Jądro wybiera \textbf{jedną} klasę uprawnień i patrzy tylko na nią:
+\begin{enumerate}
+  \item \kod{uid == 0} (root): czytanie i pisanie wolno zawsze, wykonywanie, gdy plik jest
+        katalogiem albo ma ustawiony którykolwiek bit \kod{x}.
+  \item \kod{uid == st\_uid}: bity właściciela (\kod{(st\_mode >> 6) \& 7}).
+  \item \kod{st\_gid} to \kod{getgid()} albo jedna z grup z \kod{getgroups}: bity grupy
+        (\kod{>> 3}).
+  \item W pozostałych przypadkach bity pozostałych (\kod{\& 7}).
+\end{enumerate}
+Właściciel pliku z prawami \kod{070} nie może go czytać, choć ,,wszyscy z grupy'' mogą. Stałe
+\kod{R\_OK} = 4, \kod{W\_OK} = 2, \kod{X\_OK} = 1 mają te same wartości co bity \kod{r},
+\kod{w}, \kod{x}, więc wystarczy \kod{(perm \& mode) == mode}.
+
+\kod{getgroups(0, NULL)} zwraca liczbę grup dodatkowych, więc tablicę można od razu przydzielić
+w dobrym rozmiarze. Na liście było podejście z \kod{realloc}: zwiększaj tablicę, dopóki
+\kod{getgroups} zwraca błąd \kod{EINVAL}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Grupa główna (\kod{getgid}) nie musi być na liście \kod{getgroups}: sprawdź obie.
+  \item \kod{access} sprawdza rzeczywiste \kod{uid}/\kod{gid}. Tutaj też używaj
+        \kod{getuid}/\kod{getgid}, nie \kod{geteuid}.
+  \item Testy porównują Twój wynik z wbudowanym w powłokę \kod{[ -r PLIK ]}, czyli z tym, co
+        mówi jądro. Uruchamiane jako \kod{root} dają inne odpowiedzi niż jako zwykły użytkownik.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Brak funkcji z rodziny \kod{access} w programie, własne pliki z różnymi prawami (m.in.
+\kod{000}, \kod{070}, \kod{007}, \kod{4755}, katalog bez \kod{x}) w sześciu trybach, pliki
+systemowe (\kod{/etc/shadow}, \kod{/root}, \ldots), pliki obcych właścicieli z Twoją grupą
+dodatkową (jeśli takie są), nieistniejący plik.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{mode} z napisu: \kod{if (strchr(argv[1], 'r')) mode |= R\_OK;} itd.
+  \item \kod{shift = uid == sb.st\_uid ? 6 : in\_groups(sb.st\_gid) ? 3 : 0;}
+        \kod{perm = (sb.st\_mode >> shift) \& 7;}
+  \item \kod{in\_groups}: \kod{n = getgroups(0, NULL); gs = malloc(n * sizeof *gs);
+        getgroups(n, gs);} i pętla.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{access}{2} (opis reguł, ale nie używaj tej funkcji), \man{path\_resolution}{7}
+(sekcja ,,Permissions''), \man{getgroups}{2}, \man{getuid}{2}, \man{inode}{7}.
+\end{document}

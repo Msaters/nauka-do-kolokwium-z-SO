@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{3}{przechwytywanie wyjść}{30}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduły 6 i 8 (8.5). Dwie rury, dwa bufory linii i jeden \kod{poll}. Każdy strumień ma własny
+bufor: dopisujesz to, co przyszło, wypisujesz każdy fragment do \kod{'\textbackslash n'}
+(\kod{memchr}), a resztę przesuwasz na początek (\kod{memmove}). Po EOF ustawiasz w tablicy
+\kod{fd = -1}, a pętla trwa, dopóki choć jedna rura jest otwarta.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Czytanie najpierw całego stdout, a potem stderr zakleszcza się, gdy program wypisze na
+        stderr więcej niż mieści rura (64~KiB): on czeka na Ciebie, Ty na EOF na stdout.
+  \item \kod{fgets} na \kod{fdopen} miesza się z \kod{poll}: \kod{stdio} może mieć w buforze
+        dane, o których \kod{poll} nie wie.
+  \item W dziecku po \kod{dup2(err[1], 2)} komunikat \kod{perror} po nieudanym \kod{exec}
+        trafiłby do Twojej rury: lepiej po prostu \kod{\_exit(127)}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Kolejność linii z obu strumieni, linie z kawałków i resztki przy EOF, 170~KB na stderr przed
+stdout (zakleszczenie), natychmiastowe wypisywanie, kod, sygnał, nieistniejący program.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{struct stream \{ const char *pref; char buf[4097]; size\_t len; \} st[2];}
+  \item Po \kod{read}: \kod{while ((nl = memchr(start, '\textbackslash n', koniec - start))) \{
+        wypisz; start = nl + 1; \}}, potem \kod{memmove}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pipe}{2}, \man{dup2}{2}, \man{poll}{2}, \man{memchr}{3}, \man{memmove}{3},
+\man{waitpid}{2}.
+\end{document}

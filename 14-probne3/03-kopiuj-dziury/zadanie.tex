@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{3}{kopia z dziurami}{20}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Zadanie 10.1 od drugiej strony (\kod{cp --sparse=always}). Czytasz \kod{pread} kolejne bloki,
+porównujesz z tablicą zer (\kod{memcmp}), a niezerowe zapisujesz \kod{pwrite} pod tym samym
+przesunięciem. Pominięty blok staje się dziurą, bo następny zapis jest dalej niż koniec pliku.
+Na końcu \kod{ftruncate(out, rozmiar)}: inaczej plik kończący się zerami byłby za krótki.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Trzeci argument \kod{open} z \kod{O\_CREAT} jest obcinany przez \kod{umask} i działa
+        tylko dla nowego pliku. \kod{fchmod} ustawia prawa zawsze.
+  \item Bez \kod{O\_TRUNC} dłuższy, istniejący \kod{CEL} zostawi w dziurach i na końcu stare
+        dane.
+  \item Ostatni blok może być krótszy niż 4096: porównuj tylko \kod{n} bajtów.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Dziura w środku, zera zapisane naprawdę, zera na końcu, same dane, plik krótszy niż blok,
+pusty plik, zajętość kopii na dysku (\kod{st\_blocks}), prawa \kod{640}, nadpisanie dłuższego
+pliku, brak źródła.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{static const char zero[4096];} (zmienna statyczna jest wyzerowana).
+  \item \kod{while ((n = pread(in, buf, 4096, off)) > 0) \{ if (memcmp(buf, zero, n))
+        pwrite(out, buf, n, off); off += n; \}}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pread}{2}, \man{pwrite}{2}, \man{ftruncate}{2}, \man{fchmod}{2}, \man{umask}{2},
+\man{memcmp}{3}.
+\end{document}

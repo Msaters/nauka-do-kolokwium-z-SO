@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{2}{strażnik}{30}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduły 3, 6 i 8. Tu limit czasu w \kod{poll} jest dokładnie tym, czego chcemy: ,,\kod{T}~ms od
+ostatnich danych''. Każde wywołanie \kod{poll(\&pf, 1, T)} zaczyna odliczanie od nowa, a wynik
+\kod{0} oznacza ciszę. To nie jest aktywne czekanie: proces śpi całe \kod{T}~ms.
+
+\textbf{Wszystkie procesy.} \kod{sh -c 'echo a; sleep 10; echo b'} tworzy dziecko \kod{sleep}.
+Zabicie samego \kod{sh} zostawia \kod{sleep}, który dalej trzyma koniec rury do zapisu: program
+czekający na EOF utknie na 10~s. Rozwiązanie z modułu 3: dziecko w osobnej grupie procesów
+(\kod{setpgid(0, 0)} w dziecku i \kod{setpgid(pid, pid)} w rodzicu, bo nie wiadomo, kto zdąży
+pierwszy) i \kod{kill(-pid, SIGKILL)}.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Limit liczony od startu programu (np. \kod{alarm(T)}) jest zły: program, który pisze co
+        200~ms przez sekundę, przy \kod{T = 500} zostałby zabity.
+  \item Przepisuj przez \kod{write} od razu po \kod{read}; \kod{printf} bez \kod{fflush} trzyma
+        dane w buforze.
+  \item Po \kod{kill} nie czekaj na EOF, tylko od razu \kod{waitpid}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Przerwy krótsze niż \kod{T}, dane co 200~ms przez sekundę przy \kod{T = 500}, cisza i
+\kod{SIGKILL} po ok. \kod{T}~ms, zabicie wnuka, natychmiastowe przepisywanie, kod i sygnał
+programu, duże wyjście, nieistniejący program.
+
+\wskazowki
+\begin{enumerate}
+  \item Szkielet jak w P1.1, plus \kod{setpgid} w obu procesach.
+  \item Pętla: \kod{r = poll(\&pf, 1, T);} \kod{r == 0}: komunikat, \kod{kill(-pid, SIGKILL)},
+        \kod{break}; inaczej \kod{read} i \kod{write}, a przy \kod{n <= 0} \kod{break}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{poll}{2} (argument \kod{timeout}), \man{setpgid}{2}, \man{kill}{2} (ujemny \kod{pid}),
+\man{waitpid}{2}.
+\end{document}

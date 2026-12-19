@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{2: exec i środowisko}{2.1}{uruchom}{A}{10}
+
+\begin{tresc}{2.1}
+Napisz program \kod{./zadanie PROGRAM [ARG...]}, który uruchamia \kod{PROGRAM} (wyszukiwany
+w \kod{PATH}) z podanymi argumentami w procesie potomnym, czeka na jego zakończenie i wypisuje
+\kod{exit W} albo \kod{signal S}. Program kończy się tym samym kodem co dziecko, a jeśli
+dziecko zostało zabite sygnałem -- kodem $128 + S$. Dziecko dziedziczy standardowe wejście,
+wyjście i środowisko. Jeśli programu nie da się uruchomić, dziecko kończy się kodem \kod{127}.
+Bez argumentów zakończ program kodem \kod{1}.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie echo ala ma kota
+ala ma kota
+exit 0
+$ ./zadanie sh -c 'kill -9 $$'; echo $?
+signal 9
+137
+$ ./zadanie nie_ma_takiego
+nie_ma_takiego: No such file or directory    <- stderr
+exit 127
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Uruchomić inny program w procesie potomnym parą \man{fork}{2} + \man{execvp}{3} i zgłosić,
+jak się zakończył. To punkt 1 i 7 pierwszej pracowni (uruchomienie aplikacji testowej
+i komunikat ,,exit W / signal S'').
+
+\begin{teoria}
+\kod{exec*} zastępuje obraz procesu nowym programem: ten sam PID, te same otwarte
+deskryptory (bez \kod{FD\_CLOEXEC}), to samo środowisko (dla wariantów bez \kod{e}), ale nowy
+kod i pamięć. Udany \kod{exec} \emph{nie wraca}. Jeśli wróci -- był błąd (np. \kod{ENOENT}),
+a dziecko powinno się zakończyć, zwyczajowo kodem \kod{127} jak w powłoce.
+
+Litery w nazwie: \kod{v} -- argumenty jako tablica (\kod{argv}), \kod{l} -- jako lista,
+\kod{p} -- szuka programu w \kod{PATH}, \kod{e} -- jawne środowisko. Tablica argumentów musi
+kończyć się \kod{NULL}, a \kod{argv[0]} to nazwa programu.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{argv + 1} jest już gotową tablicą dla \kod{execvp} (kończy się \kod{NULL}).
+  \item Po nieudanym \kod{exec} w dziecku użyj \kod{\_exit(127)}, nie \kod{exit} -- nie chcesz
+        opróżniać buforów skopiowanych od rodzica.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item Cały program to ok. 25 linii: \kod{fork}, w dziecku \kod{execvp(argv[1], argv + 1);
+        perror(argv[1]); \_exit(127);}, w rodzicu \kod{waitpid} i dwa \kod{printf}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{execve}{2}, \man{exec}{3} (\kod{execvp}), \man{fork}{2}, \man{waitpid}{2},
+\man{environ}{7}.
+
+\end{document}

@@ -1,0 +1,39 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{1}{licznik wyjścia}{30}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduły 2 i 6: \kod{pipe}, \kod{fork}, \kod{dup2}, \kod{execvp}, \kod{waitpid} z
+\kod{WIFEXITED}/\kod{WTERMSIG}. Liczenie słów to automat z jednym bitem stanu ,,jestem w
+słowie'', który musi przetrwać między kolejnymi \kod{read}: słowo może być rozcięte granicą
+bufora.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Rodzic musi zamknąć koniec rury do zapisu, zanim zacznie czytać: inaczej \kod{read}
+        nigdy nie zwróci \kod{0}, bo rodzic sam jest piszącym.
+  \item Najpierw czytaj do EOF, potem \kod{waitpid}. Odwrotnie program zakleszczy się, gdy
+        dziecko zapełni rurę (64~KiB) i będzie czekać, aż ktoś ją opróżni.
+  \item \kod{isspace} przyjmuje \kod{int}: rzutuj bajt na \kod{unsigned char}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Krótkie i długie (590~KB) wyjście, białe znaki, słowo dłuższe niż bufor, brak \kod{\textbackslash n}
+na końcu, kod wyjścia, sygnał, nieistniejący program, pomijanie stderr programu.
+
+\wskazowki
+\begin{enumerate}
+  \item Szkielet jak w 6.1: \kod{pipe}, \kod{fork}, w dziecku \kod{dup2(p[1], 1)}, zamknięcie
+        obu końców, \kod{execvp}, \kod{\_exit(127)}.
+  \item \kod{if (isspace(c)) inword = 0; else if (!inword) \{ inword = 1; words++; \}}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pipe}{2}, \man{dup2}{2}, \man{execvp}{3}, \man{waitpid}{2}, \man{isspace}{3}, \man{wc}{1}.
+\end{document}

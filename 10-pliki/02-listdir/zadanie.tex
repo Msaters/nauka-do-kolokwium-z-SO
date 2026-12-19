@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{10: Pliki i katalogi}{10.2}{listdir}{B}{30}
+
+\begin{tresc}{10.2}
+Napisz program \kod{./zadanie [KATALOG]}, który wypisuje zawartość katalogu \kod{KATALOG}
+(domyślnie bieżącego) w formacie przypominającym \kod{ls -l}, pomijając wpisy zaczynające się
+od kropki. Dla każdego wpisu wypisz w jednej linii, oddzielone pojedynczą spacją: typ i
+uprawnienia (np. \kod{-rwsr-xr-x}, \kod{drwxrwxrwt}, z uwzględnieniem bitów set-uid, set-gid i
+sticky), liczbę dowiązań, nazwę właściciela, nazwę grupy, rozmiar w bajtach (dla urządzeń
+znakowych i blokowych zamiast rozmiaru: \kod{major, minor}) i nazwę wpisu. Dla dowiązania
+symbolicznego opisz samo dowiązanie, a po nazwie dopisz \kod{ -> CEL}. Kolejność wpisów jest
+dowolna. Gdy katalogu nie da się otworzyć, zakończ program kodem różnym od \kod{0}.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie /dev | grep -E ' (null|fd)$|fd ->'
+crw-rw-rw- 1 root root 1, 3 null
+lrwxrwxrwx 1 root root 13 fd -> /proc/self/fd
+$ ./zadanie
+-rwsr-xr-x 1 student student 16384 zadanie
+drwxrwxrwt 2 student student 4096 wspolny
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 8, zadanie 5 (\kod{listdir}, tam z czasem modyfikacji i równymi kolumnami) i lista 9,
+zadanie 6 (\kod{uidname}, \kod{gidname}). Ćwiczysz \kod{opendir}/\kod{readdir}, \kod{fstatat},
+\kod{readlinkat}, makra \kod{S\_IS*}, bity uprawnień i bazę użytkowników.
+
+\begin{teoria}
+\kod{readdir} daje tylko nazwę (i \kod{d\_type}). Metadane pobierasz przez
+\kod{fstatat(dirfd(d), nazwa, \&sb, AT\_SYMLINK\_NOFOLLOW)}: ścieżka jest względna wobec
+katalogu, a nie bieżącego katalogu procesu, i nie podąża za dowiązaniem (jak \kod{lstat}).
+
+\kod{st\_mode} zawiera typ (\kod{S\_ISDIR}, \kod{S\_ISLNK}, \kod{S\_ISCHR}, \kod{S\_ISBLK},
+\kod{S\_ISFIFO}, \kod{S\_ISSOCK}) i bity \kod{0777} oraz \kod{S\_ISUID} (\kod{04000}),
+\kod{S\_ISGID} (\kod{02000}), \kod{S\_ISVTX} (\kod{01000}). Bit specjalny pokazuje się na
+miejscu \kod{x}: mała litera (\kod{s}, \kod{t}), gdy \kod{x} jest ustawiony, wielka (\kod{S},
+\kod{T}), gdy nie.
+
+\kod{getpwuid(uid)->pw\_name} i \kod{getgrgid(gid)->gr\_name} zamieniają numery na nazwy
+(zwracają \kod{NULL}, gdy takiego użytkownika nie ma). \kod{major(st\_rdev)} i
+\kod{minor(st\_rdev)} są w \kod{<sys/sysmacros.h>}.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{stat(e->d\_name, ...)} działa tylko dla bieżącego katalogu: dla \kod{./zadanie d}
+        szuka plików w złym miejscu.
+  \item \kod{readlink} \textbf{nie} dopisuje \kod{'\textbackslash 0'}: zrób to sam, używając
+        zwróconej długości.
+  \item Rozmiar dowiązania symbolicznego to długość ścieżki docelowej.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Każdy plik z katalogu testowego osobno: zwykłe, wykonywalne, set-uid z \kod{x} i bez, set-gid,
+sticky z \kod{x} i bez, katalogi, dowiązanie symboliczne (także zerwane), dowiązanie twarde,
+kolejka fifo, plik bez uprawnień; urządzenia z \kod{/dev}; pomijanie plików z kropką, bieżący
+katalog, błąd.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{DIR *d = opendir(path); while ((e = readdir(d))) \{ ... \}}
+  \item Uprawnienia: \kod{for (i = 0; i < 9; i++) s[i + 1] = (m \& (0400 >> i)) ?
+        "rwxrwxrwx"[i] : '-';}, potem poprawki dla \kod{s[3]}, \kod{s[6]}, \kod{s[9]}.
+  \item \kod{n = readlinkat(dfd, nazwa, buf, sizeof buf - 1); buf[n] = 0;}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{opendir}{3}, \man{readdir}{3}, \man{fstatat}{2} (= \man{stat}{2}), \man{inode}{7}
+(\kod{st\_mode}), \man{readlinkat}{2}, \man{getpwuid}{3}, \man{getgrgid}{3}, \man{makedev}{3}.
+\end{document}

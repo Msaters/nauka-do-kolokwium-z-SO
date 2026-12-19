@@ -1,0 +1,341 @@
+\documentclass[10pt]{article}
+\usepackage{zadanie}
+\newgeometry{margin=1.8cm}
+\setlength{\parskip}{0.35em}
+\newcommand{\fn}[2]{\par\vspace{0.45em}\noindent{\ttfamily\bfseries #1}\hfill{\small\ttfamily #2}\par\nopagebreak}
+\newcommand{\nag}[1]{{\small\ttfamily #1}}
+\begin{document}
+{\Large\bfseries Słowniczek funkcji -- wersja z opisami}\\[0.2em]
+{\small SO -- przygotowanie do kolokwium. Każda funkcja: deklaracja, co robi, co zwraca, na co
+uważać. Po prawej nagłówek i strona manuala. Funkcje zwracające \kod{int} prawie zawsze zwracają
+\kod{-1} i ustawiają \kod{errno} przy błędzie (opisano tylko wyjątki). Na końcu wzorce kodu.}
+\vspace{0.3em}\hrule
+
+\section*{1. Wejście i wyjście na deskryptorach}
+
+\fn{int open(const char *path, int flags, mode\_t mode)}{<fcntl.h> open(2)}
+Otwiera plik, zwraca najmniejszy wolny deskryptor. \kod{flags}: dokładnie jedno z
+\kod{O\_RDONLY}, \kod{O\_WRONLY}, \kod{O\_RDWR}, plus: \kod{O\_CREAT} (utwórz, wtedy potrzebny
+\kod{mode}, np. \kod{0644}, obcinany przez \kod{umask}), \kod{O\_EXCL} (z \kod{O\_CREAT}: błąd
+\kod{EEXIST}, jeśli istnieje; atomowa blokada), \kod{O\_TRUNC} (wyczyść), \kod{O\_APPEND}
+(każdy zapis na koniec, atomowo), \kod{O\_CLOEXEC} (zamknij przy \kod{exec}),
+\kod{O\_NONBLOCK}. Kolejka fifo z \kod{O\_RDONLY} czeka na piszącego; z \kod{O\_RDWR} nie czeka.
+
+\fn{ssize\_t read(int fd, void *buf, size\_t n)}{<unistd.h> read(2)}
+Czyta \textbf{do} \kod{n} bajtów, zwraca ile przeczytał; \kod{0} = koniec pliku (EOF). Z rury,
+terminala i gniazda często mniej, niż prosisz: czytaj w pętli. Blokuje, gdy nie ma danych, a
+piszący istnieją. Nie dopisuje \kod{'\textbackslash 0'}.
+
+\fn{ssize\_t write(int fd, const void *buf, size\_t n)}{<unistd.h> write(2)}
+Zapisuje do \kod{n} bajtów, zwraca ile zapisał (może mniej: pętla). Zapis do rury bez
+czytelników: sygnał \kod{SIGPIPE} (zabija) albo \kod{EPIPE}, jeśli \kod{SIGPIPE} ignorowany.
+Zapis $\le$ \kod{PIPE\_BUF} (4096) do rury jest atomowy. Wielobieżne: wolno w procedurze
+obsługi sygnału.
+
+\fn{ssize\_t pread(int fd, void *buf, size\_t n, off\_t off)}{<unistd.h> pread(2)}
+\kod{read} spod pozycji \kod{off}, bez zmiany pozycji pliku (wątki/procesy nie przeszkadzają
+sobie). \kod{pwrite} analogicznie; zapis za końcem pliku tworzy dziurę.
+
+\fn{off\_t lseek(int fd, off\_t off, int whence)}{<unistd.h> lseek(2)}
+Ustawia pozycję: \kod{SEEK\_SET} (od początku), \kod{SEEK\_CUR}, \kod{SEEK\_END}. Zwraca nową
+pozycję (\kod{lseek(fd, 0, SEEK\_END)} = rozmiar). Za koniec wolno, plik wydłuży dopiero zapis.
+Pozycja należy do \textbf{otwartego pliku}, który po \kod{fork} i \kod{dup} jest wspólny.
+
+\fn{int ftruncate(int fd, off\_t len)}{<unistd.h> ftruncate(2)}
+Ustawia rozmiar pliku: obcina albo wydłuża dziurą. \kod{truncate} to samo po ścieżce.
+
+\fn{int close(int fd)}{<unistd.h> close(2)}
+Zamyka deskryptor. Rura daje czytelnikowi EOF dopiero, gdy \textbf{wszystkie} deskryptory
+końca do zapisu (we wszystkich procesach) są zamknięte.
+
+\fn{int dup2(int old, int new)}{<unistd.h> dup2(2)}
+Robi z \kod{new} kopię \kod{old} (najpierw zamyka \kod{new}); oba wskazują ten sam otwarty plik.
+Przekierowanie: \kod{dup2(fd, 1); close(fd);}. \kod{dup(old)} daje najmniejszy wolny numer.
+
+\fn{int fcntl(int fd, int cmd, ...)}{<fcntl.h> fcntl(2)}
+\kod{F\_GETFD}/\kod{F\_SETFD} z \kod{FD\_CLOEXEC} (flaga deskryptora: zamknij przy
+\kod{exec}); \kod{F\_GETFL}/\kod{F\_SETFL} (flagi otwartego pliku, np. \kod{O\_NONBLOCK};
+\kod{\& O\_ACCMODE} daje tryb dostępu).
+
+\fn{int fsync(int fd)}{<unistd.h> fsync(2)}
+Wymusza zapis danych pliku na dysk (np. przed odczytem \kod{st\_blocks}).
+
+\section*{2. Biblioteka stdio i napisy}
+
+\fn{int printf(const char *fmt, ...) / dprintf(int fd, ...)}{<stdio.h> printf(3)}
+\kod{printf} pisze do bufora \kod{stdout}: do terminala buforowanie liniami, do pliku i rury
+\textbf{pełne}. Gdy wynik ma się pojawić od razu, \kod{fflush(stdout)} albo \kod{dprintf(1,
+...)} (pisze od razu do deskryptora, bez bufora). \kod{\%.*s} z \kod{(int)len, ptr} wypisuje
+napis bez \kod{'\textbackslash 0'}; \kod{\%ld} dla \kod{long}, \kod{\%lld} dla \kod{long long}.
+Nie jest wielobieżny: nie w procedurze obsługi sygnału.
+
+\fn{int fflush(FILE *f)}{<stdio.h> fflush(3)}
+Opróżnia bufor. Przed \kod{fork} zawsze \kod{fflush(stdout)}, inaczej zawartość bufora
+wypiszą oba procesy. \kod{exit} opróżnia bufory, \kod{\_exit} nie.
+
+\fn{int setvbuf(FILE *f, char *buf, int mode, size\_t size)}{<stdio.h> setvbuf(3)}
+Tryb bufora: \kod{\_IONBF} (brak), \kod{\_IOLBF} (liniami), \kod{\_IOFBF} (pełne). Przed
+pierwszą operacją na strumieniu. Bufor musi żyć dłużej niż strumień (\kod{static}).
+
+\fn{FILE *fopen(const char *p, const char *m) / fclose / fdopen(fd, m)}{<stdio.h> fopen(3)}
+\kod{"r"}, \kod{"w"} (tworzy/czyści), \kod{"a"}. \kod{fclose} opróżnia bufor i zamyka.
+\kod{fdopen} robi \kod{FILE} z deskryptora. Nie mieszaj \kod{fgets} z \kod{poll}: dane mogą
+leżeć w buforze stdio.
+
+\fn{char *fgets(char *s, int n, FILE *f) / ssize\_t getline(char **l, size\_t *cap, FILE *f)}{fgets(3) getline(3)}
+Linia z \kod{'\textbackslash n'} (jeśli się zmieściła). \kod{getline} sam powiększa bufor
+(\kod{*l = NULL, *cap = 0} na start), zwraca długość albo \kod{-1} na końcu.
+
+\fn{long strtol(const char *s, char **end, int base)}{<stdlib.h> strtol(3)}
+Pomija białe znaki, czyta liczbę, \kod{*end} za nią. \kod{end == s}: nie było liczby. Pętla po
+wszystkich liczbach w buforze: \kod{for (; x = strtol(s, \&e, 10), e != s; s = e)}. \kod{atoi}
+nie zgłasza błędów.
+
+\fn{int snprintf(char *buf, size\_t n, const char *fmt, ...) / sscanf}{snprintf(3) sscanf(3)}
+Formatowanie do bufora (zawsze z \kod{'\textbackslash 0'}, zwraca długość bez obcinania).
+Dopisywanie: \kod{snprintf(b + strlen(b), sizeof b - strlen(b), ...)}. \kod{sscanf(line,
+"read \%ld\%c", \&n, \&c) == 1} sprawdza, że po liczbie nic nie ma.
+
+\fn{void *memchr(s, c, n) / memcmp(a, b, n) / memmove(d, s, n) / memset(s, c, n)}{<string.h>}
+Szukanie bajtu (np. \kod{'\textbackslash n'} w buforze), porównanie, przesunięcie nakładających
+się obszarów, wypełnienie. Działają na bajtach, nie patrzą na \kod{'\textbackslash 0'}.
+
+\fn{void perror(const char *s) / char *strerror(int e)}{perror(3)}
+Komunikat \kod{s: opis errno} na stderr (stderr jest ignorowany przez sprawdzaczkę, więc
+diagnostyka tam nie szkodzi).
+
+\section*{3. Procesy}
+
+\fn{pid\_t fork(void)}{<unistd.h> fork(2)}
+Kopia procesu: w dziecku zwraca \kod{0}, w rodzicu PID dziecka, \kod{-1} przy błędzie. Dziecko
+dziedziczy: pamięć (także bufory stdio!), deskryptory (wspólne pozycje plików), maskę sygnałów,
+obsługę sygnałów, grupę procesów. Nie dziedziczy: oczekujących sygnałów, \kod{alarm}.
+
+\fn{void \_exit(int code) / void exit(int code)}{\_exit(2) exit(3)}
+\kod{exit} wywołuje \kod{atexit} i opróżnia bufory stdio, \kod{\_exit} kończy od razu
+(wielobieżne; w dziecku po nieudanym \kod{exec} zawsze \kod{\_exit(127)}). Kod to 8 bitów
+(\kod{0..255}).
+
+\fn{pid\_t waitpid(pid\_t pid, int *st, int opts)}{<sys/wait.h> waitpid(2)}
+Czeka na koniec dziecka \kod{pid} (\kod{-1}: dowolnego) i grzebie je (inaczej zombie). Zwraca
+PID, \kod{0} przy \kod{WNOHANG} bez gotowego dziecka, \kod{-1}/\kod{ECHILD} gdy dzieci brak.
+\kod{WIFEXITED(st)} $\to$ \kod{WEXITSTATUS(st)}; \kod{WIFSIGNALED(st)} $\to$ \kod{WTERMSIG(st)}.
+\kod{wait(\&st)} = \kod{waitpid(-1, \&st, 0)}.
+
+\fn{int execvp(const char *file, char *const argv[])}{<unistd.h> execvp(3)}
+Zastępuje program procesu; szuka \kod{file} w \kod{PATH}. \kod{argv[0]} to nazwa,
+\kod{argv} kończy \kod{NULL} (\kod{argv + 1} z \kod{main} jest gotowe). Wraca tylko przy błędzie.
+Przez \kod{exec} przechodzą: deskryptory bez \kod{FD\_CLOEXEC}, maska sygnałów, \kod{SIG\_IGN};
+procedury obsługi wracają do \kod{SIG\_DFL}. Warianty: \kod{execv}, \kod{execve} (z
+środowiskiem), \kod{execlp(file, arg0, ..., NULL)}.
+
+\fn{pid\_t getpid(void) / getppid(void)}{getpid(2)}
+Własny PID i PID rodzica (osierocony proces dostaje nowego rodzica: \kod{init} albo
+\kod{subreaper}).
+
+\fn{int setpgid(pid\_t pid, pid\_t pgid) / pid\_t getpgrp(void)}{<unistd.h> setpgid(2)}
+\kod{setpgid(0, 0)}: własna grupa procesów. Rób to i w dziecku, i w rodzicu
+(\kod{setpgid(pid, pid)}), bo nie wiadomo, kto zdąży pierwszy. Cała grupa:
+\kod{kill(-pgid, sig)}.
+
+\fn{int prctl(PR\_SET\_CHILD\_SUBREAPER, 1)}{<sys/prctl.h> prctl(2)}
+Osierocone wnuki trafiają do nas zamiast do \kod{init}, więc możemy je pogrzebać.
+
+\section*{4. Sygnały}
+
+\fn{int kill(pid\_t pid, int sig) / raise(sig)}{<signal.h> kill(2)}
+Wysyła sygnał: \kod{pid > 0} do procesu, \kod{pid < -1} do grupy \kod{-pid}, \kod{0} do
+własnej grupy. \kod{sig == 0}: tylko sprawdza, czy proces istnieje.
+
+\fn{int sigaction(int sig, const struct sigaction *sa, struct sigaction *old)}{<signal.h> sigaction(2)}
+Ustawia obsługę. \kod{memset(\&sa, 0, sizeof sa)}, \kod{sa.sa\_handler = f} (albo
+\kod{SIG\_IGN}, \kod{SIG\_DFL}), \kod{sa.sa\_mask} (dodatkowo blokowane w trakcie obsługi),
+\kod{sa.sa\_flags}: \kod{SA\_RESTART} (przerwane \kod{read} itp. wznawiają się same; bez niego
+zwracają \kod{EINTR}), \kod{SA\_SIGINFO} (wtedy \kod{sa.sa\_sigaction = f(int, siginfo\_t *,
+void *)}: \kod{si\_addr}, \kod{si\_code}, \kod{si\_pid}). \kod{signal(sig, f)} w glibc =
+\kod{SA\_RESTART}. \kod{SIGKILL} i \kod{SIGSTOP} nie da się obsłużyć.
+
+\fn{int sigemptyset / sigfillset / sigaddset / sigdelset / sigismember(sigset\_t *s, sig)}{sigsetops(3)}
+Operacje na zbiorze sygnałów (zawsze najpierw \kod{sigemptyset}).
+
+\fn{int sigprocmask(int how, const sigset\_t *set, sigset\_t *old)}{<signal.h> sigprocmask(2)}
+\kod{SIG\_BLOCK}, \kod{SIG\_UNBLOCK}, \kod{SIG\_SETMASK}. Zablokowany sygnał czeka (oczekujący,
+jeden egzemplarz każdego rodzaju). Maska przechodzi przez \kod{fork} i \kod{exec}.
+
+\fn{int sigsuspend(const sigset\_t *mask)}{<signal.h> sigsuspend(2)}
+Atomowo: ustaw maskę \kod{mask} i śpij do sygnału, potem przywróć. Wzorzec bez wyścigu: blokuj
+sygnał, sprawdzaj flagę w pętli, \kod{sigsuspend(\&stara\_maska)}. \kod{pause} ma wyścig.
+
+\fn{unsigned alarm(unsigned s)}{<unistd.h> alarm(2)}
+\kod{SIGALRM} za \kod{s} sekund (\kod{0} kasuje). Jeden na proces.
+
+\fn{int sigsetjmp(sigjmp\_buf env, int savemask) / siglongjmp(env, val)}{<setjmp.h> sigsetjmp(3)}
+Skok z procedury obsługi z powrotem do miejsca \kod{sigsetjmp} (zwraca wtedy \kod{val}).
+\kod{savemask = 1} przywraca maskę: zwykły \kod{longjmp} zostawiłby sygnał zablokowany.
+
+\fn{volatile sig\_atomic\_t flaga}{signal-safety(7)}
+Jedyne, co procedura obsługi może bezpiecznie zmienić. Wolno w niej wołać tylko funkcje
+wielobieżne: \kod{write}, \kod{read}, \kod{\_exit}, \kod{kill}, \kod{signal}, \kod{sigprocmask},
+\ldots{} Nie: \kod{printf}, \kod{malloc}, \kod{exit}, \kod{fflush}.
+
+\fn{int signalfd(int fd, const sigset\_t *mask, int flags)}{<sys/signalfd.h> signalfd(2)}
+Deskryptor, z którego \kod{read} daje \kod{struct signalfd\_siginfo} (\kod{ssi\_signo},
+\kod{ssi\_pid}) dla oczekujących sygnałów z \kod{mask}. Sygnały \textbf{muszą być zablokowane}
+(\kod{sigprocmask}). Idzie do \kod{poll} jak dane; obsługa w zwykłym kodzie (wolno
+\kod{printf}), brak \kod{EINTR}. \kod{fd = -1} tworzy nowy.
+
+\section*{5. Pamięć wirtualna}
+
+\fn{void *mmap(void *addr, size\_t len, int prot, int flags, int fd, off\_t off)}{<sys/mman.h> mmap(2)}
+\kod{prot}: \kod{PROT\_READ|PROT\_WRITE|PROT\_EXEC} albo \kod{PROT\_NONE}. \kod{flags}:
+\kod{MAP\_PRIVATE} (kopia przy zapisie) albo \kod{MAP\_SHARED}, \kod{MAP\_ANONYMOUS} (bez pliku,
+\kod{fd = -1}, zera), \kod{MAP\_FIXED} (dokładnie pod \kod{addr}). Błąd: \kod{MAP\_FAILED}, nie
+\kod{NULL}. \kod{munmap(addr, len)}, \kod{mprotect(addr, len, prot)} (adres wyrównany do strony,
+\kod{sysconf(\_SC\_PAGESIZE)}).
+
+\fn{SIGSEGV: si\_code == SEGV\_MAPERR / SEGV\_ACCERR}{sigaction(2)}
+\kod{MAPERR}: adres niezmapowany; \kod{ACCERR}: brak uprawnień (np. zapis do \kod{PROT\_READ}).
+\kod{si\_addr}: adres, który zawinił.
+
+\section*{6. Rury, kolejki, gniazda}
+
+\fn{int pipe(int fd[2])}{<unistd.h> pipe(2)}
+\kod{fd[0]} do czytania, \kod{fd[1]} do zapisu. Bufor ok. 64~KiB: pełny blokuje piszącego.
+Po \kod{fork} każdy proces zamyka końce, których nie używa.
+
+\fn{int mkfifo(const char *path, mode\_t mode)}{<sys/stat.h> mkfifo(3)}
+Tworzy kolejkę nazwaną (\kod{EEXIST}, jeśli już jest). Otwierasz \kod{open}. \kod{O\_RDWR}:
+\kod{open} nie czeka na drugą stronę, a \kod{poll} nie zgłasza \kod{POLLHUP} po odejściu
+piszących. \kod{O\_RDONLY}: \kod{open} czeka na piszącego, a po jego odejściu \kod{read == 0}
+i ciągły \kod{POLLHUP}.
+
+\fn{int socketpair(AF\_UNIX, SOCK\_STREAM, 0, int sv[2])}{<sys/socket.h> socketpair(2)}
+Dwa połączone gniazda, każde dwukierunkowe. \kod{shutdown(fd, SHUT\_WR)} zamyka tylko kierunek
+,,ode mnie'' (druga strona dostaje EOF, a my możemy dalej czytać); \kod{close} zamyka oba.
+
+\section*{7. Czekanie na wiele zdarzeń i czas}
+
+\fn{int poll(struct pollfd *p, nfds\_t n, int timeout\_ms)}{<poll.h> poll(2)}
+Śpi, aż któryś deskryptor będzie gotowy albo minie \kod{timeout} (\kod{-1}: bez limitu,
+\kod{0}: nie czekaj). \kod{struct pollfd \{ int fd; short events; short revents; \}};
+\kod{events = POLLIN} (dane albo EOF) / \kod{POLLOUT}; w \kod{revents} także \kod{POLLHUP},
+\kod{POLLERR}. Zwraca liczbę gotowych, \kod{0} po limicie, \kod{-1}/\kod{EINTR} po sygnale (to
+nie błąd: wywołaj ponownie). \kod{fd < 0}: pozycja pomijana (tak wyłączasz zamkniętą rurę).
+Krótki limit w pętli to aktywne czekanie. \kod{ppoll} dodatkowo atomowo podmienia maskę
+sygnałów.
+
+\fn{int timerfd\_create(CLOCK\_MONOTONIC, 0) / timerfd\_settime(t, 0, \&its, NULL)}{<sys/timerfd.h> timerfd\_create(2)}
+Czasomierz jako deskryptor. \kod{struct itimerspec \{ it\_interval; it\_value; \}}:
+\kod{it\_value} pierwsze zdarzenie (zero wyłącza), \kod{it\_interval} okres (zero: jednorazowy).
+Gdy minie: \kod{POLLIN}, \kod{read} 8 bajtów \kod{uint64\_t} = liczba okresów od ostatniego
+odczytu. \kod{settime} zeruje ten licznik.
+
+\fn{int clock\_gettime(CLOCK\_MONOTONIC, struct timespec *t)}{<time.h> clock\_gettime(2)}
+Bieżący czas: \kod{tv\_sec}, \kod{tv\_nsec} ($< 10^9$). Ms: \kod{t.tv\_sec * 1000 +
+t.tv\_nsec / 1000000}. \kod{nanosleep}/\kod{sleep}/\kod{usleep} usypiają, ale zwykle są
+zakazane w treści zadania.
+
+\section*{8. Pliki, katalogi, użytkownicy}
+
+\fn{int stat(path, struct stat *sb) / fstat(fd, sb) / lstat(path, sb)}{<sys/stat.h> stat(2)}
+Metadane: \kod{st\_mode} (typ + prawa), \kod{st\_ino}, \kod{st\_nlink}, \kod{st\_uid},
+\kod{st\_gid}, \kod{st\_size}, \kod{st\_blocks} (jednostki \textbf{512 B}), \kod{st\_rdev}
+(urządzenia: \kod{major}/\kod{minor} z \kod{<sys/sysmacros.h>}), \kod{st\_mtim}. \kod{lstat}
+nie podąża za dowiązaniem symbolicznym.
+
+\fn{int fstatat(int dirfd, const char *name, struct stat *sb, int flags)}{<fcntl.h> fstatat(2)}
+\kod{stat} ścieżki względnej wobec katalogu \kod{dirfd} (np. \kod{dirfd(d)} z \kod{opendir});
+\kod{AT\_SYMLINK\_NOFOLLOW} jak \kod{lstat}. \kod{AT\_FDCWD}: bieżący katalog.
+
+\fn{S\_ISREG / S\_ISDIR / S\_ISLNK / S\_ISCHR / S\_ISBLK / S\_ISFIFO / S\_ISSOCK(m)}{inode(7)}
+Typ z \kod{st\_mode}. Prawa: \kod{m \& 0777}; \kod{S\_ISUID} \kod{04000}, \kod{S\_ISGID}
+\kod{02000}, \kod{S\_ISVTX} \kod{01000} (w \kod{ls}: \kod{s/S}, \kod{t/T} na miejscu \kod{x}).
+
+\fn{DIR *opendir(path) / struct dirent *readdir(DIR *d) / closedir(d) / dirfd(d)}{<dirent.h> readdir(3)}
+\kod{readdir} zwraca kolejne wpisy (\kod{d\_name}, \kod{d\_ino}, \kod{d\_type}), w tym
+\kod{.} i \kod{..}, w dowolnej kolejności; \kod{NULL} na końcu. Metadane osobno przez
+\kod{fstatat}.
+
+\fn{ssize\_t readlink(path, char *buf, size\_t n) / readlinkat(dirfd, ...)}{<unistd.h> readlink(2)}
+Cel dowiązania symbolicznego. \textbf{Nie} dopisuje \kod{'\textbackslash 0'}: \kod{buf[r] = 0}
+(bufor o 1 większy).
+
+\fn{uid\_t getuid / geteuid; gid\_t getgid / getegid; int getgroups(int n, gid\_t list[])}{getuid(2) getgroups(2)}
+Rzeczywiste i efektywne ID. \kod{getgroups(0, NULL)} zwraca liczbę grup dodatkowych (nie musi
+zawierać \kod{getgid()}).
+
+\fn{struct passwd *getpwuid(uid\_t) / struct group *getgrgid(gid\_t)}{<pwd.h> <grp.h>}
+Nazwa użytkownika \kod{pw\_name} i grupy \kod{gr\_name}; \kod{NULL}, gdy nie ma wpisu.
+
+\fn{int access(const char *path, int mode)}{<unistd.h> access(2)}
+Czy rzeczywisty użytkownik ma prawa \kod{R\_OK}(4) / \kod{W\_OK}(2) / \kod{X\_OK}(1) /
+\kod{F\_OK}. Reguła jądra: root może czytać i pisać zawsze; właściciel $\to$ tylko bity
+właściciela; grupa (główna lub dodatkowa) $\to$ bity grupy; reszta $\to$ bity pozostałych.
+Sprawdzenie i potem \kod{open} to wyścig (TOCTTOU): do blokad \kod{O\_CREAT|O\_EXCL}.
+
+\fn{int chmod(path, mode) / fchmod(fd, mode) / mode\_t umask(mode\_t)}{chmod(2) umask(2)}
+Ustawienie praw (bez \kod{umask}). \kod{umask} obcina prawa przy tworzeniu plików.
+
+\fn{/proc/self/fd/N}{proc(5)}
+Dowiązania do otwartych plików procesu: \kod{readlink("/proc/self/fd/3", ...)} daje ścieżkę.
+
+\section*{9. ext2 w pigułce}
+Superblok: 1024~B od początku, \kod{s\_magic == 0xEF53}, blok \kod{1024 << s\_log\_block\_size}.
+Grupy: \kod{(s\_blocks\_count - s\_first\_data\_block + bpg - 1) / bpg}, deskryptory w bloku
+\kod{s\_first\_data\_block + 1}. I-węzeł \kod{n} (od 1): grupa \kod{(n-1)/ipg}, pozycja
+\kod{(n-1)\%ipg}, adres \kod{bg\_inode\_table * bsize + poz * s\_inode\_size}. Bloki pliku:
+12 bezpośrednich, potem pośredni (\kod{bsize/4} adresów), podwójnie, potrójnie; \kod{0} =
+dziura. Katalog: wpisy \kod{\{inode, rec\_len, name\_len, file\_type, name\}}, następny
+\kod{rec\_len} dalej, \kod{inode == 0} = pusty. Korzeń: i-węzeł 2. Dowiązanie $<$ 60~B: cel w
+\kod{i\_block}.
+
+\clearpage
+\section*{10. Wzorce kodu}
+\begin{Verbatim}[fontsize=\footnotesize]
+/* fork + exec + wait */                       /* rura do dziecka: jego stdout -> my */
+pid_t pid = fork();                            int p[2]; pipe(p);
+if (pid == 0) {                                if (fork() == 0) {
+  execvp(argv[1], argv + 1);                     dup2(p[1], 1); close(p[0]); close(p[1]);
+  perror(argv[1]); _exit(127);                   execvp(...); _exit(127);
+}                                              }
+int st; waitpid(pid, &st, 0);                  close(p[1]);   /* inaczej brak EOF */
+if (WIFEXITED(st)) ... WEXITSTATUS(st)         while ((n = read(p[0], buf, sizeof buf)) > 0) ...
+else ... WTERMSIG(st)                          waitpid(...);  /* po EOF, nie przed */
+
+/* sygnaly jako deskryptor + czasomierz + poll */
+sigset_t m; sigemptyset(&m); sigaddset(&m, SIGUSR1); sigaddset(&m, SIGCHLD);
+sigprocmask(SIG_BLOCK, &m, NULL);              /* przed fork: SIGCHLD sie nie zgubi */
+int sfd = signalfd(-1, &m, 0);
+int tfd = timerfd_create(CLOCK_MONOTONIC, 0);
+struct itimerspec its = {{1, 0}, {1, 0}};      /* {interval}, {value}: co 1 s */
+timerfd_settime(tfd, 0, &its, NULL);
+int f = open("kolejka", O_RDWR);               /* fifo: bez czekania i bez POLLHUP */
+struct pollfd p[3] = {{f, POLLIN, 0}, {tfd, POLLIN, 0}, {sfd, POLLIN, 0}};
+for (;;) {
+  if (poll(p, 3, -1) < 0) { if (errno == EINTR) continue; perror("poll"); exit(1); }
+  if (p[0].revents & POLLIN) { n = read(f, buf, sizeof buf - 1); ... }
+  if (p[1].revents & POLLIN) { uint64_t e; read(tfd, &e, 8); ... }
+  if (p[2].revents & POLLIN) { struct signalfd_siginfo si; read(sfd, &si, sizeof si);
+                               if (si.ssi_signo == SIGCHLD) waitpid(-1, &st, WNOHANG); }
+}
+/* w dziecku przed exec: przywroc maske (sigprocmask(SIG_SETMASK, &stara, NULL)) */
+
+/* czekanie na sygnal bez wyscigu (bez signalfd) */
+static volatile sig_atomic_t got;              static void h(int s) { got = 1; }
+sigprocmask(SIG_BLOCK, &m, &old);              /* blokuj, zanim sprawdzisz flage */
+while (!got) sigsuspend(&old);                 /* atomowo odblokuj i spij */
+
+/* bufor linii: dane przychodza kawalkami */
+len += read(fd, line + len, sizeof line - 1 - len);
+char *s = line, *nl;
+while ((nl = memchr(s, '\n', line + len - s))) { *nl = 0; obsluz(s); s = nl + 1; }
+len -= s - line; memmove(line, s, len);
+
+/* wszystkie liczby z bufora */
+buf[n] = 0; char *s = buf, *e;
+for (long x; x = strtol(s, &e, 10), e != s; s = e) suma += x;
+
+/* plik zapisany calosciowo (write moze zapisac mniej) */
+for (size_t k = 0; k < n; ) { ssize_t w = write(fd, buf + k, n - k); if (w < 0) ...; k += w; }
+\end{Verbatim}
+\end{document}

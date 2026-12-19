@@ -1,0 +1,16 @@
+\begin{tresc}{3}
+Napisz program \kod{./zadanie ZRODLO CEL}, który kopiuje plik zwykły \kod{ZRODLO} do pliku
+\kod{CEL} (tworzy go albo nadpisuje), oszczędzając miejsce na dysku: plik czytaj blokami po 4096
+bajtów i każdy blok złożony z samych zer zostaw w pliku \kod{CEL} jako dziurę (nie zapisuj go).
+Zawartość i rozmiar kopii mają być dokładnie takie jak oryginału, także gdy plik kończy się
+zerami. Kopia ma mieć te same prawa dostępu co oryginał. Gdy \kod{ZRODLO} nie istnieje albo nie
+jest plikiem zwykłym, zakończ program kodem różnym od \kod{0}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ { echo dane; head -c 1000000 /dev/zero; } > duzy.bin; du -k duzy.bin
+980     duzy.bin
+$ ./zadanie duzy.bin kopia.bin; cmp duzy.bin kopia.bin && du -k kopia.bin
+4       kopia.bin
+\end{Verbatim}

@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{4: Sygnały}{4.3}{readnum}{B}{25}
+
+\begin{tresc}{4.3}
+Napisz program \kod{./zadanie T} ($1 \le T \le 10$), który w pętli czeka najwyżej $T$ sekund na
+linię ze standardowego wejścia (całą linię wczytuje jednym wywołaniem \kod{read}). Jeśli linia
+przyszła i zawiera liczbę całkowitą, wypisuje \kod{liczba: X}; niepoprawną linię pomija.
+Jeśli przez $T$ sekund nic nie przyszło, wypisuje \kod{timeout} i czeka dalej. Limit czasu
+liczy się osobno dla każdej linii. Po otrzymaniu \kod{SIGINT} wypisuje \kod{przerwano} i kończy
+pętlę, podobnie po końcu wejścia. Na koniec wypisuje \kod{suma: S} (suma wczytanych liczb)
+i kończy się kodem \kod{0}.
+\wskazowka{Należy wykorzystać procedury \kod{siglongjmp}, \kod{sigsetjmp} i \kod{alarm}.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie 2
+5
+liczba: 5
+                       (2 s ciszy)
+timeout
+7
+liczba: 7
+^C
+przerwano
+suma: 12
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Procedura \kod{readnum} z zadania 6 listy 3 (gra \kod{game}), napisana od zera: wczytać
+liczbę z limitem czasu, przerywając blokujące \kod{read} nielokalnym skokiem z procedury
+obsługi sygnału (\man{sigsetjmp}{3}, \man{siglongjmp}{3}, \man{alarm}{2}).
+
+\begin{teoria}
+\kod{alarm(T)} sprawia, że po $T$ sekundach jądro wyśle \kod{SIGALRM}; \kod{alarm(0)}
+wyłącza czasomierz. Procedura obsługi woła \kod{siglongjmp(env, sig)} i sterowanie wraca do
+miejsca \kod{sigsetjmp(env, 1)}, które tym razem zwraca \kod{sig} zamiast \kod{0}.
+
+Na czas wykonywania procedury obsługi jądro blokuje obsługiwany sygnał. Zwykły
+\kod{longjmp} wyskakuje z procedury, nie przywracając maski, więc \kod{SIGALRM} zostaje
+zablokowany na zawsze i drugi timeout już nie przyjdzie. \kod{sigsetjmp(env, 1)} zapamiętuje
+maskę, a \kod{siglongjmp} ją przywraca. Test sprawdza dokładnie to.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Po udanym \kod{read} wyłącz czasomierz (\kod{alarm(0)}). Inaczej alarm z poprzedniej
+        linii przerwie czekanie na następną.
+  \item Po skoku z \kod{SIGINT} alarm wciąż może tykać -- też go wyłącz.
+  \item Bufor z \kod{read} zakończ \kod{'\textbackslash 0'} i usuń \kod{'\textbackslash n'}
+        przed \kod{strtol}.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{static sigjmp\_buf env; static void handler(int sig) \{ siglongjmp(env, sig); \}}
+        -- ta sama procedura dla \kod{SIGALRM} i \kod{SIGINT}.
+  \item \kod{int readnum(long *num, unsigned t)}: \kod{if ((sig = sigsetjmp(env, 1)) != 0) \{
+        alarm(0); return sig; \} alarm(t); n = read(0, buf, ...); alarm(0); ...}
+  \item Zwracaj osobne wartości dla EOF i niepoprawnej liczby (np. \kod{-1}, \kod{-2}).
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{alarm}{2}, \man{setjmp}{3} (\kod{sigsetjmp}, \kod{siglongjmp}, sekcja NOTES o masce
+sygnałów), \man{sigaction}{2}, \man{read}{2}, \man{strtol}{3}.
+
+\end{document}

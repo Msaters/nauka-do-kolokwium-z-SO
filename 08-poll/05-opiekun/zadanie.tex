@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{8: Multipleksowanie wejścia}{8.5}{opiekun aplikacji}{C}{60}
+
+\begin{tresc}{8.5}
+Napisz program \kod{./zadanie MS PLIK PROGRAM [ARG...]}, który bez używania \kod{sleep}
+i pokrewnych, a także bez aktywnego czekania, opiekuje się aplikacją \kod{PROGRAM}:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.5em]
+  \item Uruchamia \kod{PROGRAM} z argumentami w procesie potomnym. Twój program pisze na jego
+        standardowe wejście i czyta jego standardowe wyjście, a na deskryptorze \kod{3}
+        aplikacja dostaje koniec do zapisu trzeciej rury. Aplikacja ma ignorować
+        \kod{SIGUSR2}, mieć pozostałe sygnały niezablokowane i z domyślną obsługą oraz nie mieć
+        innych otwartych deskryptorów niż \kod{0}--\kod{3}. Gdy \kod{PROGRAM} nie da się
+        uruchomić, dziecko kończy się kodem \kod{127}.
+  \item Co \kod{MS} milisekund wysyła aplikacji sygnał \kod{SIGUSR1}.
+  \item Po odczytaniu z deskryptora \kod{3} aplikacji każdego bajtu \kod{'1'} wypisuje
+        \kod{Otrzymano Keep alive}.
+  \item Czyta polecenia, które aplikacja wypisuje na swoje standardowe wyjście, każde w osobnej
+        linii: \kod{read N} ($1 \le N \le 4096$) oznacza wysłanie aplikacji kolejnych \kod{N}
+        bajtów pliku \kod{PLIK} (od miejsca, w którym skończył poprzedni \kod{read}; po końcu
+        pliku od jego początku), a \kod{restart} oznacza, że następny \kod{read} zacznie od
+        początku pliku. Inne polecenia zgłasza na stderr i działa dalej.
+  \item Po otrzymaniu \kod{SIGUSR2} wypisuje linię \kod{|T|K|}: \kod{T} to liczba wysłanych
+        dotąd sygnałów \kod{SIGUSR1}, \kod{K} to liczba wiadomości keep alive.
+  \item Gdy aplikacja się zakończy, obsługuje wszystko, co zdążyła wysłać, wypisuje
+        \kod{Aplikacja testowa zakonczyla dzialanie: exit W} albo \kod{...: signal S}
+        i kończy się kodem \kod{2}.
+\end{enumerate}
+Każdą linię wypisuj od razu. Sygnały nie mogą przerwać działania programu (\kod{EINTR}).
+\wskazowka{Przydadzą się funkcje z rodzin \kod{timerfd\_*} i \kod{signalfd}.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie 1000 dane.txt ./aplikacja log r:10 ka:2 usr1:3 exit:5
+Otrzymano Keep alive
+Otrzymano Keep alive
+Aplikacja testowa zakonczyla dzialanie: exit 5
+\end{Verbatim}
+Aplikację testową \kod{pliki/aplikacja.c} testy kompilują same. Opis jej kroków (\kod{r:N},
+\kod{ka:K}, \kod{usr1:K}, \ldots) jest na początku jej pliku źródłowego; to, co dostała, zapisuje
+do pliku \kod{log}.
+
+\materialy
+
+\section*{Skąd to zadanie}
+To pierwsza pracownia (,,Obsługa sterownika'') w skrócie: zamiast \kod{/dev/smok} i
+\kod{ioctl} jest zwykły plik czytany przez \kod{pread}, a zamiast \kod{so-driv-test-app} mała
+aplikacja z \kod{pliki/}. Jest większe niż zadanie z kolokwium, ale składa się z kawałków z
+zadań 8.1--8.4 i modułów 2, 5 i 6. Rozwiązanie wzorcowe używa zwykłego \kod{poll}; w swojej
+pracowni mogłeś użyć \kod{ppoll}, to też jest poprawne.
+
+\begin{teoria}
+\textbf{Dziecko.} Trzy rury, \kod{fork}, w dziecku \kod{dup2} na \kod{0}, \kod{1}, \kod{3},
+zamknięcie wszystkich oryginalnych końców, \kod{execvp}. Po \kod{exec} zostają: otwarte
+deskryptory (bez \kod{FD\_CLOEXEC}), maska sygnałów i sygnały ustawione na \kod{SIG\_IGN}.
+Procedury obsługi wracają do \kod{SIG\_DFL}. Dlatego w dziecku przed \kod{exec}:
+\kod{signal(SIGUSR2, SIG\_IGN)} i przywrócenie starej maski.
+
+\textbf{Rodzic.} Jedna tablica \kod{pollfd}: stdout aplikacji, rura keep alive, \kod{timerfd}
+(z 8.3), \kod{signalfd} na \kod{SIGCHLD} i \kod{SIGUSR2} (z 8.4). Gdy rura da EOF, ustaw w
+tablicy \kod{fd = -1}, a \kod{poll} ją pominie, zamiast bez końca zgłaszać \kod{POLLHUP}.
+Koniec, gdy \kod{waitpid} pogrzebał dziecko i obie rury dały EOF: wtedy masz pewność, że nie
+zgubiłeś ostatnich keep alive.
+
+\textbf{Polecenia.} Jeden \kod{read} może przynieść pół linii albo dwie linie. Dopisuj do bufora
+i obsługuj każdy fragment do \kod{'\textbackslash n'} (\kod{memchr} + \kod{memmove}).
+\kod{pread(fd, buf, n, off)} czyta od podanego miejsca i nie zmienia pozycji w pliku.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{SIGCHLD} zablokuj \textbf{przed} \kod{fork}. Domyślnie jest ignorowany, więc
+        niezablokowany przepadnie, jeśli dziecko skończy się przed \kod{signalfd}.
+  \item Kolejność w dziecku: jeśli plik z danymi ma numer 3, zamknij go \textbf{przed}
+        \kod{dup2(ka[1], 3)}, inaczej zamkniesz świeżo ustawiony deskryptor 3.
+  \item \kod{SIGPIPE} ignoruj tylko w rodzicu, po \kod{fork}: ustawienie \kod{SIG\_IGN} przed
+        \kod{fork} przeszłoby na aplikację. Bez tego zapis do aplikacji, która już nie czyta,
+        zabije Twój program.
+  \item \kod{fprintf} w procedurze obsługi sygnału jest niebezpieczny (nie jest wielobieżny).
+        Z \kod{signalfd} problem znika, bo obsługa dzieje się w zwykłym kodzie.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Stan dziecka po \kod{exec} (maska, \kod{SIGUSR2}, \kod{SIGPIPE}, deskryptory), dane dla
+\kod{read N} z zawinięciem, \kod{restart}, dwa polecenia w jednym zapisie, błędne polecenia,
+keep alive, \kod{SIGUSR1} co \kod{MS}, linia \kod{|T|K|}, zakończenie przez \kod{exit},
+\kod{SIGKILL}, \kod{SIGTERM}, \kod{SIGSEGV}, nieistniejący program, \kod{EPIPE}, brak
+aktywnego czekania.
+
+\wskazowki
+\begin{enumerate}
+  \item Szkielet: otwórz \kod{PLIK} i pobierz rozmiar (\kod{lseek(fd, 0, SEEK\_END)}),
+        zablokuj \kod{SIGCHLD}+\kod{SIGUSR2}, \kod{pipe} x3, \kod{fork}, w rodzicu zamknij
+        końce dziecka, \kod{signalfd}, \kod{timerfd}, pętla \kod{poll}.
+  \item \kod{read N}: \kod{while (k < n) \{ m = pread(dfd, buf + k, min(n - k, size - pos),
+        pos); k += m; pos = (pos + m) \% size; \}}, potem jeden \kod{write}.
+  \item Po \kod{SIGCHLD}: \kod{waitpid(pid, \&st, WNOHANG)}, a wynik wypisz dopiero po EOF na
+        obu rurach.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pipe}{2}, \man{dup2}{2}, \man{execvp}{3}, \man{timerfd\_create}{2}, \man{signalfd}{2},
+\man{poll}{2}, \man{pread}{2}, \man{waitpid}{2}, \man{signal}{7} (dziedziczenie przez
+\kod{exec}).
+\end{document}

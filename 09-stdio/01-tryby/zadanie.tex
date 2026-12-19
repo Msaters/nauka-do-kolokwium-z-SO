@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{9: Buforowanie stdio}{9.1}{tryby buforowania}{A}{20}
+
+\begin{tresc}{9.1}
+Napisz program \kod{./zadanie TRYB}, gdzie \kod{TRYB} to \kod{brak}, \kod{linie} albo
+\kod{pelne}. Program ustawia buforowanie standardowego wyjścia odpowiednio na: brak
+buforowania, buforowanie liniami albo buforowanie pełne z buforem o rozmiarze dokładnie 4096
+bajtów. Następnie czyta standardowe wejście znak po znaku i każdy znak wypisuje przez
+\kod{putchar}, zamieniając małe litery na wielkie. Gdy wejście się skończy, program tworzy
+proces potomny, który wypisuje \kod{dziecko: N} (\kod{N} to liczba przeczytanych znaków)
+i kończy się przez \kod{exit(0)}. Rodzic czeka na dziecko, wypisuje \kod{rodzic: koniec}
+i kończy się kodem \kod{0}. Żaden tekst nie może się pojawić na wyjściu dwa razy, niezależnie od
+trybu i od tego, dokąd prowadzi standardowe wyjście.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ printf 'ala\nma' | ./zadanie linie > wynik; cat wynik
+ALA
+MAdziecko: 6
+rodzic: koniec
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 8, zadanie 1 (buforowanie strumieni a \kod{fork}, \kod{exit}, \kod{\_exit}) i zadanie 4
+(\kod{writeperf}: \kod{setvbuf} w trzech trybach). Każdy z trybów da się zobaczyć ,,na żywo'':
+testy podglądają plik wyjściowy w trakcie działania programu.
+
+\begin{teoria}
+\kod{setvbuf(stream, buf, mode, size)} ustawia tryb: \kod{\_IONBF} (każde \kod{putchar} to
+osobny \kod{write}), \kod{\_IOLBF} (\kod{write} po \kod{'\textbackslash n'} albo po zapełnieniu
+bufora), \kod{\_IOFBF} (\kod{write} dopiero po zapełnieniu bufora albo przy \kod{fflush},
+\kod{exit}, \kod{fclose}). Wywołaj je przed pierwszą operacją na strumieniu. Domyślnie stdout
+do terminala jest buforowany liniami, a do pliku lub rury w pełni. stderr nie jest buforowany.
+
+\kod{fork} kopiuje całą pamięć procesu, także niewypisaną zawartość bufora stdio. Jeśli w
+buforze coś jest, wypiszą to oba procesy: rodzic i dziecko przy swoim \kod{exit}. Dlatego przed
+\kod{fork} zawsze \kod{fflush(stdout)}. \kod{\_exit} nie opróżnia buforów, \kod{exit} tak.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Bufor przekazany do \kod{setvbuf} musi żyć do końca używania strumienia: tablica
+        globalna albo \kod{static}, nie zmienna lokalna w bloku \kod{if}.
+  \item Przy \kod{buf == NULL} i \kod{\_IOFBF} glibc sama wybiera rozmiar bufora i ignoruje
+        \kod{size}. Żeby mieć dokładnie 4096 bajtów, podaj własny bufor.
+  \item Trybu \kod{linie} nie widać, gdy ostatnia linia nie kończy się \kod{'\textbackslash n'}:
+        ta resztka czeka w buforze i bez \kod{fflush} zostałaby zdublowana.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Dla każdego trybu: co widać w pliku wyjściowym po kawałku linii, po całej linii i po 5000
+znakach (dokładnie 4096 bajtów w trybie \kod{pelne}). Na końcu brak zdublowanych fragmentów,
+także gdy ostatnia linia nie ma \kod{'\textbackslash n'}.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{static char buf[4096];} i
+        \kod{setvbuf(stdout, buf, \_IOFBF, sizeof buf)} (albo \kod{\_IOLBF},
+        albo \kod{setvbuf(stdout, NULL, \_IONBF, 0)}).
+  \item \kod{while ((c = getchar()) != EOF) \{ n++; putchar(toupper(c)); \}}
+  \item \kod{fflush(stdout); fork();} dziecko: \kod{printf} + \kod{exit(0)}; rodzic:
+        \kod{waitpid}, \kod{printf}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{setvbuf}{3} (= \man{setbuf}{3}), \man{stdio}{3}, \man{fflush}{3}, \man{exit}{3},
+\man{\_exit}{2}, \man{fork}{2} (sekcja NOTES).
+\end{document}

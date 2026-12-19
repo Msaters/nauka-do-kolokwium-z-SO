@@ -1,0 +1,11 @@
+2 .
+2 ..
+11 lost+found
+12 README.txt
+13 dlugi_link
+14 duzy.txt
+15 duzy_katalog
+136 dziury.bin
+137 katalog
+143 link
+144 sredni.txt

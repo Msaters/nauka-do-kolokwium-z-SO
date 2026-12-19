@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{2}{ogon pliku}{25}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduł 0 i 10: \kod{fstat} (rozmiar), \kod{pread} z dowolnego miejsca. Idziesz od końca blokami:
+\kod{pos -= chunk; pread(fd, buf, chunk, pos);} i w każdym bloku przeglądasz bajty od prawej,
+licząc \kod{'\textbackslash n'}. \kod{N}-ty znak nowej linii od końca wyznacza początek:
+\kod{start = pos + i + 1}. Jeśli dojdziesz do początku pliku, \kod{start = 0}. Potem wypisujesz
+\kod{[start, rozmiar)}.
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{'\textbackslash n'} na samym końcu pliku nie zaczyna nowej linii: pomiń go przy
+        liczeniu, inaczej \kod{N = 1} wypisze pustkę.
+  \item Ostatni (pierwszy od początku pliku) blok jest krótszy niż 4096: \kod{chunk = min(pos,
+        4096)}.
+  \item Wczytanie całego pliku przez \kod{getline} działa dla małych plików, ale test z rzadkim
+        plikiem 8~GB trwa wtedy wiele sekund.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Wyniki porównane z \kod{tail -n}: różne \kod{N}, \kod{N} większe niż liczba linii, brak
+\kod{\textbackslash n} na końcu, same puste linie, pusty plik, linie dłuższe niż blok, 200\,000 linii,
+rzadki plik 8~GB (limit 3~s), brak pliku.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{scan = size; if (size > 0 \&\& ostatni bajt == '\textbackslash n') scan--;}
+  \item \kod{for (pos = scan; pos > 0 \&\& !found; ) \{ chunk = ...; pos -= chunk; pread(...);
+        for (i = chunk - 1; i >= 0; i--) ... \}}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pread}{2}, \man{fstat}{2}, \man{lseek}{2}, \man{tail}{1}.
+\end{document}

@@ -1,0 +1,39 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{1}{rozmiary katalogów}{25}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduł 10 (10.2): \kod{opendir}, \kod{readdir}, \kod{lstat} (albo \kod{fstatat} z
+\kod{AT\_SYMLINK\_NOFOLLOW}) i rekurencja. Funkcja \kod{walk(path)} zwraca sumę swojego
+poddrzewa, a wypisuje ją dopiero po przejrzeniu wszystkich wpisów (jak \kod{du}: dzieci przed
+rodzicem).
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{stat} podąża za dowiązaniem: dowiązanie \kod{petla -> ..} zrobi z drzewa
+        nieskończoną pętlę, a dowiązanie do pliku policzy jego rozmiar drugi raz.
+  \item Pomiń \kod{.} i \kod{..}, ale nie inne nazwy zaczynające się od kropki.
+  \item Każdy poziom rekurencji ma otwarty jeden \kod{DIR}: zamknij go przed powrotem
+        (\kod{closedir}), inaczej przy głębokim drzewie skończą się deskryptory.
+  \item \kod{st\_size} pliku rzadkiego to jego rozmiar logiczny, nie zajętość dysku.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Wyniki porównane z \kod{find -type f -printf \%s}: zagnieżdżone, puste i ukryte, plik rzadki,
+dowiązania (także pętla do \kod{..}), kolejka fifo, ścieżka z \kod{./}, plik zamiast katalogu.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{snprintf(sub, sizeof sub, "\%s/\%s", path, e->d\_name); lstat(sub, \&sb);}
+  \item \kod{if (S\_ISREG(...)) sum += sb.st\_size; else if (S\_ISDIR(...)) sum += walk(sub);}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{opendir}{3}, \man{readdir}{3}, \man{lstat}{2}, \man{inode}{7}, \man{du}{1}.
+\end{document}

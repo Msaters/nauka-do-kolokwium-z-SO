@@ -1,0 +1,2 @@
+Druga linia pliku b
+bez konca linii na koncu

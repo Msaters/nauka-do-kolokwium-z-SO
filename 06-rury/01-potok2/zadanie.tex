@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{6: Rury}{6.1}{potok2}{A}{15}
+
+\begin{tresc}{6.1}
+Napisz program \kod{./zadanie A [ARG...] : B [ARG...]}, który działa jak potok \kod{A | B}
+w powłoce: uruchamia oba polecenia (wyszukiwane w \kod{PATH}) w osobnych procesach, łącząc
+standardowe wyjście \kod{A} ze standardowym wejściem \kod{B}. Polecenie \kod{A} dziedziczy
+standardowe wejście programu, a \kod{B} jego standardowe wyjście. Program czeka na oba
+polecenia i kończy się kodem wyjścia \kod{B} (albo $128 + S$, jeśli \kod{B} zabił sygnał $S$).
+Uruchomione polecenia nie mogą dostać żadnych zbędnych deskryptorów. Brak któregoś polecenia --
+kod \kod{1}.
+\wskazowka{Potok \kod{yes : head -n 3} musi się zakończyć.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ printf 'b\na\nc\n' | ./zadanie sort -r : head -n 2
+c
+b
+$ ./zadanie seq 1 100000 : wc -l
+100000
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 5, zadanie 1 (jak powłoka realizuje \kod{ps -ef | grep sh | wc -l}) i lista 7,
+zadanie 4 (semantyka rur). Tutaj budujesz najmniejszy potok sam.
+
+\begin{teoria}
+\kod{pipe(fds)} tworzy rurę: \kod{fds[0]} to koniec do czytania, \kod{fds[1]} do pisania.
+Rura jest jedna, a po \kod{fork} oba końce ma każdy proces. Każdy proces zostawia sobie tylko
+to, czego potrzebuje (przez \kod{dup2} na 0 albo 1), a wszystkie pozostałe kopie zamyka.
+
+Dlaczego to takie ważne:
+\begin{itemize}
+  \item \kod{read} na rurze zwraca EOF (0) dopiero, gdy zamknięte zostaną \emph{wszystkie}
+        końce do pisania. Jeśli rodzic albo \kod{B} trzyma \kod{fds[1]}, \kod{B} (np.
+        \kod{wc}) będzie czekał w nieskończoność.
+  \item \kod{write} do rury bez czytelników kończy się sygnałem \kod{SIGPIPE}. Dzięki temu
+        \kod{yes} kończy się, gdy \kod{head} zamknie swój koniec -- ale tylko wtedy, gdy nikt
+        inny (np. rodzic) nie trzyma otwartego \kod{fds[0]}.
+\end{itemize}
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Rodzic zamyka oba końce zaraz po utworzeniu dzieci.
+  \item Separator \kod{:} zamień w \kod{argv} na \kod{NULL} -- dostaniesz dwie gotowe tablice
+        dla \kod{execvp}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+\kod{cat | sort}, przekazanie stdin, 100\,000 linii, \kod{yes | head} (zawieszenie = brak
+zamkniętych końców), kod wyjścia drugiego polecenia, listę deskryptorów obu poleceń.
+
+\wskazowki
+\begin{enumerate}
+  \item Dziecko A: \kod{dup2(fds[1], 1); close(fds[0]); close(fds[1]); execvp(...)}.
+  \item Dziecko B: \kod{dup2(fds[0], 0); close(fds[0]); close(fds[1]); execvp(...)}.
+  \item Rodzic: \kod{close(fds[0]); close(fds[1]);} i dwa \kod{waitpid}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pipe}{2}, \man{pipe}{7} (zachowanie \kod{read}/\kod{write}, \kod{SIGPIPE}),
+\man{dup2}{2}, \man{exec}{3}, \man{waitpid}{2}.
+\end{document}

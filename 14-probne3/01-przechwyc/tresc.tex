@@ -1,0 +1,19 @@
+\begin{tresc}{1}
+Napisz program \kod{./zadanie PROGRAM [ARG...]}, który uruchamia \kod{PROGRAM} z podanymi
+argumentami tak, że jego standardowe wyjście i standardowe wyjście błędów prowadzą do dwóch
+osobnych rur. Bez aktywnego czekania czytaj obie rury jednocześnie i każdą pełną linię wypisuj
+od razu na swoje standardowe wyjście, poprzedzoną napisem \kod{out: } albo \kod{err: }, zależnie
+od tego, skąd przyszła. Linia może dotrzeć w kilku kawałkach; niedokończoną linię wypisz
+dopiero, gdy przyjdzie jej koniec, a jeśli strumień się skończy, wypisz resztkę jako ostatnią
+linię tego strumienia. Linie mają najwyżej 4096 znaków. Gdy \kod{PROGRAM} się zakończy i obie
+rury się skończą, wypisz \kod{koniec: kod K} albo \kod{koniec: sygnal S} i zakończ program kodem
+\kod{0}. Jeśli \kod{PROGRAM} nie da się uruchomić, dziecko kończy się kodem \kod{127}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ ./zadanie sh -c 'echo wynik; echo problem >&2; exit 2'
+out: wynik
+err: problem
+koniec: kod 2
+\end{Verbatim}

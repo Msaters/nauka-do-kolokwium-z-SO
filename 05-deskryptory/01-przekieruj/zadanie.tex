@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{5: Dziedziczenie deskryptorów}{5.1}{przekieruj}{A}{15}
+
+\begin{tresc}{5.1}
+Napisz program \kod{./zadanie [-a] PLIK PROGRAM [ARG...]}, który działa jak
+\kod{PROGRAM > PLIK} w powłoce, a z opcją \kod{-a} jak \kod{PROGRAM >> PLIK}. Plik tworzony jest
+z prawami \kod{0644}; bez \kod{-a} jest czyszczony, z \kod{-a} dane są dopisywane na końcu.
+Program uruchamiany jest w procesie potomnym z przekierowanym tylko standardowym wyjściem
+i nie może dostać żadnych innych dodatkowych deskryptorów. Po jego zakończeniu wypisz na
+swoje standardowe wyjście \kod{exit W} albo \kod{signal S}. Nieudane uruchomienie programu --
+kod \kod{127}; błąd otwarcia pliku lub złe argumenty -- kod \kod{1}.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie wynik.txt echo ala ma kota
+exit 0
+$ ./zadanie -a wynik.txt echo drugi
+exit 0
+$ cat wynik.txt
+ala ma kota
+drugi
+$ ./zadanie fds.txt ls /proc/self/fd; cat fds.txt
+exit 0
+0
+1
+2
+3        <- deskryptor katalogu otwartego przez samo ls
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Zrobić to, co powłoka robi dla \kod{PROGRAM > PLIK} i \kod{PROGRAM >> PLIK}: otworzyć plik,
+podstawić go pod deskryptor 1 dziecka przez \man{dup2}{2} i uruchomić program. To podstawa
+wszystkich przekierowań i rur (lista 5, zadanie 1; pracownia 1, punkt 1a).
+
+\begin{teoria}
+\kod{dup2(stary, nowy)} sprawia, że deskryptor \kod{nowy} wskazuje ten sam otwarty plik co
+\kod{stary} (jeśli \kod{nowy} był otwarty, najpierw zostaje zamknięty). Po \kod{dup2(fd, 1)}
+wszystko, co program wypisze na stdout, trafi do pliku -- program nawet o tym nie wie, bo
+\kod{exec} zachowuje tablicę deskryptorów.
+
+Po \kod{dup2} oryginał \kod{fd} jest już niepotrzebny i należy go zamknąć. Inaczej
+uruchomiony program dostanie dodatkowy, ,,wyciekły'' deskryptor (zob. zadanie 5.3).
+
+Flagi \kod{open}: \kod{O\_TRUNC} czyści plik przy otwarciu (\kod{>}), a \kod{O\_APPEND}
+sprawia, że \emph{każdy} zapis trafia na aktualny koniec pliku (\kod{>>}), nawet gdy pisze
+kilka procesów naraz.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Rodzic też powinien zamknąć \kod{fd} po \kod{fork} -- nie jest mu potrzebny.
+  \item Faktyczne prawa nowego pliku to \kod{0644 \& \textasciitilde umask}.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{flags = O\_WRONLY | O\_CREAT | (append ? O\_APPEND : O\_TRUNC);}
+  \item W dziecku: \kod{dup2(fd, STDOUT\_FILENO); close(fd); execvp(cmd[0], cmd);}
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{dup2}{2}, \man{open}{2} (\kod{O\_TRUNC}, \kod{O\_APPEND}, \kod{O\_CREAT}),
+\man{close}{2}, \man{exec}{3}, \man{umask}{2}.
+
+\end{document}

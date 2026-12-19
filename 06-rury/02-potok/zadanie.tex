@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{6: Rury}{6.2}{potok}{B}{25}
+
+\begin{tresc}{6.2}
+Napisz program, który uruchamia potok dowolnej długości (do 16 poleceń). Polecenia podawane są
+w argumentach i oddzielone argumentem \kod{:}, np. \kod{./zadanie ps -ef : grep sh : wc -l}.
+Jeśli dwa ostatnie argumenty to \kod{>} i nazwa pliku, standardowe wyjście ostatniego polecenia
+ma trafić do tego pliku (tworzonego z prawami \kod{0644} i czyszczonego), tak jak
+\kod{ps -ef | grep sh | wc -l > cnt} w powłoce. Pierwsze polecenie dziedziczy standardowe
+wejście programu. Program czeka na wszystkie polecenia i kończy się kodem wyjścia ostatniego
+z nich. Żadne polecenie nie może dostać zbędnych deskryptorów. Puste polecenie -- kod \kod{1}.
+\wskazowka{Rodzic nie potrzebuje trzymać otwartych więcej niż dwóch końców rur naraz.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie cat zwierzeta.txt : sort : uniq -c : sort -rn : head -n 1
+      3 kot
+$ ./zadanie cat zwierzeta.txt : grep kot : wc -l '>' cnt; cat cnt
+3
+\end{Verbatim}
+(W powłoce \kod{>} trzeba ująć w apostrofy, żeby dotarł do programu jako argument.)
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 5, zadanie 1: jak powłoka \kod{dash} realizuje \kod{ps -ef | grep sh | wc -l > cnt}.
+Zamiast czytać ślad \kod{strace}, piszesz to samo.
+
+\begin{teoria}
+Potok buduje się w jednej pętli. Przed utworzeniem polecenia $i$ (jeśli nie jest ostatnie)
+tworzysz rurę. Dziecko $i$ czyta z końca rury poprzedniego polecenia (\kod{prev}) i pisze do
+nowej rury (albo na stdout / do pliku, gdy jest ostatnie). Rodzic po \kod{fork} zamyka
+\kod{prev} oraz koniec do pisania nowej rury, a koniec do czytania zapamiętuje jako nowe
+\kod{prev}. Dzięki temu w każdej chwili trzyma najwyżej dwa deskryptory rur, a dzieci dostają
+dokładnie te, których potrzebują.
+
+Przekierowanie do pliku to zwykłe \kod{open} + \kod{dup2} w ostatnim dziecku (zadanie 5.1).
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Dziecko $i$ też dziedziczy \kod{prev} i oba końce nowej rury -- po \kod{dup2} zamyka
+        wszystkie trzy.
+  \item Deskryptor pliku wyjściowego zamyka rodzic po pętli, a dzieci (poza ostatnim, które
+        robi \kod{dup2}) od razu.
+  \item Kod wyjścia bierz od \emph{ostatniego} polecenia, nie od tego, które skończyło się
+        ostatnie.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+1 i 5 poleceń, stdin, \kod{> PLIK}, \kod{yes | cat | cat | head}, 8 poleceń ze 200\,000
+linii, kod wyjścia, deskryptory polecenia w środku potoku, puste polecenie.
+
+\wskazowki
+\begin{enumerate}
+  \item Najpierw rozetnij \kod{argv}: \kod{char **cmd[16]}; w miejscu każdego \kod{":"}
+        wstaw \kod{NULL}, a \kod{cmd[n++] = argv + i + 1}. Tak samo \kod{">"}.
+  \item Pętla: \kod{int prev = -1; for (i...) \{ if (i < n-1) pipe(fds); fork(); ... \}}
+  \item W dziecku: \kod{if (prev != -1) dup2(prev, 0); if (i < n-1) dup2(fds[1], 1);
+        else if (outfd != -1) dup2(outfd, 1);} potem zamknij oryginały.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pipe}{2}, \man{pipe}{7}, \man{dup2}{2}, \man{open}{2}, \man{exec}{3}, \man{waitpid}{2}.
+\end{document}

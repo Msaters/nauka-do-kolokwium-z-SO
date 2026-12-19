@@ -1,0 +1,9 @@
+etykieta: so-kolokwium
+rozmiar bloku: 1024
+bloki: 8192, wolne: 7121
+i-wezly: 512, wolne: 369
+grupy: 4
+grupa 0: bitmapa blokow 3, bitmapa i-wezlow 4, tablica i-wezlow 5, wolne bloki 1163, wolne i-wezly 0
+grupa 1: bitmapa blokow 2051, bitmapa i-wezlow 2052, tablica i-wezlow 2053, wolne bloki 1901, wolne i-wezly 113
+grupa 2: bitmapa blokow 4097, bitmapa i-wezlow 4098, tablica i-wezlow 4099, wolne bloki 2030, wolne i-wezly 128
+grupa 3: bitmapa blokow 6147, bitmapa i-wezlow 6148, tablica i-wezlow 6149, wolne bloki 2027, wolne i-wezly 128

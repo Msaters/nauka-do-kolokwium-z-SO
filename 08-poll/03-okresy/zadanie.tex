@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{8: Multipleksowanie wejścia}{8.3}{okresy}{B}{30}
+
+\begin{tresc}{8.3}
+Napisz program \kod{./zadanie T}, który bez używania \kod{sleep} i pokrewnych, a także bez
+aktywnego czekania, czyta liczby całkowite zapisywane do nazwanej kolejki fifo \kod{liczby}
+(istnieje już w bieżącym katalogu; każda liczba w nowej linii, jednym odczytem możesz dostać
+kilka liczb). Co \kod{T} milisekund, licząc od startu programu, wypisz od razu jedną linię:
+\kod{okres K: suma S}, jeśli w tym okresie przyszła co najmniej jedna liczba (\kod{S} to suma
+liczb z tego okresu), albo \kod{okres K: cisza}, jeśli nie przyszła żadna. Okresy numeruj
+od~\kod{1}. Okresy mają płynąć równo także wtedy, gdy liczby przychodzą częściej niż co
+\kod{T}~ms. Liczba \kod{0} kończy program: wypisz \kod{koniec} i zakończ program kodem~\kod{0}.
+\wskazowka{Czasomierz może zgłaszać upływ czasu przez deskryptor pliku.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ mkfifo liczby
+$ ./zadanie 1000 &
+okres 1: cisza
+$ echo 5 > liczby; echo 7 > liczby
+okres 2: suma 12
+okres 3: cisza
+$ printf '5\n-5\n' > liczby
+okres 4: suma 0
+$ echo 0 > liczby
+koniec
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Punkt 2 pierwszej pracowni: ,,czasomierz notyfikujący z użyciem systemu plików co 1s''. Tu
+łączysz go z kolejką fifo z zadania 8.2, czyli program czeka w jednym \kod{poll} na dane i na
+upływ czasu.
+
+\begin{teoria}
+\kod{timerfd\_create(CLOCK\_MONOTONIC, 0)} tworzy czasomierz widoczny jako deskryptor.
+\kod{timerfd\_settime(t, 0, \&its, NULL)} go uruchamia: \kod{its.it\_value} to czas do
+pierwszego zdarzenia, \kod{its.it\_interval} to okres kolejnych (zero oznacza jednorazowy).
+Gdy czas minie, deskryptor staje się gotowy do odczytu (\kod{POLLIN}), a \kod{read} zwraca
+8~bajtów: \kod{uint64\_t} z liczbą okresów od ostatniego odczytu (zwykle 1). Trzeba go
+przeczytać, inaczej \kod{poll} będzie zgłaszał zdarzenie bez końca.
+
+Czemu nie \kod{poll(p, 1, T)}: limit czasu liczy się od wywołania \kod{poll}. Jeśli liczby
+przychodzą co 100~ms, a \kod{T = 300}, każde wywołanie kończy się danymi i limit nigdy nie
+mija. Czasomierz okresowy jest niezależny od tego, kiedy przychodzą dane.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Milisekundy na \kod{struct timespec}: \kod{tv\_sec = T / 1000},
+        \kod{tv\_nsec = (T \% 1000) * 1000000}. \kod{tv\_nsec} musi być mniejsze niż $10^9$.
+  \item \kod{suma 0} (np. po \kod{5} i \kod{-5}) to nie to samo co \kod{cisza}: potrzebujesz
+        osobnej flagi ,,coś przyszło''.
+  \item Jeśli \kod{read} z czasomierza zwrócił liczbę większą niż 1, minęło kilka okresów:
+        wypisz linię dla każdego z nich.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Pierwsza linia po ok. \kod{T} ms, sumy w okresach, \kod{suma 0} kontra \kod{cisza}, liczby co
+100~ms przy \kod{T = 300} (okresy nie mogą się zatrzymać), numeracja okresów, koniec po
+\kod{0}, brak aktywnego czekania.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{struct itimerspec its = \{0\}; its.it\_value = (struct timespec)\{T / 1000,
+        (T \% 1000) * 1000000\}; its.it\_interval = its.it\_value;}
+  \item \kod{struct pollfd p[2] = \{\{f, POLLIN\}, \{t, POLLIN\}\};} i pętla jak w 8.2.
+  \item Po \kod{POLLIN} na \kod{t}: \kod{uint64\_t e; read(t, \&e, 8);}, wypisz linię,
+        wyzeruj sumę i flagę.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{timerfd\_create}{2} (jest tam cały przykład), \man{poll}{2}, \man{fifo}{7},
+\man{clock\_gettime}{2}.
+\end{document}

@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{5: Dziedziczenie deskryptorów}{5.2}{blokada}{B}{20}
+
+\begin{tresc}{5.2}
+Napisz program \kod{./zadanie LICZNIK K M} ($1 \le K \le 32$, $M \ge 1$), który tworzy $K$
+procesów potomnych, z których każdy $M$ razy zwiększa o 1 liczbę zapisaną tekstowo w pliku
+\kod{LICZNIK} (brak pliku oznacza 0). Dostęp do licznika chroni blokada: plik o nazwie
+\kod{LICZNIK.lock}, którego istnienie oznacza, że blokada jest założona. Gdy blokada jest
+zajęta, proces czeka chwilę i próbuje ponownie. Rodzic czeka na wszystkie dzieci i wypisuje
+końcową wartość licznika. Po zakończeniu programu plik blokady nie może istnieć.
+\wskazowka{Sprawdzenie, czy plik istnieje, i jego utworzenie muszą być jedną operacją.}
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ echo 1000 > licznik.txt
+$ ./zadanie licznik.txt 8 200
+2600
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Zrozumieć błąd TOCTTOU (\emph{time of check to time of use}) z zadania 5 listy 5 i zrobić
+działającą blokadę międzyprocesową na pliku przy pomocy flag \kod{O\_CREAT | O\_EXCL}.
+Program sam sprawdza swoją poprawność: kilka procesów zwiększa wspólny licznik w pliku.
+
+\begin{teoria}
+Kod w stylu ,,jeśli plik blokady nie istnieje (\kod{access}/\kod{stat}), to go utwórz
+(\kod{open})'' ma wyścig: dwa procesy mogą jednocześnie stwierdzić, że pliku nie ma, i oba
+,,założyć'' blokadę. Sprawdzenie i utworzenie muszą być \emph{jedną} niepodzielną operacją.
+Daje ją \kod{open(path, O\_CREAT | O\_EXCL | O\_WRONLY, 0644)}: jądro tworzy plik tylko wtedy,
+gdy go nie ma, a w przeciwnym razie zwraca \kod{-1} z \kod{errno == EEXIST}.
+Zwolnienie blokady to \man{unlink}{2}.
+
+Licznik w pliku: odczyt, \kod{+1} i zapis to sekcja krytyczna. Bez blokady dwa procesy
+odczytają tę samą wartość i jedno zwiększenie zginie.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item Zapis licznika: otwórz plik z \kod{O\_TRUNC}, inaczej po zapisie krótszej liczby
+        zostaną śmieci z poprzedniej.
+  \item Nie trzymaj otwartego deskryptora licznika między iteracjami -- czytaj i pisz
+        za każdym razem od nowa, wewnątrz sekcji krytycznej.
+  \item Testy powtarzają \kod{8 x 100} kilka razy: wersja z \kod{access}+\kod{open} czasem
+        przechodzi, ale zwykle gubi zwiększenia.
+\end{itemize}
+\end{uwaga}
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{while ((fd = open(lock, O\_CREAT|O\_EXCL|O\_WRONLY, 0644)) < 0) \{
+        if (errno != EEXIST) \{ perror(...); exit(1); \} usleep(100); \} close(fd);}
+  \item Funkcje \kod{long read\_counter(path)} i \kod{void write\_counter(path, v)} skracają
+        pętlę w dziecku do jednej linii.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{open}{2} (\kod{O\_EXCL}, sekcja ERRORS: \kod{EEXIST}), \man{unlink}{2},
+\man{usleep}{3}, \man{wait}{2}, \man{snprintf}{3}, \man{strtol}{3}.
+
+\end{document}
