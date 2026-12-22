@@ -13,7 +13,7 @@ here=$(pwd -P)
   echo "File descriptor $(grep -o 'File descriptor [0-9]*' "$OUT" | tail -1 | awk '{print $3}') is '$here/mypasswd' file!"
   cat mypasswd
 } > exp
-check_out "leaky -> innocent: oba wyciekniete pliki, w calosci, rosnaco po numerze" exp
+check_out "leaky -> innocent: oba wycieknięte pliki, w całości, rosnąco po numerze" exp
 check_code "kod 0" 0
 
 num=$(grep -o 'File descriptor [0-9]*' "$OUT" | tail -1 | awk '{print $3}')
@@ -22,14 +22,14 @@ else fail "znaleziony deskryptor o losowym numerze" "nie znaleziono deskryptora 
 
 { timeout 5 ./leaky "$PROG" > out2 2> /dev/null; } 2>/dev/null
 if grep -q "$here/mypasswd" out2 && grep -qx 'root:$6$Xb3k9$abcdefghijklmnopqrstuv:0:0:root:/root:/bin/bash' out2; then
-  pass "drugie uruchomienie (inny numer deskryptora), pelna pierwsza linia mimo przesunietego kursora"
-else fail "drugie uruchomienie" "brak pelnej zawartosci mypasswd (pamietasz o lseek na poczatek?)"; fi
+  pass "drugie uruchomienie (inny numer deskryptora), pełna pierwsza linia mimo przesuniętego kursora"
+else fail "drugie uruchomienie" "brak pełnej zawartości mypasswd"; fi
 
 { timeout 5 ./leaky_naprawiony "$PROG" > "$OUT" 2> "$ERR"; } 2>/dev/null; CODE=$?
 { echo "File descriptor 50 is '$here/notatki.txt' file!"; cat notatki.txt; } > exp
-check_out "leaky z FD_CLOEXEC na mypasswd: wycieka juz tylko notatki.txt" exp
+check_out "leaky z FD_CLOEXEC na mypasswd: wycieka już tylko notatki.txt" exp
 
 run --
-check_out_str "uruchomiony bez ofiary: brak dodatkowych plikow, nic nie wypisuje" ""
+check_out_str "uruchomiony bez ofiary: brak dodatkowych plików, nic nie wypisuje" ""
 
 summary

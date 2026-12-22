@@ -8,7 +8,7 @@ Napisz program \kod{./zadanie N R} ($1 \le N \le 20$, $1 \le R \le 100$), w któ
 w piłkę przy pomocy sygnału \kod{SIGUSR1}. Proces główny tworzy $N$ dzieci o numerach
 $0, \dots, N-1$ (dziecko 0 jest najstarsze). Każde dziecko czeka na piłkę, a po jej otrzymaniu
 wypisuje \kod{dziecko i: pilka} i podaje ją starszemu bratu; najstarsze podaje ją ojcu. Ojciec
-rozgrywa $R$ rund: wypisuje \kod{rodzic: runda k}, rzuca piłkę najmłodszemu dziecku i czeka,
+rozgrywa $R$ rund: wypisuje \kod{rodzic: runda k} ($k = 1, \dots, R$), rzuca piłkę najmłodszemu dziecku i czeka,
 aż wróci. Po $R$ rundach wypisuje \kod{rodzic: koniec}, kończy dzieci sygnałem \kod{SIGTERM},
 grzebie je i kończy się kodem \kod{0}. Użycie \kod{sleep} lub podobnych do uszeregowania
 procesów jest zabronione.

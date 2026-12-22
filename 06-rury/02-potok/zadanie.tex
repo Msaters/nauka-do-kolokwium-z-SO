@@ -10,7 +10,7 @@ Jeśli dwa ostatnie argumenty to \kod{>} i nazwa pliku, standardowe wyjście ost
 ma trafić do tego pliku (tworzonego z prawami \kod{0644} i czyszczonego), tak jak
 \kod{ps -ef | grep sh | wc -l > cnt} w powłoce. Pierwsze polecenie dziedziczy standardowe
 wejście programu. Program czeka na wszystkie polecenia i kończy się kodem wyjścia ostatniego
-z nich. Żadne polecenie nie może dostać zbędnych deskryptorów. Puste polecenie -- kod \kod{1}.
+z nich. Żadne polecenie nie może dostać zbędnych deskryptorów.
 \wskazowka{Rodzic nie potrzebuje trzymać otwartych więcej niż dwóch końców rur naraz.}
 \end{tresc}
 
@@ -53,7 +53,7 @@ Przekierowanie do pliku to zwykłe \kod{open} + \kod{dup2} w ostatnim dziecku (z
 
 \section*{Co sprawdzają testy}
 1 i 5 poleceń, stdin, \kod{> PLIK}, \kod{yes | cat | cat | head}, 8 poleceń ze 200\,000
-linii, kod wyjścia, deskryptory polecenia w środku potoku, puste polecenie.
+linii, kod wyjścia, deskryptory polecenia w środku potoku.
 
 \wskazowki
 \begin{enumerate}

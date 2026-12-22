@@ -9,15 +9,15 @@ check_code "jeden plik: kod 0" 0
 
 run -- a.txt b.txt a.txt
 cat a.txt b.txt a.txt > exp
-check_out "kilka plikow po kolei" exp
+check_out "kilka plików po kolei" exp
 
 run -i b.txt --
-check_out "bez argumentow czyta stdin" b.txt
+check_out "bez argumentów czyta stdin" b.txt
 
 run -- a.txt nie_ma_takiego_pliku b.txt
 cat a.txt b.txt > exp
-check_out "brakujacy plik w srodku: pozostale wypisane" exp
-check_code "brakujacy plik w srodku: kod 1" 1
+check_out "brakujący plik w środku: pozostałe wypisane" exp
+check_code "brakujący plik w środku: kod 1" 1
 
 mkdir katalog
 run -- katalog
@@ -29,7 +29,7 @@ run -- duzy.bin
 check_out "plik binarny 1 MiB (bajty zerowe!)" duzy.bin
 
 ( printf 'pierwszy '; sleep 0.3; printf 'kawalek\n'; sleep 0.3; printf 'drugi\n' ) | timeout 5 "$PROG" > "$OUT" 2> "$ERR"; CODE=$?
-check_out_str "stdin z rury przychodzacy kawalkami" "pierwszy kawalek
+check_out_str "stdin z rury przychodzący kawałkami" "pierwszy kawalek
 drugi"
 
 summary

@@ -3,7 +3,7 @@ source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 
 run -t 5 -- sh -c 'echo o1; sleep 0.1; echo e1 >&2; sleep 0.1; echo o2; sleep 0.1; echo e2 >&2'
-check_out_str "na przemian stdout i stderr (kolejnosc wedlug czasu)" "out: o1
+check_out_str "na przemian stdout i stderr (kolejność według czasu)" "out: o1
 err: e1
 out: o2
 err: e2
@@ -11,7 +11,7 @@ koniec: kod 0"
 check_code "kod 0" 0
 
 run -t 5 -- sh -c 'printf ab; sleep 0.2; printf "c\nd"; exec 1>&-; sleep 0.1; printf "x\ny" >&2'
-check_out_str "linie skladane z kawalkow, resztki bez \\n przy EOF" "out: abc
+check_out_str "linie składane z kawałków, resztki bez \\n przy EOF" "out: abc
 out: d
 err: x
 err: y
@@ -24,7 +24,7 @@ if [ "$TIMED_OUT" -eq 0 ] && cmp -s e exp_e && cmp -s o exp_o && [ "$(tail -n 1 
   pass "170 KB na stderr, potem stdout (bez zakleszczenia, linie nie pomieszane)"
 else
   fail "170 KB na stderr, potem stdout (bez zakleszczenia, linie nie pomieszane)" \
-    "$( [ "$TIMED_OUT" -eq 1 ] && echo 'przekroczono limit czasu: czytasz najpierw stdout do konca?')" \
+    "$( [ "$TIMED_OUT" -eq 1 ] && echo 'przekroczono limit czasu: czytasz najpierw stdout do końca?')" \
     "linii err: $(wc -l < e) (oczekiwano 30000), out: $(wc -l < o) (oczekiwano 5)"
 fi
 
@@ -38,12 +38,12 @@ out: potem
 koniec: kod 0"
 
 run -t 5 -- sh -c 'echo ostatnie >&2; exit 5'
-check_out_str "kod wyjscia" "err: ostatnie
+check_out_str "kod wyjścia" "err: ostatnie
 koniec: kod 5"
 run -t 5 -- sh -c 'kill -SEGV $$'
-check_out_str "sygnal" "koniec: sygnal 11"
+check_out_str "sygnał" "koniec: sygnal 11"
 run -t 5 -- ./nie-ma-takiego
-check_out_str "nieistniejacy program" "koniec: kod 127"
-check_no_leftovers "nie zostaje zaden proces"
+check_out_str "nieistniejący program" "koniec: kod 127"
+check_no_leftovers "nie zostaje żaden proces"
 
 summary

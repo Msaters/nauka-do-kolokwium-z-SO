@@ -19,10 +19,10 @@ kill -USR1 "$BG_PID"
 expect_now "SIGUSR1: pauza od razu" "tik 1
 tik 2
 pauza"
-check_idle "w czasie pauzy proces spi" "$BG_PID"
+check_idle "w czasie pauzy proces śpi" "$BG_PID"
 sleep 0.2
-if [ "$(wc -l < "$OUT")" -eq 3 ]; then pass "w czasie pauzy (1.2 s) brak tikow"
-else fail "w czasie pauzy (1.2 s) brak tikow" "jest: $(tr '\n' '|' < "$OUT")"; fi
+if [ "$(wc -l < "$OUT")" -eq 3 ]; then pass "w czasie pauzy (1.2 s) brak tików"
+else fail "w czasie pauzy (1.2 s) brak tików" "jest: $(tr '\n' '|' < "$OUT")"; fi
 kill -USR1 "$BG_PID"
 t2=$(now_ms)
 expect_now "drugi SIGUSR1: wznowienie" "tik 1
@@ -32,9 +32,9 @@ wznowienie"
 wait_lines 5
 t3=$(now_ms)
 if [ "$(sed -n 5p "$OUT")" = "tik 3" ] && [ $((t3 - t2)) -ge 150 ] && [ $((t3 - t2)) -le 500 ]; then
-  pass "po wznowieniu tik 3 po pelnych 200 ms (bylo $((t3 - t2)) ms)"
+  pass "po wznowieniu tik 3 po pełnych 200 ms (było $((t3 - t2)) ms)"
 else
-  fail "po wznowieniu tik 3 po pelnych 200 ms" "po $((t3 - t2)) ms linia 5: '$(sed -n 5p "$OUT")'"
+  fail "po wznowieniu tik 3 po pełnych 200 ms" "po $((t3 - t2)) ms linia 5: '$(sed -n 5p "$OUT")'"
 fi
 kill -INT "$BG_PID"
 bg_wait 2
@@ -56,6 +56,6 @@ if grep -qx 'koniec po [0-9]* tikach' <(tail -n 1 "$OUT") && [ "$(grep -c '^pauz
 else
   fail "4 x SIGUSR1 szybko po sobie" "jest: $(tr '\n' '|' < "$OUT")"
 fi
-check_no_leftovers "nie zostaje zaden proces"
+check_no_leftovers "nie zostaje żaden proces"
 
 summary

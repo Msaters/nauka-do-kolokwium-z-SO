@@ -6,10 +6,10 @@
 \begin{tresc}{2.1}
 Napisz program \kod{./zadanie PROGRAM [ARG...]}, który uruchamia \kod{PROGRAM} (wyszukiwany
 w \kod{PATH}) z podanymi argumentami w procesie potomnym, czeka na jego zakończenie i wypisuje
-\kod{exit W} albo \kod{signal S}. Program kończy się tym samym kodem co dziecko, a jeśli
+\kod{exit W} albo \kod{signal S} (\kod{W} to kod wyjścia dziecka, \kod{S} to numer sygnału,
+który je zabił). Program kończy się tym samym kodem co dziecko, a jeśli
 dziecko zostało zabite sygnałem -- kodem $128 + S$. Dziecko dziedziczy standardowe wejście,
 wyjście i środowisko. Jeśli programu nie da się uruchomić, dziecko kończy się kodem \kod{127}.
-Bez argumentów zakończ program kodem \kod{1}.
 \end{tresc}
 
 \section*{Przykład}

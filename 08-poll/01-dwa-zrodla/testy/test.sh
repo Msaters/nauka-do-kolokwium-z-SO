@@ -6,10 +6,10 @@ mkfifo kanal
 
 run -t 3 --
 if [ "$TIMED_OUT" -eq 1 ]; then
-  fail "puste stdin, nikt nie pisze do kanalu: od razu koniec" \
-    "program sie zawiesil (open kanal z O_RDONLY czeka na piszacego?)"
+  fail "puste stdin, nikt nie pisze do kanału: od razu koniec" \
+    "program się zawiesił"
 else
-  check_out_str "puste stdin, nikt nie pisze do kanalu: od razu koniec" "koniec"
+  check_out_str "puste stdin, nikt nie pisze do kanału: od razu koniec" "koniec"
   check_code "kod 0" 0
 fi
 
@@ -18,13 +18,13 @@ sleep 0.2
 feed 'ala\n'
 expect_now "linia ze stdin od razu" "[stdin] ala"
 fifo_write kanal 'hej\n'
-expect_now "linia z kanalu od razu" "[stdin] ala
+expect_now "linia z kanału od razu" "[stdin] ala
 [kanal] hej"
 fifo_write kanal 'drugi piszacy\n'
-expect_now "drugi piszacy do kanalu" "[stdin] ala
+expect_now "drugi piszący do kanału" "[stdin] ala
 [kanal] hej
 [kanal] drugi piszacy"
-check_idle "brak aktywnego czekania po zamknieciu kanalu przez piszacych" "$BG_PID"
+check_idle "brak aktywnego czekania po zamknięciu kanału przez piszących" "$BG_PID"
 feed 'ma kota\n'
 expect_now "znowu stdin" "[stdin] ala
 [kanal] hej
@@ -33,7 +33,7 @@ expect_now "znowu stdin" "[stdin] ala
 check_idle "brak aktywnego czekania (stdin otwarte, nic nie przychodzi)" "$BG_PID"
 exec 8<> kanal
 printf 'staly piszacy\n' >&8
-expect_now "piszacy, ktory nie zamyka kanalu" "[stdin] ala
+expect_now "piszący, który nie zamyka kanału" "[stdin] ala
 [kanal] hej
 [kanal] drugi piszacy
 [stdin] ma kota
@@ -57,7 +57,7 @@ sed 's/\[stdin\] //g' "$OUT" > out2
 if cmp -s exp2 out2 && head -c 8 "$OUT" | grep -q '^\[stdin\] '; then
   pass "stdin z pliku (ok. 9 KB), potem koniec"
 else
-  fail "stdin z pliku (ok. 9 KB), potem koniec" "tresc wyjscia (bez prefiksow) rozni sie od pliku"
+  fail "stdin z pliku (ok. 9 KB), potem koniec" "treść wyjścia (bez prefiksów) różni się od pliku"
 fi
 
 summary

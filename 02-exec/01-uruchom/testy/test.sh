@@ -12,10 +12,10 @@ check_code "false: kod 1" 1
 
 run -- sh -c 'exit 42'
 check_out_str "sh -c 'exit 42' (argumenty przekazane dalej)" "exit 42"
-check_code "kod wyjscia taki jak dziecka (42)" 42
+check_code "kod wyjścia taki jak dziecka (42)" 42
 
 run -- echo ala ma kota
-check_out_str "echo ala ma kota (wyjscie dziecka przed komunikatem rodzica)" "ala ma kota
+check_out_str "echo ala ma kota (wyjście dziecka przed komunikatem rodzica)" "ala ma kota
 exit 0"
 
 run -- sh -c 'kill -9 $$'
@@ -26,10 +26,10 @@ run -- sh -c 'kill -TERM $$'
 check_out_str "dziecko zabite SIGTERM" "signal 15"
 
 run -- nie_ma_takiego_programu_xyz
-check_out_str "nieistniejacy program" "exit 127"
+check_out_str "nieistniejący program" "exit 127"
 
 FOO=bar_z_testu run -- sh -c 'echo $FOO'
-check_out_str "srodowisko przekazane do dziecka" "bar_z_testu
+check_out_str "środowisko przekazane do dziecka" "bar_z_testu
 exit 0"
 
 printf 'dane ze stdin\n' > in
@@ -37,7 +37,5 @@ run -i in -- cat
 check_out_str "stdin przekazany do dziecka" "dane ze stdin
 exit 0"
 
-run --
-check_code_nonzero "brak argumentow: blad"
 
 summary

@@ -9,7 +9,7 @@ jako \emph{subreaper} i tworzy syna. Syn zakłada nową grupę procesów, tworzy
 na sygnał, po czym od razu kończy się kodem \kod{0}. Proces główny czeka na syna i wypisuje
 \kod{glowny: syn zakonczony (exit 0)}. Następnie, nie znając PID-u wnuka, wysyła mu sygnał
 \kod{SIGINT} i wypisuje \kod{glowny: wyslano SIGINT do grupy syna}. Potem grzebie wszystkie
-swoje dzieci, dla każdego wypisując \kod{glowny: pogrzebano wnuka (signal S)}, a gdy dzieci
+swoje dzieci, dla każdego wypisując \kod{glowny: pogrzebano wnuka (signal S)} (\kod{S} to numer sygnału, który zabił wnuka), a gdy dzieci
 zabraknie -- \kod{glowny: brak dalszych dzieci}, i kończy się kodem \kod{0}.
 Wysyłanie \kod{SIGINT} do procesu głównego oraz \kod{sleep} są zabronione.
 \wskazowka{W rozwiązaniu należy wykorzystać \kod{prctl}, \kod{setpgid}, \kod{pause},

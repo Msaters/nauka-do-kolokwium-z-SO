@@ -9,13 +9,13 @@ expected() { # expected <katalog> -- "SUMA SCIEZKA" dla kazdego katalogu, posort
 }
 check_tree() { # check_tree <opis> <katalog>
   run -t 5 -- "$2"
-  if [ "$TIMED_OUT" -eq 1 ]; then fail "$1" "przekroczono limit czasu (petla przez dowiazanie?)"; return; fi
+  if [ "$TIMED_OUT" -eq 1 ]; then fail "$1" "przekroczono limit czasu"; return; fi
   expected "$2" > exp
   sort "$OUT" > out
   if cmp -s exp out; then pass "$1"
   else
     mapfile -t df < <(diff -u --label oczekiwane --label twoje exp out | sed -n '3,12p')
-    fail "$1" "roznice (linie posortowane):" "${df[@]}"
+    fail "$1" "różnice (linie posortowane):" "${df[@]}"
   fi
 }
 
@@ -26,19 +26,19 @@ head -c 70000 /dev/zero > d/a/b/plik3
 printf '1234567' > d/a/b/c/plik4
 printf 'ukryty' > d/x/.ukryty
 truncate -s 1000000 d/x/rzadki
-check_tree "drzewo katalogow (puste, ukryte, rzadki plik liczony jako st_size)" d
+check_tree "drzewo katalogów (puste, ukryte, rzadki plik liczony jako st_size)" d
 check_code "kod 0" 0
 
 ln -s .. d/a/b/petla
 ln -s /etc/passwd d/x/do_passwd
 ln -s plik1 d/link_do_pliku
-check_tree "dowiazania symboliczne (takze petla do ..) nie sa sledzone ani liczone" d
+check_tree "dowiązania symboliczne (także pętla do ..) nie są śledzone ani liczone" d
 
 mkfifo d/a/kolejka
 check_tree "kolejka fifo nie jest liczona (i nie blokuje programu)" d
 
-check_tree "sciezka z ukosnikiem w srodku" ./d/a
+check_tree "ścieżka z ukośnikiem w środku" ./d/a
 run -t 5 -- d/plik1
-check_code_nonzero "plik zamiast katalogu: blad"
+check_code_nonzero "plik zamiast katalogu: błąd"
 
 summary

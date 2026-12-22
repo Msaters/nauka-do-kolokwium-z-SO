@@ -20,7 +20,7 @@ wait_lines 1 2
 t1=$(date +%s%N)
 ms=$(( (t1 - t0) / 1000000 ))
 if [ "$(sed -n 1p "$OUT")" = "okres 1: cisza" ] && [ "$ms" -ge 200 ] && [ "$ms" -le 700 ]; then
-  pass "po ok. 300 ms: okres 1: cisza (bylo po $ms ms)"
+  pass "po ok. 300 ms: okres 1: cisza (było po $ms ms)"
 else
   fail "po ok. 300 ms: okres 1: cisza" "pierwsza linia: '$(sed -n 1p "$OUT")' po $ms ms"
 fi
@@ -55,8 +55,7 @@ if [ "$new" -ge 4 ] && [ "$got" = "$total" ]; then
   pass "liczby co 100 ms: okresy dalej co 300 ms ($new linii w 1.5 s), sumy razem = $total"
 else
   fail "liczby co 100 ms: okresy dalej co 300 ms" \
-    "linii w czasie 1.5 s wysylania: $new (oczekiwano >= 4), suma z linii: $got, wyslano razem: $total" \
-    "(czy czas okresu nie startuje od nowa po kazdej liczbie?)"
+    "linii w czasie 1.5 s wysyłania: $new (oczekiwano >= 4), suma z linii: $got, wysłano razem: $total"
 fi
 if awk -F'[ :]' '{ if ($2 != NR) bad = 1 } END { exit bad }' "$OUT"; then
   pass "okresy numerowane po kolei od 1"
@@ -77,6 +76,6 @@ check_idle "brak aktywnego czekania (T = 5000 ms)" "$BG_PID"
 fifo_write liczby '0\n'
 bg_wait 2
 check_out_str "koniec przed pierwszym okresem" "koniec"
-check_no_leftovers "nie zostaje zaden proces"
+check_no_leftovers "nie zostaje żaden proces"
 
 summary

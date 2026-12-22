@@ -45,19 +45,19 @@ Każde zadanie jest w osobnym folderze `NN-modul/NN-nazwa/`:
 | `wzorcowe/rozwiazanie.c` | rozwiązanie wzorcowe: zaglądaj dopiero po swojej próbie |
 | `zadanie.tex` | źródło PDF-a |
 
-Wynik `make test` wygląda tak (stderr jest ignorowany, więc możesz na nim wypisywać komunikaty diagnostyczne):
+Wynik `make test` wygląda tak. Przy każdym niezaliczonym teście widać, jak program został uruchomiony (argumenty i stdin), oraz porównanie stdout linia po linii. stderr nie jest sprawdzany, więc możesz na nim wypisywać komunikaty diagnostyczne. Test pokazuje z niego tylko pierwszą linię, a całość pokaże `make test V=1`.
 
 ```
-== 01-mycat (zadanie)
-  [FAIL] jeden plik
-         stdout rozni sie od oczekiwanego (- oczekiwane, + Twoje; ^@ to bajt zerowy):
-           @@ -1,2 +1 @@
-           -Ala ma kota.
-           -Kot ma Ale.
-           +x
-  [OK]   jeden plik: kod 0
+== 01-mycat: Twoje rozwiązanie
+  ✗ jeden plik
+      Uruchomiono: ./zadanie a.txt
+      stdout różni się od oczekiwanego:
+              linia  oczekiwano                         Twój program
+            ✗     1  Ala ma kota.                       x
+            ✗     2  Kot ma Ale.                        (brak linii)
+  ✓ jeden plik: kod 0
   ...
-   wynik: 1 OK, 9 FAIL
+   Wynik: zaliczone 1 z 10 testów.
 ```
 
 Testy sprawdzają też rzeczy, których nie widać w wyjściu: aktywne czekanie (zużycie procesora przez program, który ma tylko czekać), natychmiastowość reakcji, zombie, procesy, które zostały po zakończeniu programu, i niezamknięte deskryptory.
@@ -104,6 +104,7 @@ W każdym folderze `NN-probneK/` jest `kolokwium.pdf`: 3 zadania na 150 minut, j
 W folderze zadania:
 
 - `make test` kompiluje `zadanie.c` i uruchamia testy,
+- `make test V=1` robi to samo, ale przy niezaliczonych testach pokazuje całe stderr programu,
 - `make test-wzorcowe` uruchamia te same testy na rozwiązaniu wzorcowym,
 - `make clean` usuwa skompilowane pliki,
 - `make pdf` przebudowuje PDF.

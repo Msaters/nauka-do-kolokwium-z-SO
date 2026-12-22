@@ -22,6 +22,6 @@ dziecko2: przeczytalo '0123', pozycja 4
 rodzic: pozycja 8"
 
 run -- nie_ma.txt
-check_code_nonzero "brak pliku: blad"
+check_code_nonzero "brak pliku: błąd"
 
 summary

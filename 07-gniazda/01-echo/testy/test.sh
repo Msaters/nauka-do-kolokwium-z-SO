@@ -11,17 +11,17 @@ check_code "kod 0" 0
 
 : > in2
 run -t 3 -i in2 --
-check_out_str "puste wejscie" "dziecko: przetworzono 0 bajtow"
+check_out_str "puste wejście" "dziecko: przetworzono 0 bajtow"
 
 head -c 300000 /dev/urandom | base64 > in3
 tr 'a-z' 'A-Z' < in3 > exp
 echo "dziecko: przetworzono $(wc -c < in3) bajtow" >> exp
 run -t 5 -i in3 --
-check_out "duze wejscie (ok. 400 KB)" exp
+check_out "duże wejście (ok. 400 KB)" exp
 
 bg_start
 feed 'ala\n'
-expect_now "odpowiedz od razu po linii" "ALA"
+expect_now "odpowiedź od razu po linii" "ALA"
 feed 'ma kota\n'
 expect_now "druga linia" "ALA
 MA KOTA"

@@ -28,7 +28,7 @@ fi
 # init <sciezka do programu>
 init() {
   if [ $# -lt 1 ] || [ ! -x "$1" ]; then
-    echo "${_R}Brak programu do testowania: ${1:-?} (czy kompilacja sie udala?)${_N}"
+    echo "${_R}Brak skompilowanego programu do testowania: ${1:-?}${_N}"
     exit 2
   fi
   PROG="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -38,7 +38,8 @@ init() {
   ERR="$WORK/.err"
   trap '_cleanup' EXIT
   cd "$WORK" || exit 2
-  echo "== $(basename "$_TASKDIR") ($(basename "$PROG"))"
+  if [ "$(basename "$PROG")" = rozwiazanie ]; then _KTO="rozwiązanie wzorcowe"; else _KTO="Twoje rozwiązanie"; fi
+  echo "== $(basename "$_TASKDIR"): $_KTO"
 }
 
 _cleanup() {
@@ -71,6 +72,8 @@ run() {
     esac
   done
   local t0 t1
+  _LAST_ARGS="$*"; _LAST_BG=0; _RAN=1; _RUN_ID=$((_RUN_ID + 1))
+  cat "$input" > "$WORK/.last_in" 2>/dev/null
   t0=$(date +%s%N)
   { timeout -k 1 "$tmo" "$PROG" "$@" < "$input" > "$OUT" 2> "$ERR"; } 2>/dev/null
   CODE=$?
@@ -81,6 +84,11 @@ run() {
   fi
 }
 TIMED_OUT=0
+_LAST_ARGS=""
+_LAST_BG=0
+_RAN=0
+_RUN_ID=0
+_SHOWN_RUN=-1
 
 # run_pipe [-t sekundy] -- argumenty...
 # Jak run, ale stdout programu prowadzi do rury (a nie do pliku).
@@ -88,36 +96,116 @@ run_pipe() {
   local tmo=5
   if [ "${1:-}" = "-t" ]; then tmo="$2"; shift 2; fi
   [ "${1:-}" = "--" ] && shift
+  _LAST_ARGS="$*"; _LAST_BG=0; _RAN=1; _RUN_ID=$((_RUN_ID + 1)); : > "$WORK/.last_in"
   timeout -k 1 "$tmo" "$PROG" "$@" < /dev/null 2> "$ERR" | cat > "$OUT"
   CODE=${PIPESTATUS[0]}
   TIMED_OUT=0; [ "$CODE" -eq 124 ] && TIMED_OUT=1
 }
 
-pass() { _PASS=$((_PASS + 1)); echo "  ${_G}[OK]${_N}   $1"; }
+pass() { _PASS=$((_PASS + 1)); echo "  ${_G}✓${_N} $1"; }
+
+# _widoczne: zamienia niewidoczne znaki na czytelne (\0, \t, \r)
+_SED_WIDOCZNE='s/\x00/\\0/g; s/\t/\\t/g; s/\r/\\r/g'
+for _c in 01 02 03 04 05 06 07 08 0b 0c 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 7f; do
+  _SED_WIDOCZNE="$_SED_WIDOCZNE; s/\\x$_c/\\\\x$_c/g"
+done
+_widoczne() { LC_ALL=C sed "$_SED_WIDOCZNE" "$@"; }
+
+# _opis_uruchomienia: jak test uruchomił program (argumenty i stdin)
+_opis_uruchomienia() {
+  [ "$_RAN" -eq 1 ] || return 0
+  if [ "$_SHOWN_RUN" -eq "$_RUN_ID" ]; then echo "      Uruchomienie: to samo co w teście wyżej."; return 0; fi
+  _SHOWN_RUN=$_RUN_ID
+  echo "      Uruchomiono: ./zadanie${_LAST_ARGS:+ $_LAST_ARGS}"
+  local f="$WORK/.last_in" naglowek="Na stdin:   "
+  [ "$_LAST_BG" -eq 1 ] && naglowek="Wysłano:    "
+  if [ -s "$f" ]; then
+    local n; n=$(wc -l < "$f")
+    [ -n "$(tail -c1 "$f")" ] && n=$((n + 1))
+    _widoczne "$f" | head -n 8 | cut -c1-70 | awk -v h="$naglowek" '{ printf "      %s %s\n", (NR == 1 ? h : "            "), ($0 == "" ? "(pusta linia)" : $0) }'
+    [ "$n" -gt 8 ] && echo "                   … (razem $n linii)"
+  fi
+  return 0
+}
 
 fail() {
   _FAIL=$((_FAIL + 1))
-  echo "  ${_R}[FAIL]${_N} $1"
+  echo "  ${_R}✗ $1${_N}"
   shift
+  _opis_uruchomienia
   local line
-  for line in "$@"; do echo "         $line"; done
+  for line in "$@"; do echo "      $line"; done
   if [ -s "$ERR" ]; then
-    echo "         ${_Y}stderr programu (pierwsze 5 linii):${_N}"
-    head -n 5 "$ERR" | sed 's/^/           /'
+    local n first
+    n=$(wc -l < "$ERR")
+    if [ -n "${V:-}" ]; then
+      echo "      ${_Y}stderr (nie jest sprawdzany):${_N}"
+      _widoczne "$ERR" | head -n 20 | sed 's/^/        /'
+    else
+      first=$(_widoczne "$ERR" | head -n 1 | cut -c1-50)
+      echo "      ${_Y}stderr (nie jest sprawdzany):${_N} „${first}”$( [ "$n" -gt 1 ] && echo " i jeszcze $((n - 1)) linii") (całość: make test V=1)"
+    fi
   fi
+}
+
+# _koniec_programu: opis nietypowego zakończenia (sygnał, limit czasu) albo nic
+_koniec_programu() {
+  if [ "${TIMED_OUT:-0}" -eq 1 ]; then
+    echo "program nie skończył się w limicie czasu i został zabity"
+  elif [ "$CODE" -gt 128 ] && [ "$CODE" -lt 160 ]; then
+    echo "program został zabity sygnałem $((CODE - 128)) (SIG$(kill -l $((CODE - 128)) 2>/dev/null))"
+  fi
+}
+
+# _tabela <oczekiwany plik> <faktyczny plik> <podpis faktycznego>
+# Porównanie linia po linii: zgodne linie bez znaczka, różne oznaczone ✗.
+_tabela() {
+  _widoczne "$1" > "$WORK/.ta"; _widoczne "$2" > "$WORK/.tb"
+  awk -v kol="$3" -v R="$_R" -v N="$_N" '
+    function skroc(t) { return length(t) > 32 ? substr(t, 1, 29) "..." : t }
+    function pokaz(t, jest) { if (!jest) return "(brak linii)"; if (t == "") return "(pusta linia)"; return skroc(t) }
+    FNR == NR { a[++na] = $0; next }
+    { b[++nb] = $0 }
+    END {
+      n = na > nb ? na : nb
+      for (i = 1; i <= n; i++) if (!(i in a) || !(i in b) || a[i] != b[i]) roz[i] = 1
+      printf "        %5s  %-34s %s\n", "linia", "oczekiwano", kol
+      grup = 0; ost = 0
+      for (i = 1; i <= n; i++) {
+        blisko = (i in roz) || ((i - 1) in roz) || ((i + 1) in roz)
+        if (n > 12 && !blisko) continue
+        if (n > 12 && (i in roz) && !((i - 1) in roz)) { grup++; if (grup > 3) { printf "        … dalej są jeszcze inne różnice\n"; break } }
+        if (ost && i > ost + 1) printf "        …\n"
+        ost = i
+        ja = (i in a); jb = (i in b)
+        ta = ja ? pokaz(a[i], 1) : pokaz("", 0); tb = jb ? pokaz(b[i], 1) : pokaz("", 0)
+        if (i in roz) printf "      %s✗ %5d  %-34s %s%s\n", R, i, ta, tb, N
+        else          printf "        %5d  %-34s %s\n", i, ta, tb
+      }
+    }' "$WORK/.ta" "$WORK/.tb"
+}
+
+# _koniec_linii <oczekiwany> <faktyczny>: uwaga o brakującym/zbędnym \n na końcu
+_koniec_linii() {
+  local ea eb
+  ea=$(tail -c1 "$1" | od -An -c | tr -d ' '); eb=$(tail -c1 "$2" | od -An -c | tr -d ' ')
+  if [ "$ea" = '\n' ] && [ -s "$2" ] && [ "$eb" != '\n' ]; then echo "ostatnia linia nie kończy się znakiem nowej linii (\\n)"; fi
+  if [ "$ea" != '\n' ] && [ -s "$1" ] && [ "$eb" = '\n' ]; then echo "na końcu jest zbędny znak nowej linii (\\n)"; fi
 }
 
 # check_out <nazwa> <plik z oczekiwanym wyjsciem>
 check_out() {
-  local name="$1" exp="$2"
+  local name="$1" exp="$2" k
+  k=$(_koniec_programu)
   if [ "$TIMED_OUT" -eq 1 ]; then
-    fail "$name" "przekroczono limit czasu (program sie zawiesil?)"
+    fail "$name" "$k"
   elif cmp -s "$exp" "$OUT"; then
     pass "$name"
   else
     local d
-    mapfile -t d < <(diff -a -u --label oczekiwane --label twoje "$exp" "$OUT" | sed -n '3,15p' | cat -A | sed 's/\$$//; s/^/  /')
-    fail "$name" "stdout rozni sie od oczekiwanego (- oczekiwane, + Twoje; ^@ to bajt zerowy):" "${d[@]}"
+    mapfile -t d < <(_tabela "$exp" "$OUT" "Twój program"; _koniec_linii "$exp" "$OUT" | sed 's/^/  Uwaga: /')
+    if [ -n "$k" ]; then fail "$name" "Uwaga: $k" "stdout różni się od oczekiwanego:" "${d[@]}"
+    else fail "$name" "stdout różni się od oczekiwanego:" "${d[@]}"; fi
   fi
 }
 
@@ -133,7 +221,8 @@ check_code() {
   if [ "$CODE" -eq "$2" ]; then
     pass "$1"
   else
-    fail "$1" "kod wyjscia: oczekiwano $2, jest $CODE"
+    local k; k=$(_koniec_programu)
+    fail "$1" "kod wyjścia: oczekiwano $2, jest $CODE${k:+ ($k)}"
   fi
 }
 
@@ -142,13 +231,18 @@ check_code_nonzero() {
   if [ "$CODE" -ne 0 ] && [ "$TIMED_OUT" -eq 0 ]; then
     pass "$1"
   else
-    fail "$1" "oczekiwano niezerowego kodu wyjscia (bledu), jest $CODE"
+    local k; k=$(_koniec_programu)
+    fail "$1" "oczekiwano kodu wyjścia różnego od 0 (błąd), jest $CODE${k:+ ($k)}"
   fi
 }
 
 # check_file <nazwa> <oczekiwany plik> <faktyczny plik>
 check_file() {
-  if cmp -s "$2" "$3"; then pass "$1"; else fail "$1" "plik $3 rozni sie od oczekiwanego"; fi
+  if cmp -s "$2" "$3"; then pass "$1"; return; fi
+  if [ ! -e "$3" ]; then fail "$1" "plik $3 nie istnieje"; return; fi
+  local d
+  mapfile -t d < <(_tabela "$2" "$3" "w pliku")
+  fail "$1" "zawartość pliku $3 różni się od oczekiwanej (rozmiar: oczekiwano $(stat -c %s "$2") B, jest $(stat -c %s "$3") B):" "${d[@]}"
 }
 
 # --- program w tle, sterowany przez test ---
@@ -160,11 +254,12 @@ BG_PID=""
 bg_start() {
   local fifo="$WORK/.in"
   [ -p "$fifo" ] || mkfifo "$fifo"
+  _LAST_ARGS="$*"; _LAST_BG=1; _RAN=1; _RUN_ID=$((_RUN_ID + 1)); : > "$WORK/.last_in"
   "$PROG" "$@" < "$fifo" > "$OUT" 2> "$ERR" &
   BG_PID=$!
   exec 7> "$fifo"
 }
-feed() { ( trap '' PIPE; printf '%b' "$1" >&7 ) 2>/dev/null; }
+feed() { printf '%b' "$1" >> "$WORK/.last_in"; ( trap '' PIPE; printf '%b' "$1" >&7 ) 2>/dev/null; }
 bg_close() { exec 7>&-; }
 bg_wait() {
   local tmo="${1:-5}" i=0
@@ -188,8 +283,17 @@ expect_now() {
     cmp -s "$exp" "$OUT" && { pass "$name"; return; }
     sleep 0.05
   done
-  fail "$name" "po 1 s stdout nadal nie jest taki jak oczekiwano (buforowanie stdout? brak fflush?):" \
-    "oczekiwano: $(tr '\n' '|' < "$exp")" "jest:       $(tr '\n' '|' < "$OUT")"
+  local d
+  mapfile -t d < <(_tabela "$exp" "$OUT" "jest po 1 s")
+  if [ ! -s "$OUT" ] || cmp -s "$OUT" <(head -c "$(stat -c %s "$OUT")" "$exp"); then
+    if [ -n "$BG_PID" ] && ! kill -0 "$BG_PID" 2>/dev/null; then
+      fail "$name" "odpowiedź nie pojawiła się na stdout, a program już się zakończył:" "${d[@]}"
+    else
+      fail "$name" "odpowiedź nie pojawiła się na stdout w ciągu 1 s, a program nadal działa:" "${d[@]}"
+    fi
+  else
+    fail "$name" "stdout różni się od oczekiwanego:" "${d[@]}"
+  fi
 }
 
 # --- narzedzia do testow procesow ---
@@ -224,9 +328,9 @@ check_idle() {
   sleep 1
   c1=$(cpu_ticks "$2"); w1=$(wakeups "$2")
   if [ $((c1 - c0)) -le 3 ] && [ $((w1 - w0)) -le 5 ]; then
-    pass "$1 (w 1 s: $((c1 - c0)) tikow CPU, $((w1 - w0)) wybudzen)"
+    pass "$1 (w 1 s: $((c1 - c0)) tików CPU, $((w1 - w0)) wybudzeń)"
   else
-    fail "$1" "w 1 s bezczynnosci: $((c1 - c0)) tikow CPU, $((w1 - w0)) wybudzen (aktywne czekanie?)"
+    fail "$1" "w 1 s bezczynności: $((c1 - c0)) tików CPU, $((w1 - w0)) wybudzeń"
   fi
 }
 
@@ -244,11 +348,13 @@ check_no_leftovers() {
     [ "$left" -eq 0 ] && { pass "$1"; return; }
     sleep 0.05
   done
-  fail "$1" "nadal dziala $left proces(ow) programu (ktos nie czekal na dzieci?):" "$(pgrep -af -- "^$PROG( |$)" | head -3)"
+  fail "$1" "nadal działa $left proces(ów) programu:" "$(pgrep -af -- "^$PROG( |$)" | head -3)"
   pkill -9 -f -- "^$PROG( |$)"
 }
 
 summary() {
-  echo "   wynik: ${_PASS} OK, ${_FAIL} FAIL"
+  local razem=$((_PASS + _FAIL))
+  if [ "$_FAIL" -eq 0 ]; then echo "   ${_G}Wynik: wszystkie testy zaliczone ($razem/$razem).${_N}"
+  else echo "   Wynik: zaliczone $_PASS z $razem testów."; fi
   [ "$_FAIL" -eq 0 ]
 }

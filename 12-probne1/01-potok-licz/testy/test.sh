@@ -17,30 +17,30 @@ check_code "kod 0" 0
 
 run -t 5 -- seq 1 100000
 expect_wc "kod: 0" seq 1 100000 > exp
-check_out "seq 1 100000 (ok. 590 KB przez rure)" exp
+check_out "seq 1 100000 (ok. 590 KB przez rurę)" exp
 
 printf 'slowo   rozciete\tna\n\n  wiele   \n odczytow' > tekst.txt
 head -c 20000 /dev/zero | tr '\0' 'x' >> tekst.txt
 printf ' koniec' >> tekst.txt
 run -t 5 -- cat tekst.txt
 expect_wc "kod: 0" cat tekst.txt > exp
-check_out "biale znaki, tabulatory, slowo dluzsze niz bufor, brak \\n na koncu" exp
+check_out "białe znaki, tabulatory, słowo dłuższe niż bufor, brak \\n na końcu" exp
 
 run -t 5 -- sh -c 'echo raz; exit 3'
-check_out_str "kod wyjscia programu" "linie: 1, slowa: 1, bajty: 4
+check_out_str "kod wyjścia programu" "linie: 1, slowa: 1, bajty: 4
 kod: 3"
 run -t 5 -- sh -c 'echo przed; kill -9 $$'
-check_out_str "program zabity sygnalem 9" "linie: 1, slowa: 1, bajty: 6
+check_out_str "program zabity sygnałem 9" "linie: 1, slowa: 1, bajty: 6
 sygnal: 9"
 run -t 5 -- true
-check_out_str "brak wyjscia" "linie: 0, slowa: 0, bajty: 0
+check_out_str "brak wyjścia" "linie: 0, slowa: 0, bajty: 0
 kod: 0"
 run -t 5 -- ./nie-ma-takiego-programu
-check_out_str "nieistniejacy program: kod 127" "linie: 0, slowa: 0, bajty: 0
+check_out_str "nieistniejący program: kod 127" "linie: 0, slowa: 0, bajty: 0
 kod: 127"
 run -t 5 -- sh -c 'echo na stderr >&2; echo na stdout'
 check_out_str "stderr programu nie jest liczony" "linie: 1, slowa: 2, bajty: 10
 kod: 0"
-check_no_leftovers "nie zostaje zaden proces"
+check_no_leftovers "nie zostaje żaden proces"
 
 summary

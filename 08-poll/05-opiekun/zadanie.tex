@@ -25,6 +25,7 @@ i pokrewnych, a także bez aktywnego czekania, opiekuje się aplikacją \kod{PRO
         dotąd sygnałów \kod{SIGUSR1}, \kod{K} to liczba wiadomości keep alive.
   \item Gdy aplikacja się zakończy, obsługuje wszystko, co zdążyła wysłać, wypisuje
         \kod{Aplikacja testowa zakonczyla dzialanie: exit W} albo \kod{...: signal S}
+        (\kod{W} to kod wyjścia aplikacji, \kod{S} to numer sygnału, który ją zabił)
         i kończy się kodem \kod{2}.
 \end{enumerate}
 Każdą linię wypisuj od razu. Sygnały nie mogą przerwać działania programu (\kod{EINTR}).
@@ -85,7 +86,7 @@ i obsługuj każdy fragment do \kod{'\textbackslash n'} (\kod{memchr} + \kod{mem
 
 \section*{Co sprawdzają testy}
 Stan dziecka po \kod{exec} (maska, \kod{SIGUSR2}, \kod{SIGPIPE}, deskryptory), dane dla
-\kod{read N} z zawinięciem, \kod{restart}, dwa polecenia w jednym zapisie, błędne polecenia,
+\kod{read N} z zawinięciem, \kod{restart}, dwa polecenia w jednym zapisie, nieznane polecenia,
 keep alive, \kod{SIGUSR1} co \kod{MS}, linia \kod{|T|K|}, zakończenie przez \kod{exit},
 \kod{SIGKILL}, \kod{SIGTERM}, \kod{SIGSEGV}, nieistniejący program, \kod{EPIPE}, brak
 aktywnego czekania.

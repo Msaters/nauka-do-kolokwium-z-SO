@@ -41,32 +41,32 @@ for f in d/*; do
   else fail "$exp" "brak takiej linii; dla tego pliku jest: '$(grep -E " $n( |\$)" "$OUT" | head -1)'"; fi
 done
 n_exp=$(ls d | wc -l); n_out=$(wc -l < "$OUT")
-if [ "$n_out" -eq "$n_exp" ]; then pass "liczba linii: $n_exp (kazdy plik raz)"
-else fail "liczba linii: $n_exp (kazdy plik raz)" "jest $n_out linii"; fi
+if [ "$n_out" -eq "$n_exp" ]; then pass "liczba linii: $n_exp (każdy plik raz)"
+else fail "liczba linii: $n_exp (każdy plik raz)" "jest $n_out linii"; fi
 for f in d/*; do expect_line d "$(basename "$f")"; done | sort > exp1
 check_code "kod 0" 0
-grep -q 'ukryty' "$OUT" && fail "pliki zaczynajace sie od kropki pominiete" "jest .ukryty" || pass "pliki zaczynajace sie od kropki pominiete"
+grep -q 'ukryty' "$OUT" && fail "pliki zaczynające się od kropki pominięte" "jest .ukryty" || pass "pliki zaczynające się od kropki pominięte"
 
 devs=""
 for n in null zero full random urandom tty; do [ -e "/dev/$n" ] && devs="$devs $n"; done
 for n in $devs; do expect_line /dev "$n"; done | sort > exp2
 run -t 5 -- /dev
 for n in $devs; do grep -E " $n\$" "$OUT"; done | sort > out2
-if cmp -s exp2 out2; then pass "urzadzenia znakowe w /dev: major, minor zamiast rozmiaru ($(echo $devs))"
+if cmp -s exp2 out2; then pass "urządzenia znakowe w /dev: major, minor zamiast rozmiaru ($(echo $devs))"
 else
   mapfile -t df < <(diff -u --label oczekiwane --label twoje exp2 out2 | sed -n '3,12p')
-  fail "urzadzenia znakowe w /dev: major, minor zamiast rozmiaru" "${df[@]}"
+  fail "urządzenia znakowe w /dev: major, minor zamiast rozmiaru" "${df[@]}"
 fi
 
 cd d
 run -t 5 --
 sort "$OUT" > ../out3
 cd ..
-if cmp -s exp1 out3; then pass "bez argumentu: biezacy katalog"
-else fail "bez argumentu: biezacy katalog" "wynik inny niz dla ./zadanie d"; fi
+if cmp -s exp1 out3; then pass "bez argumentu: bieżący katalog"
+else fail "bez argumentu: bieżący katalog" "wynik inny niż dla ./zadanie d"; fi
 
 run -t 5 -- nie_ma_takiego_katalogu
-check_code_nonzero "nieistniejacy katalog: blad"
+check_code_nonzero "nieistniejący katalog: błąd"
 chmod 700 d/pusty_kat
 
 summary

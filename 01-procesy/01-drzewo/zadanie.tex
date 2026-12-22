@@ -8,8 +8,8 @@ Napisz program \kod{./zadanie N} ($1 \le N \le 50$), który wypisuje \kod{start 
 tworzy $N$ procesów potomnych działających jednocześnie. Dziecko numer $i$ ($i = 0, \dots, N-1$)
 kończy się kodem $i^2 \bmod 256$, chyba że $i \bmod 4 = 3$ -- wtedy wysyła samo sobie sygnał
 \kod{SIGUSR1}. Rodzic czeka na dzieci w kolejności ich tworzenia i dla każdego wypisuje
-\kod{dziecko i: exit K} albo \kod{dziecko i: signal S}, a na końcu \kod{koniec} i kończy się
-kodem \kod{0}. Przy złych argumentach zakończ program kodem \kod{1}.
+\kod{dziecko i: exit K} albo \kod{dziecko i: signal S}, gdzie \kod{K} to kod wyjścia dziecka, a
+\kod{S} to numer sygnału, który je zabił. Na końcu wypisuje \kod{koniec} i kończy się kodem \kod{0}.
 \wskazowka{Standardowe wyjście będzie przekierowane do pliku lub potoku.}
 \end{tresc}
 
@@ -55,7 +55,7 @@ Status dekodujesz makrami: \kod{WIFEXITED}/\kod{WEXITSTATUS} (normalne zakończe
 \end{uwaga}
 
 \section*{Co sprawdzają testy}
-$N \in \{1, 5, 12, 50\}$ ze stdout do pliku, $N=8$ ze stdout do rury, błędne argumenty.
+$N \in \{1, 5, 12, 50\}$ ze stdout do pliku, $N=8$ ze stdout do rury.
 
 \wskazowki
 \begin{enumerate}

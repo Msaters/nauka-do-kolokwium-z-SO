@@ -3,7 +3,8 @@ Napisz program \kod{./zadanie PROGRAM [ARG...]}, który uruchamia \kod{PROGRAM} 
 argumentami w procesie potomnym, przechwytuje przez rurę jego standardowe wyjście i liczy w nim,
 tak jak polecenie \kod{wc}, linie (znaki nowej linii), słowa (ciągi znaków niebędących białymi
 znakami) i bajty. Gdy \kod{PROGRAM} się zakończy, wypisz \kod{linie: L, slowa: S, bajty: B},
-a w drugiej linii \kod{kod: K} albo \kod{sygnal: N}, zależnie od tego, jak zakończył się
+a w drugiej linii \kod{kod: K} albo \kod{sygnal: N} (\kod{K} to kod wyjścia, \kod{N} to numer sygnału),
+zależnie od tego, jak zakończył się
 \kod{PROGRAM}, i zakończ program kodem \kod{0}. Jeśli \kod{PROGRAM} nie da się uruchomić,
 proces potomny ma się zakończyć kodem \kod{127}. Wyjście może być dowolnie długie.
 \end{tresc}

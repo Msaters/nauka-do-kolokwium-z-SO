@@ -9,8 +9,9 @@ Napisz program \kod{./zadanie [-a] PLIK PROGRAM [ARG...]}, który działa jak
 z prawami \kod{0644}; bez \kod{-a} jest czyszczony, z \kod{-a} dane są dopisywane na końcu.
 Program uruchamiany jest w procesie potomnym z przekierowanym tylko standardowym wyjściem
 i nie może dostać żadnych innych dodatkowych deskryptorów. Po jego zakończeniu wypisz na
-swoje standardowe wyjście \kod{exit W} albo \kod{signal S}. Nieudane uruchomienie programu --
-kod \kod{127}; błąd otwarcia pliku lub złe argumenty -- kod \kod{1}.
+swoje standardowe wyjście \kod{exit W} albo \kod{signal S} (\kod{W} to kod wyjścia programu, \kod{S}
+to numer sygnału, który go zabił). Nieudane uruchomienie programu -- kod \kod{127}; błąd otwarcia
+pliku -- kod \kod{1}.
 \end{tresc}
 
 \section*{Przykład}

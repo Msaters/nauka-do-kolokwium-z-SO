@@ -23,9 +23,9 @@ Polecenie & Działanie & Odpowiedź na stdout \\
 
 \kod{OFF} $\ge 0$, $1 \le$ \kod{N} $\le 4096$; jeśli od \kod{OFF} jest mniej bajtów, \kod{read}
 zwraca tyle, ile jest (za końcem pliku -- sam znak nowej linii). \kod{TEKST} to reszta linii
-po spacji (może zawierać spacje, nie jest pusty). Polecenie nieznane lub z niepoprawnymi
-argumentami zgłoś na stderr i kontynuuj. Po końcu wejścia zakończ program kodem \kod{0};
-brak argumentu lub błąd otwarcia pliku -- kod \kod{1}.
+po spacji (może zawierać spacje, nie jest pusty). Argumenty poleceń są zawsze poprawne.
+Polecenie nieznane zgłoś na stderr i kontynuuj. Po końcu wejścia zakończ program kodem \kod{0},
+a gdy pliku nie da się otworzyć -- kodem \kod{1}.
 \wskazowka{Zapis za końcem pliku tworzy w nim dziurę wypełnioną bajtami zerowymi.}
 \end{tresc}
 
@@ -42,7 +42,7 @@ append !
 ok 1
 read 0 3
 Ala
-foo                    <- na stderr: niepoprawne polecenie
+foo                    <- na stderr: nieznane polecenie
 \end{Verbatim}
 
 \materialy
@@ -78,9 +78,8 @@ przyjmują offset jako argument i nie ruszają kursora.
 
 \section*{Co sprawdzają testy}
 Wszystkie polecenia na nowym i istniejącym pliku, zawartość pliku na dysku, zapis za końcem
-pliku (dziura z zerami), listę błędnych poleceń (\kod{read -1 5}, \kod{read 0 0},
-\kod{read 0 5000}, \kod{foo}, \kod{write 5}, \dots), natychmiastowość odpowiedzi oraz kody
-wyjścia przy braku argumentu i nieudanym \kod{open}.
+pliku (dziura z zerami), nieznane polecenia (\kod{foo}, \kod{usun 3}), natychmiastowość
+odpowiedzi oraz kody wyjścia po końcu wejścia i przy nieudanym \kod{open}.
 
 \wskazowki
 \begin{enumerate}

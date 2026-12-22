@@ -14,22 +14,14 @@ expected() {
 for n in 1 5 12 50; do
   expected $n > exp
   run -t 3 -- $n
-  check_out "N=$n (stdout do pliku: 'start' tylko raz?)" exp
+  check_out "N=$n, stdout do pliku" exp
 done
-check_code "kod wyjscia 0" 0
+check_code "kod wyjścia 0" 0
 
 # stdout do rury -- tez pelne buforowanie
 expected 8 > exp
 run_pipe -t 3 -- 8
 check_out "N=8, stdout do rury" exp
 
-run -- 0
-check_code_nonzero "N=0: blad"
-run -- 51
-check_code_nonzero "N=51: blad"
-run -- abc
-check_code_nonzero "N=abc: blad"
-run --
-check_code_nonzero "brak argumentu: blad"
 
 summary

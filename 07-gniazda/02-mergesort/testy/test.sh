@@ -13,11 +13,11 @@ for n in 1 2 3 10 100 1000; do
   check_out "n=$n" exp
 done
 check_code "kod 0" 0
-check_no_leftovers "po zakonczeniu wszystkie procesy pogrzebane"
+check_no_leftovers "po zakończeniu wszystkie procesy pogrzebane"
 
 printf '5\n3 3 1\n1 3\n' > in
 run -t 5 -i in --
-check_out_str "powtorzenia i liczby w jednej linii" "1
+check_out_str "powtórzenia i liczby w jednej linii" "1
 1
 3
 3
@@ -40,8 +40,8 @@ done
 for i in 6 5 4 3 2 1; do feed "$i\n"; done
 bg_close
 bg_wait 10
-if [ "$maxfd" -le 6 ]; then pass "kazdy proces trzyma najwyzej 6 deskryptorow (zamyka zbedne gniazda)"
-else fail "kazdy proces trzyma najwyzej 6 deskryptorow" "proces $worst"; fi
+if [ "$maxfd" -le 6 ]; then pass "każdy proces trzyma najwyżej 6 deskryptorów (zamyka zbędne gniazda)"
+else fail "każdy proces trzyma najwyżej 6 deskryptorów" "proces $worst"; fi
 seq 1 16 > exp
 check_out "dane podawane w trakcie: wynik" exp
 

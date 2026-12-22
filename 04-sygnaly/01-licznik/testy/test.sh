@@ -12,8 +12,8 @@ expect_now "5 x SIGUSR1, potem SIGUSR2" "gotowy
 usr1: 5"
 
 c0=$(cpu_ticks "$BG_PID"); sleep 1; c1=$(cpu_ticks "$BG_PID")
-if [ $((c1 - c0)) -le 3 ]; then pass "brak aktywnego czekania (CPU w 1 s bezczynnosci: $((c1 - c0)) tikow)"
-else fail "brak aktywnego czekania" "w 1 s bezczynnosci program zuzyl $((c1 - c0)) tikow CPU (busy waiting?)"; fi
+if [ $((c1 - c0)) -le 3 ]; then pass "brak aktywnego czekania (CPU w 1 s bezczynności: $((c1 - c0)) tików)"
+else fail "brak aktywnego czekania" "w 1 s bezczynności program zużył $((c1 - c0)) tików CPU"; fi
 
 for i in 1 2 3; do send USR1; done
 send USR2
@@ -27,19 +27,19 @@ usr1: 8
 usr1: 8"
 send TERM
 bg_wait 2
-check_out_str "SIGTERM konczy program" "gotowy
+check_out_str "SIGTERM kończy program" "gotowy
 usr1: 5
 usr1: 8
 usr1: 8
 koniec: 8"
-check_code "kod 0 po SIGTERM (obsluzony, nie zabity)" 0
+check_code "kod 0 po SIGTERM (obsłużony, nie zabity)" 0
 
 # drugi przebieg: od razu SIGTERM
 bg_start
 expect_now "drugi przebieg: gotowy" "gotowy"
 send TERM
 bg_wait 2
-check_out_str "SIGTERM bez zadnych SIGUSR1" "gotowy
+check_out_str "SIGTERM bez żadnych SIGUSR1" "gotowy
 koniec: 0"
 
 summary

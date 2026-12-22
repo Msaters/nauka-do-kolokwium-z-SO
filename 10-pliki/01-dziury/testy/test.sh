@@ -23,7 +23,7 @@ check_case() { # check_case <opis> <N> <K...>
   run -t 5 -- plik.bin "$@"
   expected_file exp.bin "$@"
   check_code "$opis: kod 0" 0
-  check_file "$opis: zawartosc (dane w blokach, zera w dziurach)" exp.bin plik.bin
+  check_file "$opis: zawartość (dane w blokach, zera w dziurach)" exp.bin plik.bin
   local size blocks
   size=$(stat -c %s plik.bin); blocks=$(stat -c %b plik.bin)
   check_out_str "$opis: wypisany rozmiar i st_blocks*512" "rozmiar: $size B, zajete: $((blocks * 512)) B"
@@ -32,20 +32,20 @@ check_case() { # check_case <opis> <N> <K...>
     if [ $((blocks * 512)) -le $(( (nk + 2) * 4096 )) ]; then
       pass "$opis: plik jest rzadki ($((blocks * 512)) B na dysku zamiast $size)"
     else
-      fail "$opis: plik jest rzadki" "zajete $((blocks * 512)) B przy $nk blokach danych (zapisujesz zera zamiast robic dziury?)"
+      fail "$opis: plik jest rzadki" "zajęte $((blocks * 512)) B przy $nk blokach danych"
     fi
   fi
 }
 
 check_case "4 bloki, dane w 0 i 2" 4 0 2
-check_case "100 blokow, dane w 50 (dziura na koncu)" 100 50
-check_case "256 blokow, dane w 0 i 255" 256 0 255
-check_case "10 blokow, same dziury" 10
+check_case "100 bloków, dane w 50 (dziura na końcu)" 100 50
+check_case "256 bloków, dane w 0 i 255" 256 0 255
+check_case "10 bloków, same dziury" 10
 check_case "3 bloki, wszystkie z danymi" 3 2 0 1
 
 printf 'stara zawartosc, dluga ' > plik.bin; head -c 100000 /dev/urandom >> plik.bin
 run -t 5 -- plik.bin 2 1
 expected_file exp.bin 2 1
-check_file "istniejacy plik jest najpierw czyszczony (O_TRUNC)" exp.bin plik.bin
+check_file "istniejący plik jest najpierw czyszczony (O_TRUNC)" exp.bin plik.bin
 
 summary

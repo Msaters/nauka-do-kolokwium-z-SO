@@ -6,7 +6,7 @@
  *   r:N      wypisuje na stdout "read N" i czyta ze stdin dokladnie N bajtow (zapisuje je do LOG)
  *   restart  wypisuje "restart"
  *   razem    wypisuje "restart\nread 4\n" jednym write i czyta 4 bajty
- *   zle      wypisuje kilka blednych polecen (opiekun ma je pominac)
+ *   zle      wypisuje kilka nieznanych polecen (opiekun ma je pominac)
  *   ka:K     zapisuje K bajtow '1' na deskryptor 3 (keep alive)
  *   usr1:K   czeka, az dostanie lacznie K sygnalow SIGUSR1
  *   spij:MS  spi MS milisekund
@@ -117,8 +117,8 @@ int main(int argc, char **argv) {
       dprintf(1, "restart\n");
     } else if (strcmp(k, "zle") == 0) {
       dprintf(1, "skok 5\n");
-      dprintf(1, "read 0\n");
-      dprintf(1, "read\n");
+      dprintf(1, "czytaj 3\n");
+      dprintf(1, "READ 3\n");
     } else if (sscanf(k, "ka:%ld", &n) == 1) {
       memset(buf, '1', n);
       write(3, buf, n);

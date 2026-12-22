@@ -9,7 +9,7 @@ utworzonym przez \kod{socketpair}. Rodzic czyta dane ze standardowego wejścia i
 dziecku. Dziecko zamienia w nich małe litery na wielkie i odsyła je rodzicowi, który od razu
 wypisuje je na standardowe wyjście (odpowiedź na linię ma się pojawić, zanim przyjdzie
 następna). Po końcu wejścia rodzic informuje dziecko, że danych już nie będzie, nie zamykając
-gniazda. Dziecko odsyła wtedy jeszcze linię \kod{dziecko: przetworzono N bajtow} i kończy się.
+gniazda. Dziecko odsyła wtedy jeszcze linię \kod{dziecko: przetworzono N bajtow} (\kod{N} to liczba bajtów, które dostało) i kończy się.
 Rodzic wypisuje wszystko, co dostał, grzebie dziecko i kończy się kodem \kod{0}.
 \wskazowka{Dziecko odsyła dokładnie tyle bajtów, ile dostało.}
 \end{tresc}

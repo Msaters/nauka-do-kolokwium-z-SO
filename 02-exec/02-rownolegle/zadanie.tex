@@ -9,7 +9,8 @@ polecenia (po jednym w linii; słowa oddzielone spacjami, najwyżej 15 argument�
 pomijamy) i uruchamia je po kolei tak, by jednocześnie działało najwyżej $K$ z nich. Gdy limit
 jest osiągnięty, program czeka na zakończenie dowolnego z działających poleceń i od razu
 uruchamia kolejne. Po zakończeniu każdego polecenia wypisz od razu \kod{[nr] exit W} albo
-\kod{[nr] signal S}, gdzie \kod{nr} to numer polecenia (od 1). Po końcu wejścia poczekaj na
+\kod{[nr] signal S}, gdzie \kod{nr} to numer polecenia (od 1), \kod{W} jego kod wyjścia, a \kod{S}
+numer sygnału, który je zabił. Po końcu wejścia poczekaj na
 wszystkie polecenia i zakończ program kodem \kod{0}. Nieudane uruchomienie -- kod \kod{127}.
 \wskazowka{Wynik każdego polecenia ma się pojawić od razu, a nie dopiero na końcu programu.}
 \end{tresc}

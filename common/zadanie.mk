@@ -23,10 +23,10 @@ niepusty:
 	@if [ ! -s zadanie.c ]; then echo "$(notdir $(CURDIR)): zadanie.c jest pusty - napisz rozwiazanie"; exit 1; fi
 
 test: niepusty zadanie
-	@bash testy/test.sh ./zadanie
+	@V=$(V) bash testy/test.sh ./zadanie
 
 test-wzorcowe: wzorcowe/rozwiazanie
-	@bash testy/test.sh ./wzorcowe/rozwiazanie
+	@V=$(V) bash testy/test.sh ./wzorcowe/rozwiazanie
 
 # Przebudowanie PDF-a z tresci (wymaga pdflatex z pakietem polski).
 pdf: zadanie.tex

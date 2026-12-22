@@ -16,9 +16,9 @@ expected() { # expected <tryb> <plik...>
 }
 
 if command -v nm >/dev/null && nm -D "$PROG" 2>/dev/null | grep -qE ' U (access|faccessat|faccessat2|euidaccess|eaccess)(@|$)'; then
-  fail "program nie uzywa access/faccessat/euidaccess" "w programie jest wywolanie funkcji z rodziny access"
+  fail "program nie używa access/faccessat/euidaccess" "w programie jest wywołanie funkcji z rodziny access"
 else
-  pass "program nie uzywa access/faccessat/euidaccess"
+  pass "program nie używa access/faccessat/euidaccess"
 fi
 
 for m in 000 400 200 100 600 700 070 007 077 750 644 711 4755; do : > "m$m"; chmod "$m" "m$m"; done
@@ -29,7 +29,7 @@ mine="m000 m400 m200 m100 m600 m700 m070 m007 m077 m750 m644 m711 m4755 kat kat_
 for m in r w x rw rx rwx; do
   run -t 3 -- "$m" $mine
   expected "$m" $mine > exp
-  check_out "moje pliki, tryb $m (wlasciciel: tylko bity wlasciciela)" exp
+  check_out "moje pliki, tryb $m (właściciel: tylko bity właściciela)" exp
 done
 
 sysf=""
@@ -50,5 +50,5 @@ for m in r w x rw; do
   expected "$m" $sysf nie_ma_takiego_pliku > exp
   check_out "pliki systemowe ($grp z moja grupa dodatkowa), tryb $m" exp
 done
-echo "   (uruchomiono jako $(id -un), uid $(id -u); jako root wyniki sa inne niz dla zwyklego uzytkownika)"
+echo "   (uruchomiono jako $(id -un), uid $(id -u); jako root wyniki są inne niż dla zwykłego użytkownika)"
 summary
