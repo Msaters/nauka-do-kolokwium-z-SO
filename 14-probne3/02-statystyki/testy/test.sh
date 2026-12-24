@@ -2,6 +2,8 @@
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 
+check_banned "program nie używa sleep ani pokrewnych" sleep usleep nanosleep clock_nanosleep
+
 mkfifo alfa beta gamma
 bg_start alfa beta gamma
 sleep 0.3

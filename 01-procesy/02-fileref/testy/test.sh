@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
+
+check_banned "program nie używa sleep ani pokrewnych" sleep usleep nanosleep clock_nanosleep
 copy_files
 
 run -t 2 -- alfabet.txt

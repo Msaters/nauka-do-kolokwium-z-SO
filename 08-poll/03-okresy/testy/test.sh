@@ -2,6 +2,8 @@
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 
+check_banned "program nie używa sleep ani pokrewnych" sleep usleep nanosleep clock_nanosleep
+
 mkfifo liczby
 
 # czeka (do $2 s), az na wyjsciu bedzie co najmniej $1 linii

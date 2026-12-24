@@ -2,6 +2,8 @@
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 
+check_banned "program nie używa sleep ani pokrewnych" sleep usleep nanosleep clock_nanosleep
+
 for i in 1 2 3; do
   run -t 2 --
   check_out_str "przebieg $i: syn umiera, wnuk przygarnięty, zabity i pogrzebany" "glowny: syn zakonczony (exit 0)

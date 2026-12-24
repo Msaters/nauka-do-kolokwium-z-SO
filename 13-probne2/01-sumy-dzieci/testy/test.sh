@@ -24,6 +24,7 @@ check_case "pusty plik, N=5" 5 pusty.txt
 seq 1 300000 > duzy.txt
 check_case "300000 linii, N=7" 7 duzy.txt
 check_no_leftovers "wszystkie dzieci pogrzebane"
+check_forks_before_wait -r "N=5: wszystkie dzieci powstają, zanim rodzic zacznie odbierać wyniki" 5 5 dziesiec.txt
 run -t 5 -- 3 nie_ma_takiego.txt
 check_code_nonzero "nieistniejący plik: błąd"
 

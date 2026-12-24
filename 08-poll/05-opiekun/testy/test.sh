@@ -2,6 +2,8 @@
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 
+check_banned "program nie używa sleep ani pokrewnych" sleep usleep nanosleep clock_nanosleep
+
 copy_files
 if ! gcc -O1 -o aplikacja aplikacja.c 2>"$WORK/.gcc"; then
   echo "nie udało się skompilować aplikacji testowej:"; cat "$WORK/.gcc"; exit 2

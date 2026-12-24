@@ -395,18 +395,59 @@ wakeups() {
   awk '/ctxt_switches/ {s += $2} END {print s + 0}' "/proc/$1/status" 2>/dev/null || echo 0
 }
 
-# check_idle <nazwa> <pid> -- przez 1 s bezczynnosci proces nie moze zuzywac CPU
+# check_idle <nazwa> <pid> [max wybudzen, domyslnie 5] -- przez 1 s bezczynnosci proces nie moze zuzywac CPU
 # ani byc wybudzany (poll z krotkim limitem czasu tez jest aktywnym czekaniem)
 check_idle() {
-  local c0 c1 w0 w1
+  local c0 c1 w0 w1 maxw="${3:-5}"
   c0=$(cpu_ticks "$2"); w0=$(wakeups "$2")
   sleep 1
   c1=$(cpu_ticks "$2"); w1=$(wakeups "$2")
-  if [ $((c1 - c0)) -le 3 ] && [ $((w1 - w0)) -le 5 ]; then
+  if [ $((c1 - c0)) -le 3 ] && [ $((w1 - w0)) -le "$maxw" ]; then
     pass "$1 (w 1 s: $((c1 - c0)) tików CPU, $((w1 - w0)) wybudzeń)"
   else
-    fail "$1" "w 1 s bezczynności: $((c1 - c0)) tików CPU, $((w1 - w0)) wybudzeń"
+    fail "$1" "w 1 s bezczynności: $((c1 - c0)) tików CPU, $((w1 - w0)) wybudzeń (dopuszczalne: do 3 tików i do $maxw wybudzeń)"
   fi
+}
+
+# check_banned <nazwa> <funkcja...> -- program nie moze wolac podanych funkcji z biblioteki
+# (nm -D na skompilowanym programie, jak w 10.3; widzi tylko bezposrednie wywolania).
+# Lapie tez warianty, na ktore kompilator zamienia wywolania: __isoc99_scanf, __fgets_chk, getc_unlocked...
+check_banned() {
+  local name="$1" re used _RAN=0 ERR=/dev/null; shift  # fail nie pokazuje wtedy ostatniego uruchomienia
+  if ! command -v nm > /dev/null; then echo "   (pominięto test „$name”: brak programu nm)"; return; fi
+  re=$(IFS='|'; echo "$*")
+  used=$(nm -D "$PROG" 2>/dev/null | awk '$1 == "U" { sub(/@.*/, "", $2); print $2 }' \
+    | grep -xE "(__isoc99_|__isoc23_|_IO_|__)?($re)(_chk|_unlocked)?" | sort -u | tr '\n' ' ')
+  if [ -n "$used" ]; then fail "$name" "w programie są wywołania: ${used% }"
+  else pass "$name"; fi
+}
+
+# check_forks_before_wait [-r] <nazwa> <N> <argumenty...> -- uruchamia program pod strace -f i sprawdza,
+# ze rodzic utworzyl N dzieci, zanim pierwszy raz zaczal na nie czekac (wait4/waitid), a z -r takze
+# zanim pierwszy raz czytal z rury. Bez strace (albo gdy strace nie moze sledzic procesow) test jest pomijany.
+check_forks_before_wait() {
+  local rury=0 name n res f fw co; [ "$1" = -r ] && { rury=1; shift; }
+  name="$1" n="$2"; shift 2
+  if ! command -v strace > /dev/null; then echo "   (pominięto test „$name”: brak programu strace)"; return; fi
+  rm -f "$WORK/.trace"
+  _LAST_ARGS="$* (pod strace -f)"; _LAST_BG=0; _RAN=1; _RUN_ID=$((_RUN_ID + 1)); : > "$WORK/.last_in"
+  timeout 10 strace -f -qq -e trace=fork,vfork,clone,clone3,wait4,waitid,pipe,pipe2,read,close \
+    -o "$WORK/.trace" "$PROG" "$@" < /dev/null > "$OUT" 2> "$ERR"
+  if [ ! -s "$WORK/.trace" ]; then echo "   (pominięto test „$name”: strace nie mógł śledzić programu)"; return; fi
+  res=$(awk -v rury="$rury" 'function fd(x, pre) { sub(pre, "", x); sub(/[^0-9].*/, "", x); return x }
+    function zdarzenie(opis) { if (!done) { done = 1; fw = f; co = opis } }
+    NR == 1 { p = $1 }
+    $1 != p || $2 ~ /^<\.\.\./ { next }
+    $2 ~ /^(fork|vfork|clone|clone3)\(/ { f++; next }
+    $2 ~ /^(wait4|waitid)\(/ { zdarzenie("czekać na dziecko"); next }
+    $2 ~ /^pipe2?\(\[/ { r[fd($2, "^pipe2?\\(\\[")] = 1; next }
+    $2 ~ /^close\(/ { delete r[fd($2, "^close\\(")]; next }
+    rury && $2 ~ /^read\(/ && (fd($2, "^read\\(") in r) { zdarzenie("czytać z rury") }
+    END { if (!done) fw = f; print f + 0, fw + 0, co }' "$WORK/.trace")
+  read -r f fw co <<< "$res"
+  if [ "$fw" -ge "$n" ]; then pass "$name"
+  elif [ "$f" -lt "$n" ]; then fail "$name" "rodzic utworzył $f procesów potomnych, oczekiwano $n"
+  else fail "$name" "rodzic zaczął $co, gdy utworzył dopiero $fw z $n dzieci"; fi
 }
 
 # fifo_write <fifo> <tekst> -- jak `printf '%b' tekst > fifo`, ale z limitem 2 s

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
+
+check_banned "program nie używa sleep ani pokrewnych" sleep usleep nanosleep clock_nanosleep
 now_ms() { echo $(( $(date +%s%N) / 1000000 )); }
 
 run -t 5 -- 1000 sh -c 'echo a; sleep 0.2; echo b'

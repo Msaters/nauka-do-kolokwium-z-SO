@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
+
+check_banned "dane przesyłane tylko przez read i write (bez stdio)" fopen fdopen freopen fread fgets getc fgetc getchar getline getdelim scanf fscanf printf vprintf puts putchar
 copy_files
 
 run -- a.txt

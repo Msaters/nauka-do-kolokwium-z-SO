@@ -2,6 +2,8 @@
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 
+check_banned "program nie używa sleep ani pokrewnych" sleep usleep nanosleep clock_nanosleep
+
 wait_lines() { local i; for i in $(seq 100); do [ "$(wc -l < "$OUT")" -ge "$1" ] && return 0; sleep 0.02; done; return 1; }
 now_ms() { echo $(( $(date +%s%N) / 1000000 )); }
 
@@ -21,7 +23,7 @@ kill -USR1 "$BG_PID" 2>/dev/null
 expect_now "SIGUSR1: pauza od razu" "tik 1
 tik 2
 pauza"
-check_idle "w czasie pauzy proces śpi" "$BG_PID"
+check_idle "w czasie pauzy proces śpi" "$BG_PID" 2
 sleep 0.2
 if [ "$(wc -l < "$OUT")" -eq 3 ]; then pass "w czasie pauzy (1.2 s) brak tików"
 else

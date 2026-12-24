@@ -29,7 +29,7 @@ Potem otwórz `00-io/01-mycat/zadanie.pdf`, napisz rozwiązanie w `00-io/01-myca
   - Ubuntu/Debian: `sudo apt install build-essential procps`
   - Arch/Manjaro: `sudo pacman -S base-devel procps-ng`
   - Fedora: `sudo dnf install gcc make procps-ng`
-- Opcjonalnie: `strace` (dodatkowy test w 1.3) i `nm` z binutils (dodatkowy test w 10.3).
+- Opcjonalnie: `strace` (dodatkowe testy w 1.1, 1.3 i P2.1: czy procesy powstają naprawdę i jednocześnie). `nm` z binutils jest zwykle zainstalowany razem z `gcc`; testy sprawdzają nim zakazy z treści (np. `sleep`, stdio, `access`). Bez tych programów te testy są pomijane.
 - PDF-y są już w repozytorium. LaTeX (`pdflatex` z pakietem polskim) jest potrzebny tylko, jeśli chcesz je przebudować.
 
 ## Jak wygląda zadanie

@@ -2,6 +2,8 @@
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 
+check_banned "wejście czytane tylko przez read" fopen fdopen fread fgets getc fgetc getchar getline getdelim scanf fscanf vscanf
+
 run -i "$(tfile wejscie1.txt)" --
 check_out "proste liczby (także ujemne i ze spacjami z przodu)" "$(tfile wyjscie1.txt)"
 check_code "kod wyjścia 0" 0

@@ -23,5 +23,7 @@ expected 8 > exp
 run_pipe -t 3 -- 8
 check_out "N=8, stdout do rury" exp
 
+check_forks_before_wait "N=6: wszystkie dzieci powstają, zanim rodzic zacznie czekać" 6 6
+
 
 summary
