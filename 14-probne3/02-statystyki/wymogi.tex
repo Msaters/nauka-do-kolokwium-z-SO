@@ -1,0 +1,17 @@
+% Opis sprawdzanych wymogow; wlaczany do sprawdzane_wymogi.tex tutaj i w folderze kolokwium.
+\section*{Dlaczego to zadanie}
+To zadanie 1 z przykładowego kolokwium (kolejki fifo, bez sleep i bez aktywnego czekania), rozszerzone o sygnały. Jeśli zrobisz je na czas, przykładowe zadanie z kolokwium masz opanowane.
+
+\section*{Co ćwiczy to zadanie}
+\begin{itemize}
+  \item Nasłuchiwanie na wielu kolejkach fifo naraz i reakcja na sygnały, bez \kod{sleep} i bez aktywnego czekania.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych (\test{program nie używa sleep ani pokrewnych}).
+  \item Linie wypisywane od razu, kilka w jednym zapisie, kolejni piszący (\test{linia z beta od razu}, \test{dwie linie jednym zapisem}, \test{kolejni piszący do gamma}).
+  \item Statystyka w kolejności argumentów (\test{SIGUSR1: statystyka w kolejności argumentów}).
+  \item Brak aktywnego czekania (\test{brak aktywnego czekania}).
+  \item Koniec po \kod{SIGTERM} z końcową statystyką (\test{SIGTERM: kod 0}, \test{30 linii do alfa, SIGTERM: końcowa statystyka}, \test{jedna kolejka, od razu SIGTERM}, \test{nie zostaje żaden proces}).
+\end{itemize}

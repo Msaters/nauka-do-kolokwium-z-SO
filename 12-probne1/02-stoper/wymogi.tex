@@ -1,0 +1,18 @@
+% Opis sprawdzanych wymogow; wlaczany do sprawdzane_wymogi.tex tutaj i w folderze kolokwium.
+\section*{Dlaczego to zadanie}
+Przykładowe kolokwium wymaga programu ,,bez używania sleep i pokrewnych, a także bez aktywnego czekania''. To zadanie stawia to samo wymaganie przy czasie i sygnałach, czyli materiale listy 3 i pierwszej pracowni.
+
+\section*{Co ćwiczy to zadanie}
+\begin{itemize}
+  \item Program, który odmierza czas i reaguje na sygnały, bez \kod{sleep} i bez aktywnego czekania.
+  \item Dokładne odmierzanie okresu po pauzie.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych (\test{program nie używa sleep ani pokrewnych}).
+  \item Odstępy tików (\test{tik 1 i tik 2 co ok. 200 ms}).
+  \item Pauza: od razu, bez tików i bez wybudzeń procesu (najwyżej 2 na sekundę) (\test{SIGUSR1: pauza od razu}, \test{w czasie pauzy proces śpi}, \test{w czasie pauzy (1.2 s) brak tików}).
+  \item Wznowienie i pełny okres po nim (\test{drugi SIGUSR1: wznowienie}, \test{po wznowieniu tik 3 po pełnych 200 ms}).
+  \item \kod{SIGINT}, kod \kod{0} i kilka przełączeń pod rząd (\test{SIGINT: koniec po 3 tikach}, \test{kod 0}, \test{4 x SIGUSR1 szybko po sobie: 2 pauzy i 2 wznowienia, potem koniec}, \test{nie zostaje żaden proces}).
+\end{itemize}

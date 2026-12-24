@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{5: Dziedziczenie deskryptorów}{5.1}{przekieruj}
+
+\section*{Dlaczego to zadanie}
+To lista 5, zadanie 1, i pracownia 1, punkt 1a: to, co robi powłoka dla \kod{> PLIK}. \kod{dup2} jest podstawą wszystkich rur z modułu 6 i zadań 1 próbnych kolokwiów.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Przekierowanie jak w powłoce: \kod{open} z właściwymi flagami, \kod{dup2} na deskryptor 1 dziecka, \kod{exec}.
+  \item Flagi \kod{O\_TRUNC} i \kod{O\_APPEND} oraz prawa nowego pliku (\kod{umask}).
+  \item Sprzątanie deskryptorów przed \kod{exec}.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Wyjście programu trafia do pliku, a nie na ekran (\test{stdout programu nie trafia na ekran, tylko komunikat rodzica}, \test{plik zawiera wyjście programu}).
+  \item Nadpisywanie, dopisywanie i tworzenie pliku z prawami \kod{0644} (\test{bez -{}a plik jest nadpisywany (O\_TRUNC)}, \test{-{}a dopisuje na końcu (O\_APPEND)}, \test{-{}a tworzy plik, gdy go nie ma}, \test{prawa nowego pliku 0644 (z umask)}).
+  \item Dziecko dostaje tylko potrzebne deskryptory, przekierowany jest tylko stdout (\test{dziecko nie dostaje zbędnych deskryptorów (po dup2 trzeba zamknąć oryginał)}, \test{przekierowany tylko stdout, nie stderr}).
+  \item Kody: programu, \kod{127}, \kod{1} (\test{kod wyjścia programu}, \test{nieistniejący program: exit 127}, \test{nie da się otworzyć pliku: kod 1}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

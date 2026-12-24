@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{5: Dziedziczenie deskryptorów}{5.2}{blokada}
+
+\section*{Dlaczego to zadanie}
+To zadanie 5 z listy 5 (błąd TOCTTOU), zrobione tak, żeby program sam pokazał, czy blokada działa. Testy uruchamiają wiele procesów naraz, bo zły kod gubi zwiększenia tylko czasem.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Błąd TOCTTOU: sprawdzenie i użycie pliku to dwie osobne operacje.
+  \item Atomowe tworzenie pliku blokady przez \kod{O\_CREAT | O\_EXCL}.
+  \item Wspólny licznik w pliku zmieniany przez wiele procesów.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Wynik licznika dla 1 i 4 procesów (\test{1 proces, 50 zwiększeń}, \test{4 procesy po 100 zwiększeń}, \test{plik licznika po zakończeniu}).
+  \item Plik blokady usunięty na końcu (\test{plik blokady usunięty na końcu}).
+  \item Brak zgubionych zwiększeń przy 8 procesach, kilka powtórzeń (\test{8 procesów po 200 zwiększeń, start od 1000 (wyścig = zgubione zwiększenia)}, \test{powtórzenie 1: 8 x 100} i kolejne).
+  \item Brak pliku licznika (\test{plik licznika nie istnieje: start od 0}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

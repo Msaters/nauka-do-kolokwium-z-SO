@@ -1,0 +1,17 @@
+% Opis sprawdzanych wymogow; wlaczany do sprawdzane_wymogi.tex tutaj i w folderze kolokwium.
+\section*{Dlaczego to zadanie}
+Zadanie o procesach i rurach (listy 1, 5 i 7). Treść wymaga, żeby dzieci działały równocześnie, więc testy sprawdzają nie tylko wynik, ale też kolejność tworzenia dzieci i odbierania wyników.
+
+\section*{Co ćwiczy to zadanie}
+\begin{itemize}
+  \item Podział pracy między procesy działające równocześnie i zebranie wyników.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Sumy dla różnych $N$, także większego niż liczba linii (\test{N=1, liczby 1..10}, \test{kod 0}, \test{N=3, liczby 1..10}, \test{N=10, każde dziecko jedna liczba}, \test{N=16 \textgreater{} liczby linii (część dzieci ma sumę 0)}).
+  \item Liczby ujemne i większe niż \kod{int}, pusty plik, duży plik (\test{liczby ujemne i większe niż int, N=4}, \test{pusty plik, N=5}, \test{300000 linii, N=7}).
+  \item Dzieci pogrzebane (\test{wszystkie dzieci pogrzebane}).
+  \item Rodzic tworzy wszystkie dzieci, zanim zacznie odbierać wyniki: sprawdzane pod \kod{strace} (\test{N=5: wszystkie dzieci powstają, zanim rodzic zacznie odbierać wyniki}; bez \kod{strace} pomijany).
+  \item Brak pliku (\test{nieistniejący plik: błąd}).
+\end{itemize}

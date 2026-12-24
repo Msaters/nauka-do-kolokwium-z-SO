@@ -1,0 +1,30 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{1: Procesy}{1.3}{hetmani}
+
+\section*{Dlaczego to zadanie}
+To zadanie 10 z listy 1, ale bez dostarczonej procedury \kod{ndselect}: rekurencję na \kod{fork}, grzebanie dzieci i wypisywanie bez przeplotu piszesz sam. Ćwiczy drzewo procesów, jakie potem budują 6.3 i 7.2.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Rekurencja na procesach: każdy poziom drzewa przeszukiwania to nowy \kod{fork}.
+  \item Grzebanie wszystkich dzieci, także w środku drzewa.
+  \item Wypisywanie z wielu procesów tak, żeby linie się nie przeplatały.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Dla $N \in \{1, 2, 3, 4, 5, 6, 8\}$ zbiór wypisanych linii (po posortowaniu) jest dokładnie zbiorem rozwiązań (\test{N=4: 2 rozwiązań (linie po posortowaniu)} i podobne).
+  \item Po zakończeniu nie zostaje żaden proces (\test{N=4: po zakończeniu nie został żaden proces} i podobne, \test{kod 0}).
+  \item Program naprawdę tworzy procesy: \kod{strace} liczy wywołania \kod{fork} (\test{N=6: program naprawdę tworzy procesy}; bez \kod{strace} test jest pomijany).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item Numeracja kolumn: wynika z przykładu w treści.
+\end{itemize}
+
+\jaktestuja
+\end{document}

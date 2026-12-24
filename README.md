@@ -39,11 +39,12 @@ Każde zadanie jest w osobnym folderze `NN-modul/NN-nazwa/`:
 | Plik | Co to jest |
 | --- | --- |
 | `zadanie.pdf` | strona 1: treść jak na kolokwium; dalej: wyjaśnienie mechanizmu, pułapki i wskazówki |
+| `sprawdzane_wymogi.pdf` | jedna strona: dlaczego to zadanie, czego się nauczysz i co dokładnie sprawdzają testy (z nazwami testów z `make test`) |
 | `zadanie.c` | pusty plik: tu piszesz rozwiązanie od zera |
 | `pliki/` | pliki potrzebne w zadaniu (jeśli są) |
 | `testy/test.sh` | testy |
 | `wzorcowe/rozwiazanie.c` | rozwiązanie wzorcowe: zaglądaj dopiero po swojej próbie |
-| `zadanie.tex` | źródło PDF-a |
+| `zadanie.tex`, `sprawdzane_wymogi.tex` | źródła PDF-ów |
 
 Wynik `make test` wygląda tak. Przy każdym niezaliczonym teście widać, jak program został uruchomiony (argumenty i stdin), oraz porównanie stdout linia po linii. stderr nie jest sprawdzany, więc możesz na nim wypisywać komunikaty diagnostyczne. Test pokazuje z niego tylko pierwszą linię, a całość pokaże `make test V=1`.
 
@@ -97,7 +98,7 @@ W zadaniach ext2 gotowe struktury są w `pliki/ext2.h`: dołącz je przez `#incl
 
 ### Próbne kolokwia
 
-W każdym folderze `NN-probneK/` jest `kolokwium.pdf`: 3 zadania na 150 minut, jak na prawdziwym kolokwium. Rozwiązujesz w `NN-nazwa/zadanie.c` i testujesz `make test` w folderze zadania. Pełne treści ze wskazówkami są w `zadanie.pdf` każdego zadania.
+W każdym folderze `NN-probneK/` jest `kolokwium.pdf`: 3 zadania na 150 minut, jak na prawdziwym kolokwium. Rozwiązujesz w `NN-nazwa/zadanie.c` i testujesz `make test` w folderze zadania. Pełne treści ze wskazówkami są w `zadanie.pdf` każdego zadania, a `sprawdzane_wymogi.pdf` w folderze kolokwium zbiera na trzech stronach, co sprawdzają testy wszystkich trzech zadań (bez podpowiedzi rozwiązania).
 
 ## Polecenia
 

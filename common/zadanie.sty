@@ -75,6 +75,28 @@
   \kod{NN-nazwa/zadanie.c} i sprawdzasz przez \kod{make test} w jego folderze. Dozwolone są tylko
   manuale (\kod{man}).\par\vspace{1em}}
 
+% sprawdzane_wymogi.pdf: \wymogi{modul}{nr}{tytul} (zadanie do nauki),
+% \wymogip{nr zestawu}{nr zadania}{tytul} (zadanie z probnego kolokwium)
+\newcommand{\wymogi}[3]{%
+  {\small SO -- przygotowanie do kolokwium \hfill Moduł #1 \quad zadanie #2}\\[-0.4em]
+  \rule{\textwidth}{0.4pt}\\[0.2em]
+  {\Large\bfseries #3: sprawdzane wymogi}\par\vspace{0.3em}}
+\newcommand{\wymogip}[3]{%
+  {\small SO -- przygotowanie do kolokwium \hfill Próbne kolokwium #1 \quad zadanie #2}\\[-0.4em]
+  \rule{\textwidth}{0.4pt}\\[0.2em]
+  {\Large\bfseries #3: sprawdzane wymogi}\par\vspace{0.3em}}
+% nazwa testu tak, jak wypisuje ja make test
+\newcommand{\test}[1]{{\small\color{black!70}„#1''}}
+\newcommand{\jaktestuja}{%
+  \begin{teoria}[Jak działają testy]
+  \small Testy uruchamiają Twój program z przekierowanym standardowym wyjściem i porównują
+  stdout oraz kod wyjścia z oczekiwanymi. Tak jak sprawdzaczka na kolokwium ignorują stderr, więc
+  możesz tam wypisywać komunikaty diagnostyczne. Nie podają danych, których treść zabrania, ale
+  sprawdzają wymagania, które treść stawia wprost (np. brak aktywnego czekania, brak \kod{sleep},
+  pogrzebane dzieci). Nazwy testów powyżej są takie jak w wyniku \kod{make test}, więc po
+  nieudanym teście łatwo znaleźć, którego wymogu dotyczy.
+  \end{teoria}}
+
 % Tresc w stylu kolokwium.
 \newenvironment{tresc}[1]{\par\noindent\textbf{Zadanie #1 (10).}\ \ignorespaces}{\par}
 \newcommand{\wskazowka}[2][Wskazówka]{\par\vspace{0.2em}{\small\textit{#1:} #2}\par}

@@ -40,7 +40,10 @@ pdf:
 	@for f in $(PROBNE); do d=$$(dirname $$f); \
 	  (cd $$d && for i in 1 2; do TEXINPUTS=../common: pdflatex -interaction=nonstopmode \
 	    -halt-on-error kolokwium.tex >/dev/null || exit 1; done; \
-	    rm -f kolokwium.aux kolokwium.log kolokwium.out) || exit 1; done
+	    for i in 1 2; do TEXINPUTS=../common: pdflatex -interaction=nonstopmode \
+	    -halt-on-error sprawdzane_wymogi.tex >/dev/null || exit 1; done; \
+	    rm -f kolokwium.aux kolokwium.log kolokwium.out \
+	      sprawdzane_wymogi.aux sprawdzane_wymogi.log sprawdzane_wymogi.out) || exit 1; done
 	@cd slowniczek && for f in slowniczek sciaga; do for i in 1 2; do \
 	  TEXINPUTS=../common: pdflatex -interaction=nonstopmode -halt-on-error $$f.tex >/dev/null || exit 1; \
 	  done; rm -f $$f.aux $$f.log $$f.out; done

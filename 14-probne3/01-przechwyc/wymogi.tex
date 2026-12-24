@@ -1,0 +1,17 @@
+% Opis sprawdzanych wymogow; wlaczany do sprawdzane_wymogi.tex tutaj i w folderze kolokwium.
+\section*{Dlaczego to zadanie}
+Zadanie o procesach i rurach połączone z czekaniem na kilka źródeł danych naraz, jak w przykładowym kolokwium i w pierwszej pracowni.
+
+\section*{Co ćwiczy to zadanie}
+\begin{itemize}
+  \item Czytanie dwóch strumieni innego programu naraz i składanie linii z kawałków.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Kolejność linii z obu strumieni według czasu (\test{na przemian stdout i stderr (kolejność według czasu)}, \test{kod 0}).
+  \item Linie z kawałków i resztki przy końcu (\test{linie składane z kawałków, resztki bez \textbackslash{}n przy EOF}).
+  \item Dużo danych na jednym strumieniu, zanim przyjdzie drugi (\test{170 KB na stderr, potem stdout}).
+  \item Wypisywanie od razu (\test{linie wypisywane od razu}, \test{reszta po sekundzie}).
+  \item Kod, sygnał, nieistniejący program, sprzątanie (\test{kod wyjścia}, \test{sygnał}, \test{nieistniejący program}, \test{nie zostaje żaden proces}).
+\end{itemize}

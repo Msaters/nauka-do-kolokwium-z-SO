@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{7: Gniazda lokalne}{7.1}{echo}
+
+\section*{Dlaczego to zadanie}
+Lista 7, zadanie 6 (\kod{mergesort}) używa \kod{socketpair} do rozmowy rodzica z dzieckiem. Tu ćwiczysz samą komunikację dwukierunkową i \kod{shutdown}, zanim zrobisz całe 7.2.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Dwukierunkowa komunikacja rodzica z dzieckiem przez \kod{socketpair}.
+  \item Zamknięcie jednego kierunku przez \kod{shutdown} (a nie \kod{close}).
+  \item Unikanie zakleszczenia przy dużej ilości danych.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Odpowiedzi i podsumowanie dziecka po EOF (\test{dwie linie + podsumowanie dziecka po EOF}, \test{kod 0}, \test{puste wejście}).
+  \item Duże wejście bez zakleszczenia (\test{duże wejście (ok. 400 KB)}).
+  \item Odpowiedź od razu po linii (\test{odpowiedź od razu po linii}, \test{druga linia}).
+  \item Podsumowanie po zamknięciu jednego kierunku, dziecko pogrzebane (\test{po EOF: podsumowanie (shutdown, nie close!)}, \test{dziecko pogrzebane}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

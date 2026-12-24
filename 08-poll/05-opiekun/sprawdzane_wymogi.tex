@@ -1,0 +1,34 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{8: Multipleksowanie wejścia}{8.5}{opiekun aplikacji}
+
+\section*{Dlaczego to zadanie}
+To pierwsza pracownia (,,Obsługa sterownika'') w skrócie, z kawałków z zadań 8.1--8.4 i modułów 2, 5 i 6. Jest większe niż zadanie z kolokwium, ale jeśli je zrobisz, większość zadań z kolokwium będzie wyglądać znajomo.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Pierwsza pracownia w pigułce: uruchomienie aplikacji z rurami na stdin i stdout, obsługa jej poleceń, czasomierz i sygnały w jednym \kod{poll}.
+  \item Przygotowanie stanu dziecka przed \kod{exec}: maska sygnałów, akcje sygnałów, deskryptory.
+  \item Odporność na \kod{SIGPIPE} i różne sposoby zakończenia aplikacji.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych (\test{program nie używa sleep ani pokrewnych}).
+  \item Keep alive i kod wyjścia aplikacji (\test{keep alive x3, potem kod wyjścia aplikacji}, \test{kod 2}).
+  \item Stan dziecka po \kod{exec} (\test{dziecko: pusta maska, SIGUSR2 ignorowany, SIGPIPE domyślny, tylko fd 0-{}3}).
+  \item Polecenia \kod{read N} i \kod{restart}, dwa polecenia w jednym zapisie (\test{dane dla read N (od miejsca poprzedniego, z zawinięciem), restart, dwa polecenia w jednym zapisie}).
+  \item \kod{SIGUSR1} co \kod{MS} i linia \kod{|T|K|} po \kod{SIGUSR2} (\test{5 x SIGUSR1 co 100 ms, potem exit 0}, \test{aplikacja dostała 5 sygnałów SIGUSR1 w ok. 0.5 s}, \test{SIGUSR2: linia \textbar{}T\textbar{}K\textbar{}}, \test{kolejne SIGUSR2 nie przerywają programu}, \test{po 2 sygnałach SIGUSR1 i keep alive: \textbar{}2\textbar{}1\textbar{}}).
+  \item Brak aktywnego czekania (\test{brak aktywnego czekania}).
+  \item Aplikacja zabita sygnałem, nieistniejący program, zapis do rury bez czytelnika (\test{aplikacja zabita SIGKILL: signal 9}, \test{aplikacja zabita SIGTERM: signal 15}, \test{aplikacja sama ginie od SIGSEGV}, \test{nieistniejący program: exit 127}, \test{zapis do rury bez czytelnika nie zabija opiekuna (SIGPIPE)}, \test{nie zostaje żaden proces opiekuna}).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item \kod{ioctl} z pracowni: tu zamiast urządzenia jest zwykły plik.
+\end{itemize}
+
+\jaktestuja
+\end{document}

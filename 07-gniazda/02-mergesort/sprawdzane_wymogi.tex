@@ -1,0 +1,25 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{7: Gniazda lokalne}{7.2}{mergesort}
+
+\section*{Dlaczego to zadanie}
+To zadanie 6 z listy 7 w całości (pomysłodawca: Tomasz Wierzbicki). Jest dłuższe niż zadanie z kolokwium, ale łączy procesy, gniazda i protokół tak, jak robią to trudniejsze zadania.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Drzewo procesów połączonych gniazdami: każdy proces dzieli dane na pół i oddaje je dwóm dzieciom.
+  \item Prosty protokół przez gniazdo i scalanie dwóch strumieni.
+  \item Zamykanie zbędnych gniazd w każdym procesie.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Wynik dla $n$ od 0 do 1000 (\test{n=1}, \test{n=10}, \test{n=1000}, \test{n=0} i podobne, \test{kod 0}).
+  \item Powtórzenia i liczby w jednej linii; dane podawane w trakcie (\test{powtórzenia i liczby w jednej linii}, \test{dane podawane w trakcie: wynik}).
+  \item Liczba deskryptorów każdego procesu i brak procesów na końcu (\test{każdy proces trzyma najwyżej 6 deskryptorów (zamyka zbędne gniazda)}, \test{po zakończeniu wszystkie procesy pogrzebane}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{3: Grupy procesów i sieroty}{3.1}{reaper}
+
+\section*{Dlaczego to zadanie}
+To zadanie 7 z listy 2, napisane od zera. Sygnał do całej grupy procesów jest potrzebny też w zadaniu 2 próbnego kolokwium 2, gdzie trzeba zabić program razem z procesami, które utworzył.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Sieroty i przygarnianie ich przez \emph{subreapera} (\kod{prctl(PR\_SET\_CHILD\_SUBREAPER)}).
+  \item Grupy procesów: \kod{setpgid} i sygnał do całej grupy przez \kod{kill} z ujemnym argumentem.
+  \item Grzebanie dzieci, których PID-u nie znasz (\kod{waitpid(-1, ...)}).
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych (\test{program nie używa sleep ani pokrewnych}).
+  \item Trzy przebiegi z dokładnie oczekiwanymi liniami (\test{przebieg 1: syn umiera, wnuk przygarnięty, zabity i pogrzebany} i dwa kolejne).
+  \item Proces główny nie jest zabity przez \kod{SIGINT} i kończy się kodem \kod{0} (\test{proces główny nie zabity przez SIGINT, kod 0}).
+  \item Stdout do rury bez zdublowanych linii i brak procesów na końcu (\test{stdout do rury (bez zdublowanych linii)}, \test{po zakończeniu nie został żaden proces}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

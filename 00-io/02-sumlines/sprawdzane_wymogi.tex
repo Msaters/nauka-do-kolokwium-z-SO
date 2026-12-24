@@ -1,0 +1,32 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{0: I/O}{0.2}{sumlines}
+
+\section*{Dlaczego to zadanie}
+Przykładowe zadanie z kolokwium każe po odczytaniu liczby ,,wypisać od razu sumę (nie buforuj do czasu odczytania następnej liczby)'' i podpowiada \kod{strtol}. Tutaj ćwiczysz dokładnie ten kawałek, osobno od kolejek fifo, żeby na kolokwium mieć go gotowego w głowie.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Składanie linii z kawałków zwracanych przez \kod{read} i obsługa ostatniej linii bez \kod{\textbackslash n}.
+  \item Zamiana tekstu na liczbę funkcją \kod{strtol} i odrzucanie niepoprawnych linii.
+  \item Wypisywanie wyniku od razu, a nie dopiero przy końcu programu (bufor \kod{stdout}).
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Wejście czytane tylko przez \kod{read}: test szuka w programie \kod{fgets}, \kod{scanf}, \kod{getline} i podobnych (\test{wejście czytane tylko przez read}).
+  \item Poprawne sumy, także dla liczb ujemnych i ze spacjami z przodu; niepoprawne linie pominięte (\test{proste liczby (także ujemne i ze spacjami z przodu)}, \test{niepoprawne linie są pomijane}, \test{kod wyjścia 0}).
+  \item Ostatnia linia bez znaku nowej linii i puste wejście (\test{ostatnia linia bez znaku nowej linii}, \test{puste wejście}, \test{puste wejście: kod 0}).
+  \item Linie przecinające granicę bufora (\test{20000 linii (linie przecinają granice bufora read)}).
+  \item Na żywo: suma pojawia się zaraz po linii, przed końcem wejścia, a niedokończona linia jeszcze się nie liczy (\test{liczba przysłana w dwóch kawałkach (4, potem 2\textbackslash{}n)}, \test{suma wypisana od razu, przed EOF}, \test{niedokończona linia jeszcze nie jest liczona}, \test{po EOF dokończona ostatnia linia}, \test{po EOF program kończy się z kodem 0}).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item Przepełnienie \kod{long} (treść gwarantuje, że go nie ma).
+\end{itemize}
+
+\jaktestuja
+\end{document}

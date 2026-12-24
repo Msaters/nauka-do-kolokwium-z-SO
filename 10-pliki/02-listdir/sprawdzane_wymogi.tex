@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{10: Pliki i katalogi}{10.2}{listdir}
+
+\section*{Dlaczego to zadanie}
+Lista 8, zadanie 5 (\kod{listdir}), i lista 9, zadanie 6 (nazwy użytkowników i grup). Czytanie katalogu i \kod{st\_mode} jest potrzebne w zadaniu 3 próbnego kolokwium 1.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Czytanie katalogu: \kod{opendir}, \kod{readdir}, \kod{fstatat} z \kod{AT\_SYMLINK\_NOFOLLOW}.
+  \item Typ i prawa z \kod{st\_mode}, w tym bity set-uid, set-gid i sticky.
+  \item Nazwy właściciela i grupy (\kod{getpwuid}, \kod{getgrgid}), urządzenia (\kod{major}, \kod{minor}), \kod{readlinkat}.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Osobna linia dla każdego pliku z katalogu testowego: zwykłe, wykonywalne, set-uid z \kod{x} i bez, set-gid, sticky z \kod{x} i bez, katalogi, dowiązanie symboliczne (także zerwane), dowiązanie twarde, kolejka fifo, plik bez praw. Nazwą testu jest oczekiwana linia.
+  \item Każdy plik raz, pliki z kropką pominięte (\test{liczba linii: 15 (każdy plik raz)}, \test{kod 0}, \test{pliki zaczynające się od kropki pominięte}).
+  \item Urządzenia z \kod{/dev} (\test{urządzenia znakowe w /dev: major, minor zamiast rozmiaru (null zero full random urandom tty)}).
+  \item Bieżący katalog i błąd (\test{bez argumentu: bieżący katalog}, \test{nieistniejący katalog: błąd}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

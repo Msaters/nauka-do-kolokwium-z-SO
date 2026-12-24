@@ -1,0 +1,32 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{0: I/O}{0.1}{mycat}
+
+\section*{Dlaczego to zadanie}
+To rozwinięcie zadania 10 z listy 0 (program \kod{2\_cat}). Każdy program na kolokwium czyta i pisze przez deskryptory, a przykładowe zadanie z kolokwium (suma z kolejek fifo) zaczyna się właśnie od \kod{read} na deskryptorze. Bez pewnej pętli \kod{read}/\kod{write} trudno zrobić cokolwiek dalej.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Czytanie i pisanie przez deskryptory: \kod{open}, \kod{read}, \kod{write}, \kod{close}, bez \kod{stdio}.
+  \item Pętla kopiująca: \kod{read} może zwrócić mniej bajtów, niż prosisz, a \kod{write} może zapisać tylko część.
+  \item Obsługa błędów: komunikat na stderr, dalsza praca i kod wyjścia, który mówi, że coś poszło źle.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Dane przechodzą tylko przez \kod{read} i \kod{write}: test szuka w skompilowanym programie funkcji stdio do danych (\test{dane przesyłane tylko przez read i write (bez stdio)}).
+  \item Pliki wypisane w kolejności argumentów, kod \kod{0} (\test{jeden plik}, \test{jeden plik: kod 0}, \test{kilka plików po kolei}).
+  \item Bez argumentów kopiuje stdin, także gdy dane przychodzą kawałkami (\test{bez argumentów czyta stdin}, \test{stdin z rury przychodzący kawałkami}).
+  \item Plik, którego nie da się czytać, nie przerywa pracy, a kod wyjścia to \kod{1} (\test{brakujący plik w środku: pozostałe wypisane}, \test{brakujący plik w środku: kod 1}, \test{katalog: nic na stdout}, \test{katalog: kod 1}).
+  \item Dane binarne bez zmian, także bajty zerowe (\test{plik binarny 1 MiB (bajty zerowe!)}).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item Treść komunikatów o błędach na stderr.
+\end{itemize}
+
+\jaktestuja
+\end{document}

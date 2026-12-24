@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{9: Buforowanie stdio}{9.1}{tryby buforowania}
+
+\section*{Dlaczego to zadanie}
+Lista 8, zadanie 1 (buforowanie a \kod{fork}, \kod{exit}, \kod{\_exit}) i zadanie 4 (\kod{setvbuf} w trzech trybach). Gdy stdout prowadzi do pliku albo rury, to, kiedy bufor trafia na wyjście, decyduje o wyniku wielu zadań.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Trzy tryby buforowania \kod{stdout} i \kod{setvbuf}.
+  \item Kiedy dane naprawdę trafiają do pliku: testy podglądają plik w trakcie działania programu.
+  \item \kod{fflush} przed \kod{fork}, żeby nic się nie zdublowało.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Tryb \kod{brak}: znaki widać od razu (\test{brak: znaki widać od razu, bez końca linii}, \test{brak: reszta linii}, \test{brak: koniec bez powtórzeń}, \test{kod 0}).
+  \item Tryb \kod{linie}: linia widoczna dopiero po \kod{\textbackslash n} (\test{linie: niedokończona linia jeszcze niewidoczna}, \test{linie: całą linię widać od razu po \textbackslash{}n}, \test{linie: kolejny kawałek bez \textbackslash{}n czeka}, \test{linie: ostatnia linia bez \textbackslash{}n wypisana raz (fflush przed fork)}).
+  \item Tryb \kod{pelne}: bufor dokładnie 4096 bajtów (\test{pełne: nic nie widać przed zapełnieniem bufora}, \test{pełne: po 5000 znakach na wyjściu dokładnie 4096 bajtów}, \test{pełne: na końcu wszystko, bez powtórzeń}, \test{pełne: 5000 znaków, potem dziecko i rodzic}).
+  \item Stdout do rury i brak procesów na końcu (\test{stdout do rury, puste wejście}, \test{nie zostaje żaden proces}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

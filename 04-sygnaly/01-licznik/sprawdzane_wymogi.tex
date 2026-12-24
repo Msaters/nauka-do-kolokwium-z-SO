@@ -1,0 +1,31 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{4: Sygnały}{4.1}{licznik}
+
+\section*{Dlaczego to zadanie}
+To punkt 4 pierwszej pracowni (licznik i wydruk po \kod{SIGUSR2}). Przykładowe kolokwium wymaga programów ,,bez aktywnego czekania'', a \kod{sigsuspend} to podstawowy sposób na czekanie na sygnał bez wyścigu.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Instalowanie procedur obsługi przez \kod{sigaction}.
+  \item Czekanie na sygnał bez aktywnego czekania i bez wyścigu: \kod{sigprocmask} + \kod{sigsuspend}.
+  \item Praca poza procedurą obsługi: procedura tylko ustawia flagi.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych (\test{program nie używa sleep ani pokrewnych}).
+  \item Liczenie sygnałów i wydruk po \kod{SIGUSR2} (\test{wypisuje 'gotowy' po starcie}, \test{5 x SIGUSR1, potem SIGUSR2}, \test{kolejne 3 x SIGUSR1 i SIGUSR2}, \test{SIGUSR2 bez nowych SIGUSR1}).
+  \item Brak aktywnego czekania: zużycie procesora w sekundzie bezczynności (\test{brak aktywnego czekania}).
+  \item \kod{SIGTERM} obsłużony, kod \kod{0}, także od razu po starcie (\test{SIGTERM kończy program}, \test{kod 0 po SIGTERM (obsłużony, nie zabity)}, \test{drugi przebieg: gotowy}, \test{SIGTERM bez żadnych SIGUSR1}).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item Czy w procedurach obsługi są tylko funkcje wielobieżne (async-signal-safe): tego nie da się sprawdzić z zewnątrz.
+\end{itemize}
+
+\jaktestuja
+\end{document}

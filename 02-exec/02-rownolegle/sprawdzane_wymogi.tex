@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{2: exec i środowisko}{2.2}{rownolegle}
+
+\section*{Dlaczego to zadanie}
+Uproszczony \kod{xargs -P}: wiele dzieci naraz i \kod{wait} na dowolne z nich. Listy 1--2 omawiają \kod{wait} i sieroty, a zarządzanie kilkoma procesami naraz jest potrzebne w 3.1, 6.3 i w próbnych kolokwiach.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Zarządzanie kilkoma procesami naraz z limitem jednocześnie działających.
+  \item Czekanie na \emph{dowolne} dziecko (\kod{wait}) i od razu uruchamianie następnego polecenia.
+  \item Dzielenie linii na słowa i \kod{execvp} z tablicą argumentów.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Przy $K = 1$ polecenia po kolei, wynik zaraz po każdym (\test{K=1: po kolei, wynik zaraz po każdym poleceniu (pusta linia pominięta)}, \test{kod 0}).
+  \item Równoległość i limit mierzone czasem: cztery \kod{sleep 0.5} razem krócej niż 0,9~s, przy $K = 2$ ok. 1~s (\test{K=4: cztery polecenia (wyniki po posortowaniu)}, \test{K=4: cztery sleep 0.5 działają równolegle}, \test{K=2: najwyżej 2 naraz}).
+  \item Wyniki w kolejności kończenia się, zwolnione miejsce zajęte od razu (\test{K=3: wyniki w kolejności kończenia się}, \test{K=2: zwolnione miejsce od razu zajmuje następne polecenie}).
+  \item Kod \kod{127}, wiele argumentów, zabicie sygnałem, puste wejście (\test{nieistniejący program (127) i wiele argumentów}, \test{polecenie zabite sygnałem}, \test{puste wejście}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

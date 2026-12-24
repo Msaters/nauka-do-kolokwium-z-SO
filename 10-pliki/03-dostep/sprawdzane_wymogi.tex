@@ -1,0 +1,29 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{10: Pliki i katalogi}{10.3}{prawa dostępu}
+
+\section*{Dlaczego to zadanie}
+Lista 9, zadanie 1, prosi o procedurę \kod{my\_access} w pseudokodzie; tu piszesz ją w C, razem z grupami dodatkowymi z zadania 6 tej listy. Testy porównują wynik z tym, co naprawdę mówi jądro.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Jak jądro sprawdza prawa: właściciel, potem grupa (także dodatkowa), potem reszta, i tylko jedna z tych trójek.
+  \item \kod{getuid}, \kod{getgid}, \kod{getgroups} i pola \kod{st\_uid}, \kod{st\_gid}, \kod{st\_mode}.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Brak funkcji z rodziny \kod{access} w programie (\test{program nie używa access/faccessat/euidaccess}).
+  \item Własne pliki z różnymi prawami (m.in. \kod{000}, \kod{070}, \kod{007}, \kod{4755}, katalog bez \kod{x}) w sześciu trybach (\test{moje pliki, tryb r (właściciel: tylko bity właściciela)} i podobne). Wynik jest porównany z tym, co mówi jądro.
+  \item Pliki systemowe i pliki obcych właścicieli z Twoją grupą dodatkową, jeśli takie są (\test{pliki systemowe (0 z moją grupą dodatkową), tryb r} i podobne).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item Uruchomienie jako \kod{root}: wtedy jądro pozwala na więcej i część błędów nie wychodzi (test o tym ostrzega). Uruchamiaj testy jako zwykły użytkownik.
+\end{itemize}
+
+\jaktestuja
+\end{document}

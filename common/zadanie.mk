@@ -28,11 +28,14 @@ test: niepusty zadanie
 test-wzorcowe: wzorcowe/rozwiazanie
 	@V=$(V) bash testy/test.sh ./wzorcowe/rozwiazanie
 
-# Przebudowanie PDF-a z tresci (wymaga pdflatex z pakietem polski).
+# Przebudowanie PDF-ow z tresci i sprawdzanych wymogow (wymaga pdflatex z pakietem polski).
 pdf: zadanie.tex
 	TEXINPUTS=$(COMMON): pdflatex -interaction=nonstopmode -halt-on-error zadanie.tex >/dev/null
 	TEXINPUTS=$(COMMON): pdflatex -interaction=nonstopmode -halt-on-error zadanie.tex >/dev/null
 	rm -f zadanie.aux zadanie.log zadanie.out
+	@if [ -f sprawdzane_wymogi.tex ]; then for i in 1 2; do \
+	  TEXINPUTS=$(COMMON): pdflatex -interaction=nonstopmode -halt-on-error sprawdzane_wymogi.tex >/dev/null || exit 1; \
+	done; rm -f sprawdzane_wymogi.aux sprawdzane_wymogi.log sprawdzane_wymogi.out; fi
 
 clean:
 	rm -f zadanie wzorcowe/rozwiazanie zadanie.aux zadanie.log zadanie.out

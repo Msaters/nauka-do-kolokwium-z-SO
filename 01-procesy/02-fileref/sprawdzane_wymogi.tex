@@ -1,0 +1,26 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{1: Procesy}{1.2}{fileref}
+
+\section*{Dlaczego to zadanie}
+To zadanie 9 z listy 1, bez \kod{libcsapp} i z wyjściem, które da się sprawdzić automatycznie. Współdzielony kursor po \kod{fork} wraca w module 5 (wyciek deskryptorów) i w każdym zadaniu z rurami.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Po \kod{fork} rodzic i dziecko współdzielą otwarty plik, a więc i kursor.
+  \item Osobne \kod{open} daje niezależny kursor.
+  \item Kolejność wydruków rodzica i dziecka wymuszona przez \kod{waitpid}, a nie przez \kod{sleep}.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych: test szuka ich w skompilowanym programie (\test{program nie używa sleep ani pokrewnych}).
+  \item Dokładnie oczekiwane linie z pozycjami kursora i przeczytanymi bajtami (\test{alfabet.txt}, \test{kod 0}).
+  \item Inny plik i stdout do rury, bez zdublowanych linii (\test{inny plik, stdout do rury (bez zdublowanych linii)}).
+  \item Brak pliku kończy program kodem \kod{1} (\test{brak pliku: kod 1}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

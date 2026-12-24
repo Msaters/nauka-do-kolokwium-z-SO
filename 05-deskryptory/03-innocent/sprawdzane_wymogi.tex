@@ -1,0 +1,31 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{5: Dziedziczenie deskryptorów}{5.3}{innocent}
+
+\section*{Dlaczego to zadanie}
+To zadanie 7 z listy 5, od zera, razem z naprawą przez \kod{FD\_CLOEXEC}. Czytanie \kod{/proc/self/fd} ćwiczy też \kod{opendir} i \kod{readlink}, potrzebne w module 10.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Jak wyciekają deskryptory przez \kod{execve} i jak je znaleźć w \kod{/proc/self/fd}.
+  \item \kod{opendir}, \kod{readdir}, \kod{readlink}, \kod{fstat}, \kod{lseek}.
+  \item Flaga \kod{FD\_CLOEXEC} jako naprawa (\kod{fcntl}).
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Oba wycieknięte pliki, w całości, rosnąco po numerze deskryptora (\test{leaky -{}\textgreater{} innocent: oba wycieknięte pliki, w całości, rosnąco po numerze}, \test{kod 0}).
+  \item Deskryptor o losowym numerze i przesunięty kursor (\test{znaleziony deskryptor o losowym numerze}, \test{drugie uruchomienie (inny numer deskryptora), pełna pierwsza linia mimo przesuniętego kursora}).
+  \item Po naprawie z \kod{FD\_CLOEXEC} wycieka tylko jeden plik (\test{leaky z FD\_CLOEXEC na mypasswd: wycieka już tylko notatki.txt}). Testy używają własnej, poprawionej kopii \kod{leaky.c}.
+  \item Bez ofiary nic nie wypisuje (\test{uruchomiony bez ofiary: brak dodatkowych plików, nic nie wypisuje}).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item Twojej poprawki w \kod{pliki/leaky.c}: tę część sprawdzasz sam.
+\end{itemize}
+
+\jaktestuja
+\end{document}

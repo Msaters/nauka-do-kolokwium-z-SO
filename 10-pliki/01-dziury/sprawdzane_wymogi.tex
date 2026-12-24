@@ -1,0 +1,29 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{10: Pliki i katalogi}{10.1}{plik z dziurami}
+
+\section*{Dlaczego to zadanie}
+Lista 5, zadanie 8 (\kod{mkholes} i \kod{st\_blocks}): tam program był gotowy, tu piszesz go sam. Pliki rzadkie wracają w module 11 (dziury w ext2) i w zadaniu 3 próbnego kolokwium 3.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Pliki rzadkie: zapis za końcem pliku (\kod{lseek} albo \kod{pwrite}) zostawia dziurę.
+  \item Rozmiar pliku przez \kod{ftruncate}, także gdy kończy się dziurą.
+  \item Zajętość dysku z \kod{st\_blocks} (w jednostkach po 512 B).
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Dla pięciu układów bloków (dziury w środku, na końcu, same dziury, bez dziur): kod, zawartość, wypisany rozmiar i zajętość oraz to, czy plik jest rzadki (\test{4 bloki, dane w 0 i 2: zawartość (dane w blokach, zera w dziurach)}, \test{4 bloki, dane w 0 i 2: wypisany rozmiar i st\_blocks*512}, \test{4 bloki, dane w 0 i 2: plik jest rzadki} i podobne).
+  \item Istniejący plik najpierw czyszczony (\test{istniejący plik jest najpierw czyszczony (O\_TRUNC)}).
+\end{itemize}
+
+\section*{Czego testy nie sprawdzą}
+\begin{itemize}
+  \item Rzadkość pliku na systemie plików, który nie robi dziur: wtedy ten jeden test jest pomijany.
+\end{itemize}
+
+\jaktestuja
+\end{document}

@@ -1,0 +1,17 @@
+% Opis sprawdzanych wymogow; wlaczany do sprawdzane_wymogi.tex tutaj i w folderze kolokwium.
+\section*{Dlaczego to zadanie}
+Zadanie o plikach (listy 5 i 8). Plik 8~GB w testach sprawdza wymaganie z treści, że program nie czyta więcej, niż trzeba.
+
+\section*{Co ćwiczy to zadanie}
+\begin{itemize}
+  \item Czytanie dużego pliku od końca, blokami, bez czytania więcej niż trzeba.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Wyniki porównane z \kod{tail -n} dla różnych $N$ (\test{N=3 z 20 linii}, \test{kod 0}, \test{N=1}, \test{N=20 (cały plik)}, \test{N=100 \textgreater{} liczby linii (cały plik)}).
+  \item Brak \kod{\textbackslash n} na końcu, same puste linie, pusty plik (\test{ostatnia linia bez \textbackslash{}n}, \test{ostatnia linia bez \textbackslash{}n, N=1}, \test{same puste linie}, \test{pusty plik}).
+  \item Linie dłuższe niż blok i dużo linii (\test{linie dłuższe niż blok 4096 B}, \test{linie dłuższe niż blok, N=3}, \test{200000 linii, N=1500}).
+  \item Plik 8~GB (rzadki) w limicie 3~s (\test{plik 8 GB (rzadki): czytany od końca}).
+  \item Brak pliku (\test{nieistniejący plik: błąd}).
+\end{itemize}

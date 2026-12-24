@@ -1,0 +1,17 @@
+% Opis sprawdzanych wymogow; wlaczany do sprawdzane_wymogi.tex tutaj i w folderze kolokwium.
+\section*{Dlaczego to zadanie}
+Próbne kolokwium ma ten sam układ co przykładowe: 3 zadania po 10 punktów, 150 minut, stderr ignorowany. To zadanie łączy procesy i komunikację między nimi, czyli materiał list 1, 5 i 7.
+
+\section*{Co ćwiczy to zadanie}
+\begin{itemize}
+  \item Napisanie od zera, w ok. 30 minut, programu, który uruchamia inny program i przetwarza jego wyjście.
+  \item Dokładne liczenie jak \kod{wc} na danych dowolnej długości i rozpoznanie, jak zakończył się program.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Wynik dla krótkiego i długiego wyjścia (\test{echo ala ma kota}, \test{kod 0}, \test{seq 1 100000 (ok. 590 KB przez rurę)}).
+  \item Białe znaki, bardzo długie słowo, brak \kod{\textbackslash n} na końcu (\test{białe znaki, tabulatory, słowo z 20000 znaków, brak \textbackslash{}n na końcu}).
+  \item Kod wyjścia i sygnał programu, brak wyjścia (\test{kod wyjścia programu}, \test{program zabity sygnałem 9}, \test{brak wyjścia}).
+  \item Nieistniejący program, stderr programu nie jest liczony, sprzątanie (\test{nieistniejący program: kod 127}, \test{stderr programu nie jest liczony}, \test{nie zostaje żaden proces}).
+\end{itemize}

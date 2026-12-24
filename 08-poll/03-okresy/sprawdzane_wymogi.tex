@@ -1,0 +1,27 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{8: Multipleksowanie wejścia}{8.3}{okresy}
+
+\section*{Dlaczego to zadanie}
+To punkt 2 pierwszej pracowni (czasomierz notyfikujący co sekundę), połączony z kolejką fifo z zadania 8.2. Odmierzanie czasu bez \kod{sleep} wraca w dwóch zadaniach próbnych kolokwiów.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Czasomierz jako deskryptor (\kod{timerfd}) w jednym \kod{poll} z danymi.
+  \item Okresy, które biegną równo, nawet gdy dane przychodzą w trakcie.
+  \item Rozróżnienie ,,suma 0'' od ,,brak danych''.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych (\test{program nie używa sleep ani pokrewnych}).
+  \item Pierwszy okres po ok. $T$~ms, sumy w okresach, \kod{cisza} kontra suma 0 (\test{po ok. 300 ms: okres 1: cisza}, \test{dwie liczby w okresie 2: suma 12}, \test{5 i -{}5: suma 0, a nie cisza}, \test{okres 4 bez liczb: cisza}).
+  \item Okresy nie zatrzymują się przy danych co 100~ms i są numerowane po kolei (\test{liczby co 100 ms: okresy dalej co 300 ms (5 linii w 1.5 s), sumy razem = 120}, \test{okresy numerowane po kolei od 1}).
+  \item Koniec po liczbie 0, także przed pierwszym okresem (\test{liczba 0: koniec}, \test{kod 0}, \test{koniec przed pierwszym okresem}, \test{nie zostaje żaden proces}).
+  \item Brak aktywnego czekania przy długim $T$ (\test{brak aktywnego czekania (T = 5000 ms)}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

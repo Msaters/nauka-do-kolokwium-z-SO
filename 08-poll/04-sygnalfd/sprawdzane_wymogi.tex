@@ -1,0 +1,27 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{8: Multipleksowanie wejścia}{8.4}{sygnały jako dane}
+
+\section*{Dlaczego to zadanie}
+W pierwszej pracowni program reaguje naraz na dane, czasomierz i sygnały (\kod{SIGUSR2}, \kod{SIGCHLD}). Tu ćwiczysz samą część z sygnałami jako deskryptorem.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Sygnał jako deskryptor: \kod{signalfd} zamiast procedury obsługi.
+  \item Blokowanie sygnałów, żeby trafiały do \kod{signalfd}, i czytanie \kod{struct signalfd\_siginfo}.
+  \item Jeden \kod{poll} na dane i sygnały.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Bez \kod{sleep} i pokrewnych (\test{program nie używa sleep ani pokrewnych}).
+  \item Puste wejście i dane z pliku (\test{puste wejście}, \test{kod 0}, \test{cztery liczby z pliku}).
+  \item \kod{SIGUSR1} przed danymi, w trakcie i po nich; \kod{SIGUSR2} zeruje (\test{SIGUSR1 przed danymi}, \test{SIGUSR1 po dwóch liczbach}, \test{SIGUSR1 po kolejnej liczbie}, \test{SIGUSR2: zerowanie}, \test{po zerowaniu liczymy od nowa}).
+  \item Brak aktywnego czekania i odporność na serię sygnałów (\test{brak aktywnego czekania}, \test{20 sygnałów w trakcie czekania: program działa dalej}).
+  \item Koniec po EOF i po \kod{SIGINT} z kodem \kod{1} (\test{EOF: koniec z licznikami po ostatnim zerowaniu}, \test{SIGINT: przerwano}, \test{kod 1 po SIGINT}, \test{nie zostaje żaden proces}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

@@ -1,0 +1,25 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{11: System plików ext2}{11.1}{superblok i grupy}
+
+\section*{Dlaczego to zadanie}
+To procedura \kod{ext2\_mount} z drugiej pracowni (,,System plików''): wczytanie i sprawdzenie superbloku oraz tablicy deskryptorów grup. Wyniki są porównane z \kod{dumpe2fs}, czyli z prawdziwym narzędziem.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Czytanie obrazu dysku przez \kod{pread} bez montowania.
+  \item Superblok ext2: rozmiar bloku, liczba grup, rozmiar i-węzła, magic.
+  \item Tablica deskryptorów grup i to, gdzie się zaczyna (zależy od \kod{s\_first\_data\_block}).
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item Dwa obrazy: bloki 1~KiB z czterema grupami oraz bloki 4~KiB z i-węzłami po 256~B, wyniki porównane z \kod{dumpe2fs} (\test{obraz.img: bloki 1 KiB, 4 grupy}, \test{kod 0}, \test{obraz2.img: bloki 4 KiB (s\_first\_data\_block = 0), i-{}węzły po 256 B}).
+  \item Etykieta z 16 znaków bez \kod{\textbackslash 0} (\test{etykieta 16 znaków bez '\textbackslash{}0' na końcu}).
+  \item Złe obrazy (\test{same zera (zły magic): błąd}, \test{same zera: nic na stdout}, \test{plik krótszy niż superblok: błąd}, \test{nieistniejący obraz: błąd}).
+\end{itemize}
+
+\jaktestuja
+\end{document}

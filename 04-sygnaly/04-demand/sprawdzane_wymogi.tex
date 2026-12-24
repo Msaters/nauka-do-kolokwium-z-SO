@@ -1,0 +1,25 @@
+% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymogi{4: Sygnały}{4.4}{demand}
+
+\section*{Dlaczego to zadanie}
+To program \kod{demand} z zadania 8 listy 2, od zera. Łączy sygnały z pamięcią wirtualną (\kod{mmap}, \kod{mprotect}) i pokazuje, co da się zrobić w procedurze obsługi \kod{SIGSEGV}.
+
+\section*{Czego się tu nauczysz}
+\begin{itemize}
+  \item Przechwytywanie \kod{SIGSEGV} z \kod{SA\_SIGINFO} i odczyt \kod{si\_addr} oraz \kod{si\_code}.
+  \item Mapowanie stron na żądanie: \kod{mmap} z \kod{MAP\_FIXED} i odblokowanie zapisu przez \kod{mprotect}.
+  \item Zakończenie programu tak, jakby zabił go sygnał.
+\end{itemize}
+
+\section*{Co sprawdzają testy}
+\begin{itemize}
+  \item \kod{MAPERR}, \kod{ACCERR} i zapis do już poprawionej strony (\test{MAPERR, ACCERR i zapis do już poprawionej strony}, \test{kod 0 po EOF}).
+  \item Adresy z \kod{0x} i bez, granice zakresu (\test{adresy bez 0x, pierwsza i ostatnia strona zakresu}).
+  \item Adres poza zakresem: komunikat i kod jak po \kod{SIGSEGV} (\test{adres tuż za zakresem: komunikat i koniec}, \test{kod jak przy zabiciu przez SIGSEGV (128+11)}, \test{adres tuż przed zakresem}, \test{kod 139}, \test{NULL}, \test{NULL: kod 139}).
+\end{itemize}
+
+\jaktestuja
+\end{document}
