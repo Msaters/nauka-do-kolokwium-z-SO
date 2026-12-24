@@ -1,17 +1,17 @@
-% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
 \documentclass[11pt]{article}
 \usepackage{zadanie}
 \begin{document}
-\wymogip{4}{1}{ping-pong}
-\input{01-ping-pong/wymogi}
+\wymoginaglowek{Próbne kolokwium 4}
 
-\clearpage
-\wymogip{4}{2}{limit czasu}
-\input{02-limit-czasu/wymogi}
+\section*{Czego się nauczysz i dlaczego}
+Próbne kolokwium ma układ przykładowego: 3 zadania po 10 punktów i 150 minut na wszystkie, a standardowe wyjście błędów jest ignorowane przez sprawdzaczkę. Nowego materiału tu nie ma. Ćwiczysz to, czego wymaga samo kolokwium: dokładne przeczytanie treści, napisanie całego programu od pustego pliku i doprowadzenie trzech zadań do końca w wyznaczonym czasie. Rozwiązuj je w jednym podejściu, z samym \kod{man}, bez zaglądania do wzorcowych rozwiązań.
 
-\clearpage
-\wymogip{4}{3}{bitmapy ext2}
-\input{03-bitmapy/wymogi}
+Zestaw obejmuje to, czego nie było w trzech pierwszych: gniazda z \kod{socketpair} (lista 7) i ext2 z drugiej pracowni. Zadanie 2 jest celowo trudniejsze niż pozostałe (ok. 50 minut) i łączy w jednym programie wejście, wiele procesów i czas, na wypadek gdyby zadania na kolokwium okazały się trudniejsze niż przykładowe.
 
-\jaktestuja
+\section*{Wymogi}
+\zadaniewymogi{Zadanie 1: ping-pong}{Gniazdo jest tworzone przez \kod{socketpair}. Przebieg wymiany jest dokładnie taki jak w treści dla $N = 1$ i większych, a linie są w kolejności wymiany także wtedy, gdy stdout to plik albo rura. Wymiana dla $N = 100\,000$ kończy się w 20 sekund, bez zawieszenia. Rodzic wypisuje \kod{koniec} i kończy się kodem \kod{0}; nie zostaje żaden proces.}
+\zadaniewymogi{Zadanie 2: limit czasu}{Bez \kod{sleep} i pokrewnych i bez aktywnego czekania, zarówno gdy polecenia działają, jak i gdy nic nie przychodzi na wejście. Wyniki obejmują kod wyjścia, sygnał, \kod{127} dla nieistniejącego programu i polecenia z wieloma argumentami, a puste linie są pomijane. Każde polecenie ma własny limit liczony od swojego startu, jest zabijane mniej więcej po $T$~ms i naprawdę się kończy. Działa najwyżej $K$ poleceń naraz, zwolnione miejsce od razu zajmuje następne, a wynik pojawia się zaraz po zakończeniu polecenia, w kolejności kończenia się. Puste wejście i kilkadziesiąt poleceń, każde z wynikiem dokładnie raz; kod \kod{0} i nie zostaje żaden proces.}
+\zadaniewymogi{Zadanie 3: bitmapy}{Liczby zajętych bloków i i-węzłów w każdej grupie i w sumie są dokładne dla obrazów o blokach 1~KiB i 4~KiB, łącznie z ostatnią, niepełną grupą. Niezgodność bitmapy bloków albo bitmapy i-węzłów z deskryptorem grupy jest oznaczona w linii tej grupy. Dla pliku bez systemu ext2, za krótkiego albo nieistniejącego program nic nie wypisuje na stdout i kończy się kodem różnym od \kod{0}.}
+
 \end{document}

@@ -1,0 +1,17 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 5: Dziedziczenie deskryptorów}
+
+\section*{Czego się nauczysz i dlaczego}
+Robisz to, co powłoka robi dla \kod{> PLIK}: \kod{open} z właściwymi flagami, \kod{dup2} i \kod{exec}. Zobaczysz błąd TOCTTOU i zrobisz działającą blokadę na pliku przez \kod{O\_CREAT | O\_EXCL}. Na koniec wykradniesz pliki, które nieostrożny program zostawił otwarte przy \kod{execve}, i naprawisz go flagą \kod{FD\_CLOEXEC}.
+
+Dlaczego to ważne: to zadania 1, 5 i 7 z listy 5 oraz punkt 1a pierwszej pracowni. \kod{dup2} jest podstawą wszystkich rur z modułu 6 i zadań 1 w próbnych kolokwiach, a sprzątanie deskryptorów przed \kod{exec} jest częścią poprawnego rozwiązania prawie każdego zadania z procesami.
+
+\section*{Wymogi}
+\zadaniewymogi{5.1 przekieruj}{Wyjście programu trafia do pliku, a na ekran tylko komunikat rodzica. Bez \kod{-a} plik jest nadpisywany, z \kod{-a} dopisywany na końcu (i tworzony, gdy go nie ma), a nowy plik ma prawa \kod{0644} z uwzględnieniem \kod{umask}. Przekierowany jest tylko stdout, a dziecko nie dostaje zbędnych deskryptorów. Kod wyjścia programu, \kod{127}, gdy programu nie da się uruchomić, i \kod{1}, gdy pliku nie da się otworzyć.}
+\zadaniewymogi{5.2 blokada}{Końcowa wartość licznika jest dokładna dla jednego i wielu procesów, także przy ośmiu procesach i za każdym uruchomieniem. Plik licznika kończy się znakiem nowej linii, brak pliku oznacza 0, a plik blokady nie istnieje po zakończeniu programu.}
+\zadaniewymogi{5.3 innocent}{Program wypisuje oba wycieknięte pliki, w całości i rosnąco po numerze deskryptora, także gdy deskryptor ma losowy numer, a kursor nie stoi na początku. Uruchomiony bez ofiary nic nie wypisuje. Po naprawie \kod{pliki/leaky.c} flagą \kod{FD\_CLOEXEC} wycieka już tylko jeden plik.}
+
+\end{document}

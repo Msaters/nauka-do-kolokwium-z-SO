@@ -1,0 +1,17 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 6: Rury}
+
+\section*{Czego się nauczysz i dlaczego}
+Budujesz potoki tak jak powłoka: \kod{pipe}, \kod{fork}, \kod{dup2}, \kod{exec}, i uczysz się, kto musi zamknąć które końce rury, żeby czytający dostał EOF. Zobaczysz \kod{SIGPIPE}, kod wyjścia potoku i łańcuch procesów, który rośnie w trakcie działania (sito Eratostenesa).
+
+Dlaczego to ważne: lista 5, zadanie 1 (jak \kod{dash} robi \kod{ps -ef | grep sh | wc -l > cnt}), lista 7, zadanie 4 (semantyka rur) i lista 8, zadanie 6 (\kod{primes}). Każde zadanie z rurami na kolokwium zawiesza się, jeśli któryś koniec rury zostanie otwarty, więc ta umiejętność przyda się wszędzie.
+
+\section*{Wymogi}
+\zadaniewymogi{6.1 potok2}{Wynik potoku jest poprawny, stdin rodzica trafia do pierwszego polecenia, a duże ilości danych przechodzą bez zawieszenia. Potok kończy się, gdy drugie polecenie zamknie rurę (\kod{yes | head}). Kod wyjścia to kod drugiego polecenia. Żadne z poleceń nie dostaje zbędnych deskryptorów.}
+\zadaniewymogi{6.2 potok}{Działa jedno polecenie i dowolnie długi potok, stdin trafia do pierwszego polecenia, a \kod{> PLIK} kieruje wynik do pliku (nadpisując go). Potok kończy się, gdy ostatnie polecenie zamknie rurę, i radzi sobie z dużą ilością danych. Kod wyjścia to kod ostatniego polecenia, a polecenie w środku potoku ma tylko deskryptory 0, 1 i 2.}
+\zadaniewymogi{6.3 primes}{Liczby pierwsze w kolejności dla $N$ od 2 do 10\,000. W trakcie działania nie ma procesów zombie, a po zakończeniu wszystkie procesy są pogrzebane. Gdy stdout to rura, nic się nie dubluje. Kod \kod{0}.}
+
+\end{document}

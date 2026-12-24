@@ -1,0 +1,16 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 9: Buforowanie stdio}
+
+\section*{Czego się nauczysz i dlaczego}
+Poznasz trzy tryby buforowania strumieni (\kod{setvbuf}) i zobaczysz na żywo, kiedy dane naprawdę trafiają do pliku. Nauczysz się, dlaczego przed \kod{fork} trzeba opróżnić bufor i jak bezpiecznie opróżnić bufory po \kod{SIGINT}, gdy w procedurze obsługi nie wolno wołać funkcji stdio.
+
+Dlaczego to ważne: to lista 8, zadania 1 i 4. Gdy stdout prowadzi do pliku albo rury, jest buforowany w pełni, więc to, kiedy bufor trafia na wyjście, decyduje o wyniku wielu zadań, także w innych modułach (np. 1.1 i 6.3).
+
+\section*{Wymogi}
+\zadaniewymogi{9.1 tryby buforowania}{W trybie \kod{brak} znaki widać od razu, w trybie \kod{linie} dopiero po \kod{\textbackslash n}, a w trybie \kod{pelne} nic nie widać przed zapełnieniem bufora o rozmiarze dokładnie 4096 bajtów. Na końcu wszystko jest wypisane dokładnie raz, także ostatnia linia bez \kod{\textbackslash n} i gdy stdout to rura. Nie zostaje żaden proces.}
+\zadaniewymogi{9.2 przerwij i zapisz}{Przed końcem wejścia plik jest pusty (bufor 1~MiB), a po EOF zawiera ponumerowane linie i program kończy się kodem \kod{0}. \kod{SIGINT} w czasie czekania na dane kończy program od razu z kodem \kod{130}, a w pliku jest wszystko, co przeczytano, także przy ok. 800~KB danych. W procedurze obsługi wolno używać tylko funkcji wielobieżnych.}
+
+\end{document}

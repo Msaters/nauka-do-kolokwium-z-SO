@@ -1,17 +1,17 @@
-% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
 \documentclass[11pt]{article}
 \usepackage{zadanie}
 \begin{document}
-\wymogip{2}{1}{sumy w dzieciach}
-\input{01-sumy-dzieci/wymogi}
+\wymoginaglowek{Próbne kolokwium 2}
 
-\clearpage
-\wymogip{2}{2}{strażnik}
-\input{02-straznik/wymogi}
+\section*{Czego się nauczysz i dlaczego}
+Próbne kolokwium ma układ przykładowego: 3 zadania po 10 punktów i 150 minut na wszystkie, a standardowe wyjście błędów jest ignorowane przez sprawdzaczkę. Nowego materiału tu nie ma. Ćwiczysz to, czego wymaga samo kolokwium: dokładne przeczytanie treści, napisanie całego programu od pustego pliku i doprowadzenie trzech zadań do końca w wyznaczonym czasie. Rozwiązuj je w jednym podejściu, z samym \kod{man}, bez zaglądania do wzorcowych rozwiązań.
 
-\clearpage
-\wymogip{2}{3}{ogon pliku}
-\input{03-ogon/wymogi}
+Zestaw obejmuje procesy działające równocześnie i rury (listy 1, 5 i 7), pilnowanie innego programu razem z procesami, które on utworzy, bez aktywnego czekania, tak jak w pierwszej pracowni (listy 2 i 3), oraz czytanie bardzo dużego pliku bez czytania więcej, niż trzeba (listy 5 i 8).
 
-\jaktestuja
+\section*{Wymogi}
+\zadaniewymogi{Zadanie 1: sumy dzieci}{Sumy dzieci i suma całkowita są poprawne dla różnych $N$, także gdy $N$ jest większe niż liczba linii (część dzieci ma sumę 0), dla liczb ujemnych i większych niż \kod{int}, pustego pliku i pliku z setkami tysięcy linii. Dzieci działają równocześnie: rodzic tworzy wszystkie, zanim zacznie odbierać wyniki. Wszystkie dzieci są pogrzebane. Kod \kod{0}, a dla nieistniejącego pliku kod różny od \kod{0}.}
+\zadaniewymogi{Zadanie 2: strażnik}{Bez \kod{sleep} i pokrewnych i bez aktywnego czekania. Wyjście programu jest przepisywane od razu, także duże (setki kilobajtów). $T$ liczy się od ostatnich danych, więc przerwy krótsze niż $T$ nie przerywają programu. Po $T$~ms ciszy pojawia się komunikat, a program i procesy, które utworzył, są zabijane mniej więcej po $T$~ms. Ostatnia linia podaje kod albo sygnał programu, także gdy zginął sam, a gdy programu nie da się uruchomić, kod \kod{127}. Kod \kod{0}; nie zostaje żaden proces.}
+\zadaniewymogi{Zadanie 3: ogon}{Wynik dokładnie jak \kod{tail -n N} dla różnych $N$, także większego niż liczba linii, dla ostatniej linii bez \kod{\textbackslash n}, samych pustych linii, pustego pliku, linii dłuższych niż blok i pliku z setkami tysięcy linii. Plik o rozmiarze 8~GB (rzadki) ma być obsłużony w 3 sekundy. Kod \kod{0}, a gdy pliku nie da się otworzyć, kod różny od \kod{0}.}
+
 \end{document}

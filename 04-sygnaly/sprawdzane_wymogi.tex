@@ -1,0 +1,18 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 4: Sygnały}
+
+\section*{Czego się nauczysz i dlaczego}
+Instalujesz procedury obsługi przez \kod{sigaction}, czekasz na sygnał bez aktywnego czekania i bez wyścigu (\kod{sigprocmask} + \kod{sigsuspend}), a prawdziwą pracę robisz poza procedurą obsługi. Zobaczysz, dlaczego sygnał trzeba zablokować przed \kod{fork}, jak przerwać blokujące \kod{read} nielokalnym skokiem (\kod{sigsetjmp}, \kod{siglongjmp}) i jak obsłużyć \kod{SIGSEGV}, mapując brakujące strony pamięci.
+
+Dlaczego to ważne: przykładowe kolokwium wymaga programów ,,bez aktywnego czekania'', a pierwsza pracownia liczy sygnały i reaguje na \kod{SIGUSR2}. Zadanie 4.2 to program \kod{cycle} (lista 3, zadanie 4), 4.3 to procedura \kod{readnum} (lista 3, zadanie 6), a 4.4 to program \kod{demand} (lista 2, zadanie 8), wszystkie napisane od zera.
+
+\section*{Wymogi}
+\zadaniewymogi{4.1 licznik}{Bez \kod{sleep} i bez aktywnego czekania: w czasie bezczynności program nie zużywa procesora. Po \kod{SIGUSR2} od razu wypisuje liczbę dotychczasowych \kod{SIGUSR1}, także gdy żadnego nie było. \kod{SIGTERM} jest obsłużony: wypisanie wyniku i kod \kod{0}, a nie zabicie procesu. W procedurach obsługi wolno używać tylko funkcji wielobieżnych.}
+\zadaniewymogi{4.2 pilka}{Bez \kod{sleep} i pokrewnych do ustawiania kolejności. Przebieg jest dokładnie taki jak w treści dla różnych $N$ i $R$, a piłka nie gubi się przy dużym $N$ za żadnym uruchomieniem. Wszystkie dzieci są pogrzebane, a stdout do rury niczego nie dubluje.}
+\zadaniewymogi{4.3 readnum}{Liczba jest wczytana od razu, a po $T$ sekundach bez danych pojawia się \kod{timeout} i program czyta dalej; drugi i kolejny timeout też działają. Alarm jest wyłączany po wczytaniu liczby, więc dane przychodzące co chwilę nie powodują timeoutu. Niepoprawne linie są pomijane, po EOF wypisana jest suma, a \kod{SIGINT} przerywa czekanie i jest obsłużony (kod \kod{0}).}
+\zadaniewymogi{4.4 demand}{Brakująca strona jest mapowana (\kod{MAPERR}), strona tylko do odczytu odblokowywana (\kod{ACCERR}), a kolejny zapis do poprawionej strony już nie wywołuje błędu. Adresy z \kod{0x} i bez, pierwsza i ostatnia strona zakresu. Adres poza zakresem (także tuż przed nim, tuż za nim i \kod{NULL}) daje komunikat i kod wyjścia taki jak po zabiciu przez \kod{SIGSEGV}.}
+
+\end{document}

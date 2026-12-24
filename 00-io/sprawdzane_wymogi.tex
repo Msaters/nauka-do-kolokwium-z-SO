@@ -1,0 +1,17 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 0: I/O}
+
+\section*{Czego się nauczysz i dlaczego}
+Każdy program na kolokwium czyta i pisze przez deskryptory. W tym module piszesz to od podstaw: pętlę \kod{read}/\kod{write}, która nie zakłada, że jedno wywołanie przeniesie wszystko, składanie linii z kawałków, zamianę tekstu na liczby przez \kod{strtol} i dostęp swobodny do pliku (\kod{lseek}, \kod{pread}, \kod{pwrite}). Nauczysz się też wypisywać wynik od razu, a nie dopiero przy końcu programu.
+
+Dlaczego to ważne: zadanie 1 z przykładowego kolokwium (suma liczb z kolejek fifo) to właśnie \kod{read} linii, \kod{strtol} i wypisanie sumy ,,od razu (nie buforuj)''. Zadanie 0.1 rozwija program \kod{2\_cat} z listy 0, a format ,,polecenie w linii, odpowiedź od razu'' z zadania 0.3 jest taki sam jak w pierwszej pracowni.
+
+\section*{Wymogi}
+\zadaniewymogi{0.1 mycat}{Dane przesyłasz tylko przez \kod{read} i \kod{write}, bez funkcji stdio (w programie nie może być np. \kod{fopen}, \kod{fread} ani \kod{printf}). Pliki wypisujesz w kolejności argumentów, a bez argumentów kopiujesz stdin, także gdy dane przychodzą kawałkami. Dane binarne, z bajtami zerowymi włącznie, przechodzą bez zmian. Plik, którego nie da się czytać (brak pliku, katalog), nie przerywa pracy, ale program kończy się wtedy kodem \kod{1}, a w przeciwnym razie kodem \kod{0}.}
+\zadaniewymogi{0.2 sumlines}{Wejście czytasz tylko przez \kod{read} (bez \kod{fgets}, \kod{scanf}, \kod{getline}). Sumy mają być poprawne także dla liczb ujemnych, ze spacjami z przodu i dla linii przecinających granicę bufora; niepoprawne linie pomijasz. Ostatnia linia może nie mieć \kod{\textbackslash n}, a wejście może być puste. Suma pojawia się na stdout zaraz po linii, jeszcze przed końcem wejścia, a niedokończona linia nie jest liczona, dopóki nie przyjdzie jej koniec.}
+\zadaniewymogi{0.3 plikbaza}{Wszystkie polecenia działają na nowym i na istniejącym pliku, a zawartość pliku na dysku zgadza się z wykonanymi poleceniami. Istniejący plik nie jest czyszczony przy otwarciu, a zapis za końcem pliku zostawia lukę wypełnioną zerami. Nieznane polecenia nic nie wypisują i nie kończą programu. Odpowiedź pojawia się od razu po poleceniu. Po końcu wejścia kod \kod{0}, a gdy pliku nie da się otworzyć, kod \kod{1}.}
+
+\end{document}

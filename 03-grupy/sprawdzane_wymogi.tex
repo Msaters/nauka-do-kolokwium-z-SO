@@ -1,0 +1,15 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 3: Grupy procesów i sieroty}
+
+\section*{Czego się nauczysz i dlaczego}
+Poznasz sieroty i to, kto je przygarnia: proces ustawiony jako \emph{subreaper} (\kod{prctl}). Założysz nową grupę procesów (\kod{setpgid}), wyślesz sygnał do całej grupy przez \kod{kill} z ujemnym argumentem i pogrzebiesz dzieci, których PID-u nie znasz.
+
+Dlaczego to ważne: to zadanie 7 z listy 2, napisane od zera. Sygnał do całej grupy jest potrzebny w zadaniu 2 drugiego próbnego kolokwium, gdzie trzeba zabić program razem z procesami, które sam utworzył.
+
+\section*{Wymogi}
+\zadaniewymogi{3.1 reaper}{Bez \kod{sleep} i pokrewnych. W kilku przebiegach linie są dokładnie takie jak w treści. Proces główny nie może zostać zabity przez \kod{SIGINT} i kończy się kodem \kod{0}. Gdy stdout to rura, nic się nie dubluje, a po zakończeniu nie zostaje żaden proces.}
+
+\end{document}

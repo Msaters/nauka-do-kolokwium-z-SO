@@ -1,0 +1,17 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 1: Procesy}
+
+\section*{Czego się nauczysz i dlaczego}
+Tworzysz procesy przez \kod{fork}, czekasz na nie przez \kod{waitpid} i odczytujesz, jak się zakończyły (\kod{exit} czy sygnał). Zobaczysz, że rodzic i dziecko współdzielą otwarte pliki razem z kursorem, i zbudujesz całe drzewo procesów. Poznasz też pułapkę bufora \kod{stdio} przy \kod{fork}, gdy wyjście prowadzi do pliku albo rury.
+
+Dlaczego to ważne: \kod{fork} i \kod{waitpid} są podstawą list 1--2 i obu pracowni, a w próbnych kolokwiach pojawiają się w każdym zestawie. Zadania 1.2 i 1.3 to zadania 9 i 10 z listy 1, napisane od zera, a pułapka bufora pochodzi z listy 8 (zadanie 1).
+
+\section*{Wymogi}
+\zadaniewymogi{1.1 drzewo}{Wypisane linie są dokładnie takie jak w treści, gdy stdout prowadzi do pliku i gdy prowadzi do rury, i nic się nie dubluje. Dzieci działają jednocześnie: rodzic tworzy wszystkie, zanim zacznie na którekolwiek czekać. Kod wyjścia \kod{0}.}
+\zadaniewymogi{1.2 fileref}{Bez \kod{sleep} i pokrewnych: kolejność wymuszasz czekaniem na dzieci. Pozycje kursora i przeczytane bajty mają się zgadzać co do znaku, także dla innego pliku i gdy stdout to rura (bez zdublowanych linii). Gdy pliku nie da się otworzyć, kod \kod{1}.}
+\zadaniewymogi{1.3 hetmani}{Dla $N \in \{1, 2, 3, 4, 5, 6, 8\}$ zbiór wypisanych linii jest dokładnie zbiorem rozwiązań (kolejność dowolna, linie nie mogą się przeplatać). Program naprawdę tworzy drzewo procesów, a po zakończeniu nie zostaje żaden proces. Kod \kod{0}.}
+
+\end{document}

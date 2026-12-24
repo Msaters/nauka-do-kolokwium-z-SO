@@ -39,12 +39,13 @@ Każde zadanie jest w osobnym folderze `NN-modul/NN-nazwa/`:
 | Plik | Co to jest |
 | --- | --- |
 | `zadanie.pdf` | strona 1: treść jak na kolokwium; dalej: wyjaśnienie mechanizmu, pułapki i wskazówki |
-| `sprawdzane_wymogi.pdf` | jedna strona: dlaczego to zadanie, czego się nauczysz i co dokładnie sprawdzają testy (z nazwami testów z `make test`) |
 | `zadanie.c` | pusty plik: tu piszesz rozwiązanie od zera |
 | `pliki/` | pliki potrzebne w zadaniu (jeśli są) |
 | `testy/test.sh` | testy |
 | `wzorcowe/rozwiazanie.c` | rozwiązanie wzorcowe: zaglądaj dopiero po swojej próbie |
-| `zadanie.tex`, `sprawdzane_wymogi.tex` | źródła PDF-ów |
+| `zadanie.tex` | źródło PDF-a |
+
+W folderze każdego modułu (np. `01-procesy/`) jest też `sprawdzane_wymogi.pdf`: jedna strona o tym, czego się w module nauczysz i dlaczego (powiązania z listami, pracowniami i przykładowym kolokwium), a pod spodem wymogi każdego zadania w kilku zdaniach. Warto ją przeczytać przed pierwszym zadaniem modułu.
 
 Wynik `make test` wygląda tak. Przy każdym niezaliczonym teście widać, jak program został uruchomiony (argumenty i stdin), oraz porównanie stdout linia po linii. stderr nie jest sprawdzany, więc możesz na nim wypisywać komunikaty diagnostyczne. Test pokazuje z niego tylko pierwszą linię, a całość pokaże `make test V=1`.
 
@@ -98,7 +99,7 @@ W zadaniach ext2 gotowe struktury są w `pliki/ext2.h`: dołącz je przez `#incl
 
 ### Próbne kolokwia
 
-W każdym folderze `NN-probneK/` jest `kolokwium.pdf`: 3 zadania na 150 minut, jak na prawdziwym kolokwium. Rozwiązujesz w `NN-nazwa/zadanie.c` i testujesz `make test` w folderze zadania. Pełne treści ze wskazówkami są w `zadanie.pdf` każdego zadania, a `sprawdzane_wymogi.pdf` w folderze kolokwium zbiera na trzech stronach, co sprawdzają testy wszystkich trzech zadań (bez podpowiedzi rozwiązania).
+W każdym folderze `NN-probneK/` jest `kolokwium.pdf`: 3 zadania na 150 minut, jak na prawdziwym kolokwium. Rozwiązujesz w `NN-nazwa/zadanie.c` i testujesz `make test` w folderze zadania. Pełne treści ze wskazówkami są w `zadanie.pdf` każdego zadania, a `sprawdzane_wymogi.pdf` w folderze kolokwium opisuje zestaw i wymogi trzech zadań, bez podpowiedzi rozwiązania.
 
 ## Polecenia
 
@@ -115,7 +116,7 @@ W głównym folderze repozytorium:
 - `make postep` pokazuje tabelkę: które zadania są zaliczone, które nie, a których jeszcze nie zacząłeś,
 - `make test` uruchamia testy wszystkich zadań, a `make test M=08` tylko modułu 08,
 - `make test-wzorcowe` sprawdza wszystkie rozwiązania wzorcowe,
-- `make pdf` przebudowuje wszystkie PDF-y (zadania, próbne kolokwia, słowniczek i ściągę).
+- `make pdf` przebudowuje wszystkie PDF-y (zadania, opisy modułów, próbne kolokwia, słowniczek i ściągę).
 
 Kompilacja: `gcc -Wall -Wextra -std=gnu11 -g`.
 

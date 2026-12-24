@@ -1,0 +1,19 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 8: Multipleksowanie wejścia}
+
+\section*{Czego się nauczysz i dlaczego}
+Program czeka naraz na kilka źródeł zdarzeń jednym \kod{poll}: dane z kolejek fifo i stdin, upływ czasu (\kod{timerfd}) i sygnały jako deskryptor (\kod{signalfd}). Nauczysz się otwierać kolejki fifo tak, żeby brak piszących nie budził programu, odróżniać ,,nic nie przyszło'' od ,,suma 0'' i pisać programy, które śpią, gdy nie mają nic do roboty. Na koniec łączysz wszystko w jednym większym programie.
+
+Dlaczego to ważne: zadanie 8.2 to dosłownie zadanie 1 z przykładowego kolokwium, a 8.1 jest krokiem do niego. Zadania 8.3 i 8.4 to kawałki pierwszej pracowni (czasomierz notyfikujący co sekundę, reakcja na sygnały razem z danymi), a 8.5 jest całą pracownią w skrócie. Wymaganie ,,bez \kod{sleep} i bez aktywnego czekania'' z przykładowego kolokwium dotyczy każdego zadania w tym module.
+
+\section*{Wymogi}
+\zadaniewymogi{8.1 dwa źródła}{Bez \kod{sleep} i bez aktywnego czekania: w sekundzie ciszy program nie zużywa procesora i nie budzi się, także po odejściu piszących. Linie z obu źródeł pojawiają się od razu. Program kończy się od razu, gdy stdin jest pusty, a do kanału nikt nie pisze; obsługuje kolejnych piszących i takiego, który nie zamyka kanału, oraz stdin z pliku. Kod \kod{0}.}
+\zadaniewymogi{8.2 suma z kolejek fifo}{Bez \kod{sleep} i bez aktywnego czekania, także gdy piszący trzyma kolejkę otwartą i nic nie pisze. Suma pojawia się od razu po każdej liczbie, także z kolejki, do której wcześniej nikt nie pisał. Kilka liczb w jednym zapisie, liczby ujemne i sumy większe niż \kod{int}. Program działa dalej po odejściu piszących, a po \kod{SIGTERM} nie zostaje żaden proces.}
+\zadaniewymogi{8.3 okresy}{Bez \kod{sleep} i bez aktywnego czekania, także przy długim $T$. Pierwszy okres kończy się po ok. $T$~ms; dla okresu bez liczb wypisujesz \kod{cisza}, a dla liczb sumujących się do zera \kod{suma 0}. Okresy biegną równo i są numerowane po kolei, nawet gdy dane przychodzą częściej niż co okres. Liczba 0 kończy program od razu, także przed pierwszym okresem, z kodem \kod{0}.}
+\zadaniewymogi{8.4 sygnały jako dane}{Bez \kod{sleep} i bez aktywnego czekania. Po \kod{SIGUSR1} od razu linia z liczbą i sumą odczytanych liczb (przed danymi, w trakcie i po nich), po \kod{SIGUSR2} zerowanie, a seria wielu sygnałów nie przerywa programu. Po EOF wynik i kod \kod{0}, po \kod{SIGINT} wynik i kod \kod{1}; nie zostaje żaden proces.}
+\zadaniewymogi{8.5 opiekun aplikacji}{Bez \kod{sleep} i bez aktywnego czekania. Aplikacja startuje z pustą maską sygnałów, ignorowanym \kod{SIGUSR2}, domyślnym \kod{SIGPIPE} i tylko deskryptorami 0--3. Polecenia \kod{read N} (od miejsca poprzedniego, z zawinięciem) i \kod{restart}, także dwa w jednym zapisie, keep alive, \kod{SIGUSR1} co \kod{MS}~ms i linia \kod{|T|K|} po \kod{SIGUSR2}. Zakończenie aplikacji przez \kod{exit}, \kod{SIGKILL}, \kod{SIGTERM} i \kod{SIGSEGV}, nieistniejący program (\kod{127}), a zapis do rury bez czytelnika nie zabija opiekuna. Zamiast \kod{ioctl} z pracowni jest zwykły plik.}
+
+\end{document}

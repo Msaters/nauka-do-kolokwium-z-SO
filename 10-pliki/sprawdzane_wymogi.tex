@@ -1,0 +1,18 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 10: Pliki i katalogi}
+
+\section*{Czego się nauczysz i dlaczego}
+Tworzysz pliki rzadkie i sprawdzasz, ile naprawdę zajmują (\kod{st\_blocks}), czytasz katalogi (\kod{opendir}, \kod{readdir}, \kod{fstatat}, \kod{readlinkat}), rozkładasz \kod{st\_mode} na typ i prawa z bitami set-uid, set-gid i sticky, sprawdzasz prawa dostępu tak jak jądro i przechodzisz rekurencyjnie całe drzewo katalogów.
+
+Dlaczego to ważne: to lista 5, zadanie 8 (\kod{mkholes}), lista 8, zadanie 5 (\kod{listdir}) i lista 9, zadania 1 i 6 (\kod{my\_access}, nazwy użytkowników i grup). Pliki rzadkie wracają w module 11 i w zadaniu 3 trzeciego próbnego kolokwium, a zadanie 3 pierwszego próbnego kolokwium wymaga przejścia całego poddrzewa katalogów, do czego przygotowuje 10.4.
+
+\section*{Wymogi}
+\zadaniewymogi{10.1 plik z dziurami}{Dla różnych układów bloków (dziury w środku, na końcu, same dziury, bez dziur) zawartość pliku i jego rozmiar są dokładne, wypisana zajętość zgadza się z \kod{st\_blocks}, a plik jest naprawdę rzadki (o ile system plików robi dziury). Istniejący plik jest najpierw czyszczony. Kod \kod{0}.}
+\zadaniewymogi{10.2 listdir}{Każdy plik z katalogu ma linię dokładnie taką jak w treści: zwykłe i wykonywalne, set-uid i sticky z \kod{x} i bez, set-gid, katalogi, dowiązania (także zerwane), dowiązanie twarde, kolejka fifo, plik bez praw i urządzenia z \kod{/dev}. Każdy plik raz, bez plików z kropką; bez argumentu bieżący katalog, a dla nieistniejącego katalogu błąd.}
+\zadaniewymogi{10.3 prawa dostępu}{Bez funkcji z rodziny \kod{access}. Odpowiedź ma się zgadzać z tym, co mówi jądro, dla własnych plików o różnych prawach (m.in. \kod{000}, \kod{070}, \kod{007}, \kod{4755}, katalog bez \kod{x}) w sześciu trybach, dla plików systemowych i dla plików obcych właścicieli z Twoją grupą dodatkową. Uruchamiaj jako zwykły użytkownik: dla \kod{root} jądro pozwala na więcej.}
+\zadaniewymogi{10.4 drzewo katalogów}{Wcięcia, znaki \kod{/} i kolejność według \kod{strcmp}, z plikami zaczynającymi się od kropki. Dowiązania (do pliku, do katalogu, zerwane, pętla do \kod{.}) są wypisane z celem, ale program w nie nie wchodzi. Pierwsza linia to dokładnie podana ścieżka; głębokie drzewo, pusty katalog, kolejka fifo i plik bez praw. Katalog bez praw w środku drzewa nie przerywa programu, a każdy otwarty katalog jest zamykany (setki podkatalogów przy niskim limicie otwartych plików). Plik zamiast katalogu i brak katalogu dają błąd.}
+
+\end{document}

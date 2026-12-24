@@ -1,17 +1,17 @@
-% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
 \documentclass[11pt]{article}
 \usepackage{zadanie}
 \begin{document}
-\wymogip{1}{1}{potok i licznik}
-\input{01-potok-licz/wymogi}
+\wymoginaglowek{Próbne kolokwium 1}
 
-\clearpage
-\wymogip{1}{2}{stoper}
-\input{02-stoper/wymogi}
+\section*{Czego się nauczysz i dlaczego}
+Próbne kolokwium ma układ przykładowego: 3 zadania po 10 punktów i 150 minut na wszystkie, a standardowe wyjście błędów jest ignorowane przez sprawdzaczkę. Nowego materiału tu nie ma. Ćwiczysz to, czego wymaga samo kolokwium: dokładne przeczytanie treści, napisanie całego programu od pustego pliku i doprowadzenie trzech zadań do końca w wyznaczonym czasie. Rozwiązuj je w jednym podejściu, z samym \kod{man}, bez zaglądania do wzorcowych rozwiązań.
 
-\clearpage
-\wymogip{1}{3}{rozmiary katalogów}
-\input{03-rozmiary/wymogi}
+Zestaw obejmuje trzy obszary, które wracają na każdym kolokwium: uruchomienie programu i przetworzenie jego wyjścia (listy 1, 5 i 7), czas i sygnały bez aktywnego czekania, czyli wymaganie z przykładowego kolokwium (lista 3 i pierwsza pracownia), oraz pliki i katalogi (listy 5, 8 i 9).
 
-\jaktestuja
+\section*{Wymogi}
+\zadaniewymogi{Zadanie 1: potok i licznik}{Liczby linii, słów i bajtów zgadzają się z \kod{wc} dla krótkiego i bardzo długiego wyjścia (setki kilobajtów), także przy tabulatorach i kilku spacjach pod rząd, słowie z 20\,000 znaków, ostatniej linii bez \kod{\textbackslash n} i programie, który nic nie wypisuje. Liczy się tylko stdout programu, nie jego stderr. Druga linia podaje kod wyjścia albo numer sygnału, a gdy programu nie da się uruchomić, dziecko kończy się kodem \kod{127}. Program kończy się kodem \kod{0} i nie zostawia żadnych procesów.}
+\zadaniewymogi{Zadanie 2: stoper}{Bez \kod{sleep} i pokrewnych i bez aktywnego czekania. Tiki co $T$~ms, numerowane od 1. Pierwszy \kod{SIGUSR1} od razu wypisuje \kod{pauza}; w czasie pauzy nie ma tików, a proces śpi. Drugi wypisuje \kod{wznowienie}, a następny tik przychodzi po pełnych $T$~ms. Kilka przełączeń szybko po sobie działa tak samo. \kod{SIGINT} kończy program z właściwą liczbą tików i kodem \kod{0}; nie zostaje żaden proces.}
+\zadaniewymogi{Zadanie 3: rozmiary katalogów}{Sumy \kod{st\_size} dla każdego katalogu poddrzewa, także pustego i ukrytego, z plikami ukrytymi i rzadkimi (liczy się \kod{st\_size}, nie zajętość na dysku). Dowiązania symboliczne, także pętla do katalogu nadrzędnego, nie są śledzone ani liczone, a kolejki fifo są pomijane. Ścieżki są budowane z argumentu tak, jak go podano, także gdy ma ukośnik w środku. Kod \kod{0}, a gdy argument nie jest katalogiem, kod różny od \kod{0}.}
+
 \end{document}

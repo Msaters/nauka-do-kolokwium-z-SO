@@ -1,0 +1,16 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 11: System plików ext2}
+
+\section*{Czego się nauczysz i dlaczego}
+Czytasz obraz dysku przez \kod{pread} bez montowania: superblok, tablicę deskryptorów grup, i-węzły, bloki bezpośrednie i pośrednie, dziury, wpisy katalogów i dowiązania symboliczne. Na koniec potrafisz odnaleźć plik po ścieżce i wypisać jego zawartość.
+
+Dlaczego to ważne: to druga pracownia (,,System plików''). Zadanie 11.1 to procedura \kod{ext2\_mount} (superblok i tablica deskryptorów grup), a 11.2 to cała pracownia w jednym programie, bez bufora bloków i bez szablonu. Ext2 wraca w czwartym próbnym kolokwium.
+
+\section*{Wymogi}
+\zadaniewymogi{11.1 superblok i grupy}{Dla obrazów o blokach 1~KiB i 4~KiB (także z i-węzłami po 256~B) wypisane wartości zgadzają się z tym, co pokazuje \kod{dumpe2fs}. Etykieta może mieć 16 znaków bez \kod{\textbackslash 0}. Dla pliku z samymi zerami, za krótkiego albo nieistniejącego program nic nie wypisuje i kończy się kodem różnym od \kod{0}.}
+\zadaniewymogi{11.2 ext2cat}{Zawartość plików jest dokładna: małe, puste, w podkatalogach, z blokiem pośrednim i podwójnie pośrednim, z dziurami i z i-węzłem w drugiej grupie, także na obrazie o blokach 4~KiB. Wpisy katalogów (także na wielu blokach) są w kolejności z dysku, bez usuniętych. Szybkie i długie dowiązania. Brak ścieżki, plik w roli katalogu i przedrostek nazwy dają błąd. Bloków potrójnie pośrednich nie ma w obrazach (plik musiałby mieć ponad 64~MB).}
+
+\end{document}

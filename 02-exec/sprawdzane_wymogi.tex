@@ -1,0 +1,16 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 2: exec i środowisko}
+
+\section*{Czego się nauczysz i dlaczego}
+Uruchamiasz inne programy parą \kod{fork} + \kod{execvp}, przekazujesz im argumenty, środowisko i standardowe wejście, a potem odczytujesz, jak się zakończyły, i przekazujesz ich kod dalej. W drugim zadaniu pilnujesz kilku procesów naraz i reagujesz na zakończenie dowolnego z nich.
+
+Dlaczego to ważne: to punkty 1 i 7 pierwszej pracowni (uruchomienie aplikacji testowej i komunikat o jej zakończeniu). Ten sam schemat jest w trzech zadaniach próbnych kolokwiów, a zarządzanie kilkoma procesami naraz wraca w modułach 3, 6 i w czwartym próbnym kolokwium.
+
+\section*{Wymogi}
+\zadaniewymogi{2.1 uruchom}{Komunikat o zakończeniu programu i kod wyjścia taki jak programu, a dla zabicia sygnałem $S$ kod $128 + S$. Wyjście dziecka pojawia się przed komunikatem rodzica. Gdy programu nie da się uruchomić, dziecko kończy się kodem \kod{127}. Dziecko dostaje środowisko i stdin rodzica.}
+\zadaniewymogi{2.2 rownolegle}{Przy $K = 1$ polecenia idą po kolei, a wynik pojawia się zaraz po każdym. Przy większym $K$ polecenia naprawdę działają równolegle, ale nigdy więcej niż $K$ naraz, a zwolnione miejsce od razu zajmuje następne polecenie. Wyniki są w kolejności kończenia się. Kod \kod{127} dla nieistniejącego programu, wiele argumentów, zabicie sygnałem i puste wejście.}
+
+\end{document}

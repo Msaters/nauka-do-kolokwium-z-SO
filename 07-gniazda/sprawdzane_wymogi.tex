@@ -1,0 +1,16 @@
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\wymoginaglowek{Moduł 7: Gniazda lokalne}
+
+\section*{Czego się nauczysz i dlaczego}
+Łączysz procesy gniazdem z \kod{socketpair}: rozmowa w obie strony, zamknięcie jednego kierunku przez \kod{shutdown} i unikanie zakleszczenia przy dużej ilości danych. W drugim zadaniu budujesz całe drzewo procesów połączonych gniazdami, z własnym protokołem i scalaniem strumieni.
+
+Dlaczego to ważne: to lista 7, zadanie 6 (\kod{mergesort}), które w całości jest dłuższe niż zadanie z kolokwium, dlatego 7.1 ćwiczy najpierw samą komunikację. Gniazda wracają w czwartym próbnym kolokwium.
+
+\section*{Wymogi}
+\zadaniewymogi{7.1 echo}{Odpowiedź na każdą linię pojawia się od razu, zanim przyjdzie następna. Duże wejście (setki kilobajtów) przechodzi bez zakleszczenia. Po końcu wejścia rodzic zamyka tylko jeden kierunek gniazda, a dziecko odsyła podsumowanie z liczbą bajtów. Puste wejście, pogrzebane dziecko, kod \kod{0}.}
+\zadaniewymogi{7.2 mergesort}{Wynik jest posortowany dla $n$ od 0 do 1000, także z powtórzeniami, liczbami w jednej linii i danymi podawanymi w trakcie. Każdy proces trzyma tylko potrzebne gniazda (najwyżej 6 deskryptorów), a po zakończeniu wszystkie procesy są pogrzebane. Kod \kod{0}.}
+
+\end{document}

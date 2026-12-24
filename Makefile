@@ -33,17 +33,15 @@ postep:
 	  printf '%-40s %s\n' "$$d" "$$s"; \
 	done
 
-PROBNE := $(wildcard [0-9][0-9]-probne*/kolokwium.tex)
+# kolokwium.tex w folderach probnych kolokwiow, sprawdzane_wymogi.tex w folderze kazdego modulu
+FOLDEROWE := $(wildcard [0-9][0-9]-probne*/kolokwium.tex [0-9][0-9]-*/sprawdzane_wymogi.tex)
 
 pdf:
 	@for d in $(DIRS); do $(MK) -C $$d pdf || exit 1; done
-	@for f in $(PROBNE); do d=$$(dirname $$f); \
+	@for f in $(FOLDEROWE); do d=$$(dirname $$f); n=$$(basename $$f .tex); \
 	  (cd $$d && for i in 1 2; do TEXINPUTS=../common: pdflatex -interaction=nonstopmode \
-	    -halt-on-error kolokwium.tex >/dev/null || exit 1; done; \
-	    for i in 1 2; do TEXINPUTS=../common: pdflatex -interaction=nonstopmode \
-	    -halt-on-error sprawdzane_wymogi.tex >/dev/null || exit 1; done; \
-	    rm -f kolokwium.aux kolokwium.log kolokwium.out \
-	      sprawdzane_wymogi.aux sprawdzane_wymogi.log sprawdzane_wymogi.out) || exit 1; done
+	    -halt-on-error $$n.tex >/dev/null || exit 1; done; \
+	    rm -f $$n.aux $$n.log $$n.out) || exit 1; done
 	@cd slowniczek && for f in slowniczek sciaga; do for i in 1 2; do \
 	  TEXINPUTS=../common: pdflatex -interaction=nonstopmode -halt-on-error $$f.tex >/dev/null || exit 1; \
 	  done; rm -f $$f.aux $$f.log $$f.out; done

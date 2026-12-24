@@ -1,17 +1,17 @@
-% Wygenerowane z opisu testow; po zmianie testow popraw tez ten plik.
+% Opis modulu i wymogow zadan; po zmianie zadan albo testow popraw tez ten plik.
 \documentclass[11pt]{article}
 \usepackage{zadanie}
 \begin{document}
-\wymogip{3}{1}{przechwyć wyjścia}
-\input{01-przechwyc/wymogi}
+\wymoginaglowek{Próbne kolokwium 3}
 
-\clearpage
-\wymogip{3}{2}{statystyki kolejek}
-\input{02-statystyki/wymogi}
+\section*{Czego się nauczysz i dlaczego}
+Próbne kolokwium ma układ przykładowego: 3 zadania po 10 punktów i 150 minut na wszystkie, a standardowe wyjście błędów jest ignorowane przez sprawdzaczkę. Nowego materiału tu nie ma. Ćwiczysz to, czego wymaga samo kolokwium: dokładne przeczytanie treści, napisanie całego programu od pustego pliku i doprowadzenie trzech zadań do końca w wyznaczonym czasie. Rozwiązuj je w jednym podejściu, z samym \kod{man}, bez zaglądania do wzorcowych rozwiązań.
 
-\clearpage
-\wymogip{3}{3}{kopiowanie z dziurami}
-\input{03-kopiuj-dziury/wymogi}
+Zestaw obejmuje czytanie dwóch strumieni innego programu naraz (listy 5 i 7, pierwsza pracownia), zadanie 1 z przykładowego kolokwium rozszerzone o sygnały (jeśli zrobisz je na czas, przykładowe zadanie masz opanowane) oraz pliki rzadkie (lista 5, zadanie 8).
 
-\jaktestuja
+\section*{Wymogi}
+\zadaniewymogi{Zadanie 1: przechwyć}{Bez aktywnego czekania. Linie z obu strumieni są wypisywane od razu i w kolejności, w jakiej przyszły, także gdy jeden strumień wyśle dużo danych (setki kilobajtów), zanim odezwie się drugi. Linie przychodzące w kawałkach są składane, a resztka bez \kod{\textbackslash n} jest wypisywana przy końcu strumienia. Ostatnia linia podaje kod albo sygnał, a dla nieistniejącego programu kod \kod{127}. Kod \kod{0}; nie zostaje żaden proces.}
+\zadaniewymogi{Zadanie 2: statystyki}{Bez \kod{sleep} i pokrewnych i bez aktywnego czekania. Linie z każdej kolejki są wypisywane od razu, także kilka z jednego zapisu i od kolejnych piszących. \kod{SIGUSR1} wypisuje statystykę w kolejności argumentów, a \kod{SIGTERM} końcową statystykę i kończy program kodem \kod{0}, także dla jednej kolejki bez żadnych danych. Nie zostaje żaden proces.}
+\zadaniewymogi{Zadanie 3: kopiuj z dziurami}{Kopia ma tę samą zawartość i rozmiar co oryginał, a na dysku zajmuje nie więcej, niż trzeba, dla pliku z dziurą w środku, z zerami zapisanymi naprawdę, z zerami na końcu, bez zer, krótszego niż blok i pustego. Prawa dostępu są takie jak w źródle, a istniejący, dłuższy \kod{CEL} jest nadpisywany. Kod \kod{0}, a dla nieistniejącego źródła kod różny od \kod{0}.}
+
 \end{document}
