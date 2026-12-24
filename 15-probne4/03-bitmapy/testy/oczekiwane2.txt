@@ -1,0 +1,5 @@
+grupa 0: bloki 13/256, i-wezly 13/32
+grupa 1: bloki 6/256, i-wezly 0/32
+grupa 2: bloki 4/256, i-wezly 0/32
+grupa 3: bloki 6/256, i-wezly 0/32
+razem: bloki 29/1024, i-wezly 13/128

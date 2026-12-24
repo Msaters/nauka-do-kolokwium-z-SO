@@ -1,0 +1,22 @@
+\begin{tresc}{3}
+Napisz program \kod{./zadanie OBRAZ}, który odczytuje funkcją \kod{pread} obraz systemu plików
+ext2 (rewizja~1, struktury w \kod{ext2.h}) i na podstawie bitmap bloków i i-węzłów liczy, ile
+bloków i i-węzłów w każdej grupie jest zajętych. Stan $k$-tego bloku (i-węzła) grupy opisuje bit
+numer $k \bmod 8$ (licząc od najmłodszego) bajtu numer $\lfloor k/8 \rfloor$ bitmapy tej grupy.
+Dla każdej grupy wypisz na standardowe wyjście linię \kod{grupa G: bloki Z/N, i-wezly Z/N}, gdzie
+\kod{Z} to liczba zajętych według bitmapy, a \kod{N} to liczba bloków albo i-węzłów należących do
+grupy (ostatnia grupa może mieć mniej bloków niż pozostałe). Jeśli liczba wolnych bloków albo
+wolnych i-węzłów wynikająca z bitmap różni się od zapisanej w deskryptorze grupy, dopisz na końcu
+linii \kod{\ niezgodne}. Na końcu wypisz \kod{razem: bloki Z/N, i-wezly Z/N} (sumy po wszystkich
+grupach). Jeśli pliku nie da się otworzyć albo nie zawiera on systemu ext2 (zła liczba magiczna
+albo za krótki plik), nie wypisuj nic na standardowe wyjście i zakończ program kodem różnym
+od~\kod{0}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ ./zadanie dysk.img
+grupa 0: bloki 300/8192, i-wezly 12/2048
+grupa 1: bloki 2/1000, i-wezly 0/2048 niezgodne
+razem: bloki 302/9192, i-wezly 12/4096
+\end{Verbatim}

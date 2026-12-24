@@ -1,6 +1,6 @@
 # Nauka do kolokwium z SO
 
-Zestaw 42 zadań praktycznych w C do przygotowania się do kolokwium z **Systemów operacyjnych**.
+Zestaw 46 zadań praktycznych w C do przygotowania się do kolokwium z **Systemów operacyjnych**.
 Zadania są oparte na listach 0–9, obu pracowniach (sterownik i ext2) i przykładowym kolokwium. Zaczynają się od `read`/`write` i `fork`, a kończą na łączeniu rur, `poll`, `timerfd`, `signalfd` i czytaniu obrazu ext2.
 
 Na kolokwium trzeba napisać od zera cały program (do ok. 100 linii C, ok. 30 minut na zadanie) i ma się do dyspozycji tylko `man`. Każde zadanie tutaj jest zbudowane tak samo:
@@ -17,7 +17,7 @@ Na kolokwium trzeba napisać od zera cały program (do ok. 100 linii C, ok. 30 m
 ```sh
 git clone https://github.com/Msaters/nauka-do-kolokwium-z-SO.git
 cd nauka-do-kolokwium-z-SO
-make test-wzorcowe          # sprawdzenie, że wszystko działa: na końcu "Wzorcowe zaliczone: 42"
+make test-wzorcowe          # sprawdzenie, że wszystko działa: na końcu "Wzorcowe zaliczone: 46"
 ```
 
 Potem otwórz `00-io/01-mycat/zadanie.pdf`, napisz rozwiązanie w `00-io/01-mycat/zadanie.c` i w tym folderze uruchom `make test`.
@@ -90,9 +90,9 @@ Poziomy w nagłówku PDF-a: **A**: rozgrzewka, **B**: typowe zadanie z kolokwium
 | `07-gniazda` | echo, mergesort | `socketpair`, `shutdown` |
 | `08-poll` | dwa źródła, **suma z kolejek fifo** (zadanie z przykładowego kolokwium), okresy, sygnały jako dane, opiekun aplikacji (pierwsza pracownia w pigułce) | `poll`, `mkfifo`, `timerfd`, `signalfd`, `pread` |
 | `09-stdio` | tryby buforowania, przerwij i zapisz | `setvbuf`, `fflush`, `exit` a `_exit` |
-| `10-pliki` | plik z dziurami, listdir, prawa dostępu | `pwrite`, `ftruncate`, `fstatat`, `readlinkat`, `getpwuid`, `getgroups` |
+| `10-pliki` | plik z dziurami, listdir, prawa dostępu, drzewo katalogów | `pwrite`, `ftruncate`, `fstatat`, `readlinkat`, `getpwuid`, `getgroups`, `scandir` |
 | `11-ext2` | superblok i grupy, ext2cat (druga pracownia w pigułce) | `pread` po obrazie dysku |
-| `12-probne1`, `13-probne2`, `14-probne3` | próbne kolokwia po 3 zadania | wszystko powyżej |
+| `12-probne1` … `15-probne4` | próbne kolokwia po 3 zadania; czwarte z gniazdami, ext2 i jednym trudniejszym zadaniem | wszystko powyżej |
 
 W zadaniach ext2 gotowe struktury są w `pliki/ext2.h`: dołącz je przez `#include "ext2.h"` (Makefile dodaje `-Ipliki`). Obrazy dysku `pliki/obraz.img` i `pliki/obraz2.img` są w repozytorium, więc nie trzeba niczego montować ani mieć uprawnień roota.
 
@@ -131,6 +131,6 @@ Najprościej zrobić fork albo po prostu sklonować repozytorium i commitować s
 | --- | --- |
 | 1–4 | moduły 00–04 (13 zadań) |
 | 5–8 | moduły 05–08 (13 zadań, w tym 8.2 z przykładowego kolokwium) |
-| 9–10 | moduły 09–11 (7 zadań) |
-| 11–12 | próbne kolokwia 1–3, każde w 150 minut |
+| 9–10 | moduły 09–11 (8 zadań) |
+| 11–13 | próbne kolokwia 1–4, każde w 150 minut |
 | dalej | powtórki: zadania z poziomu C i to, co nie przeszło testów, od zera |

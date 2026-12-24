@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowek{10: Pliki i katalogi}{10.4}{drzewo katalogów}{B}{30}
+
+\begin{tresc}{10.4}
+Napisz program \kod{./zadanie KATALOG}, który wypisuje na standardowe wyjście drzewo katalogu
+\kod{KATALOG}, podobnie jak polecenie \kod{tree}. Pierwsza linia to \kod{KATALOG} w takiej postaci,
+w jakiej go podano. Pod nią, każdy w osobnej linii, wypisz wszystkie wpisy z poddrzewa
+\kod{KATALOG} (także te, których nazwy zaczynają się od kropki, ale bez \kod{.} i \kod{..}): przed
+nazwą dwie spacje na każdy poziom zagłębienia (wpisy z samego \kod{KATALOG} mają dwie spacje), po
+nazwie katalogu znak \kod{/}, a po nazwie dowiązania symbolicznego \kod{\ -> CEL}. Zawartość
+katalogu wypisz zaraz pod jego linią, a wpisy każdego katalogu w kolejności rosnącej według
+\kod{strcmp}. Nie wchodź do katalogów przez dowiązania symboliczne. Katalog, którego nie da się
+otworzyć, wypisz jak zwykle, ale bez zawartości. Na końcu wypisz \kod{katalogi: K, pliki: P}, gdzie
+\kod{K} to liczba katalogów w poddrzewie (bez samego \kod{KATALOG}), a \kod{P} to liczba pozostałych
+wpisów. Gdy \kod{KATALOG} nie jest katalogiem albo nie da się go otworzyć, zakończ program kodem
+różnym od \kod{0}, a w przeciwnym razie kodem \kod{0}.
+\end{tresc}
+
+\section*{Przykład}
+\begin{Verbatim}
+$ ./zadanie projekt
+projekt
+  .git/
+    HEAD
+  Makefile
+  src/
+    main.c
+    util.h -> ../include/util.h
+  testy/
+katalogi: 3, pliki: 4
+\end{Verbatim}
+
+\materialy
+
+\section*{Skąd to zadanie}
+Lista 8, zadanie 5 (\kod{listdir}) i zadanie 10.2 czytają jeden katalog. Tu przechodzisz całe
+poddrzewo: rekurencja, sklejanie ścieżek, \kod{lstat} zamiast \kod{stat} i zamykanie katalogów.
+Tego samego wymaga zadanie 3 z pierwszego próbnego kolokwium, więc zrób to zadanie przed nim.
+
+\begin{teoria}
+Funkcja rekurencyjna \kod{drzewo(ścieżka, głębokość)} czyta nazwy z katalogu, sortuje je, a dla
+każdej skleja ścieżkę \kod{ścieżka/nazwa}, wypisuje linię i, jeśli to katalog, woła samą siebie z
+głębokością o jeden większą.
+
+\kod{scandir(path, \&lista, filtr, alphasort)} robi naraz \kod{opendir}, wszystkie \kod{readdir},
+\kod{closedir} i sortowanie. Zwraca liczbę wpisów (albo $-1$) i tablicę \kod{struct dirent *}
+zaalokowaną przez \kod{malloc}: każdy element i samą tablicę zwolnij przez \kod{free}.
+\kod{alphasort} porównuje przez \kod{strcoll}, a w programie bez \kod{setlocale} to to samo co
+\kod{strcmp}. Można też samemu: \kod{readdir} do tablicy nazw, \kod{closedir}, \kod{qsort}.
+
+\kod{lstat} opisuje samo dowiązanie (\kod{S\_ISLNK}), a \kod{stat} plik, na który ono wskazuje.
+\end{teoria}
+
+\begin{uwaga}
+\begin{itemize}
+  \item \kod{stat} zamiast \kod{lstat}: dowiązanie \kod{petla -> .} robi z drzewa nieskończoną
+        pętlę, a dowiązanie do katalogu zostałoby odwiedzone.
+  \item Pomiń \kod{.} i \kod{..}, ale nie inne nazwy zaczynające się od kropki.
+  \item Każdy otwarty \kod{DIR} zamknij, zanim zejdziesz głębiej albo wrócisz. Bez
+        \kod{closedir} przy dużym drzewie skończą się deskryptory i kolejne \kod{opendir} zaczną
+        zwracać \kod{NULL}.
+  \item \kod{opendir} może zwrócić \kod{NULL} także w środku drzewa (katalog bez praw):
+        \kod{readdir(NULL)} kończy się błędem segmentacji.
+  \item \kod{readdir} zwraca wpisy w dowolnej kolejności, więc trzeba je posortować.
+  \item \kod{d\_type} bywa \kod{DT\_UNKNOWN} na niektórych systemach plików, a dla dowiązania
+        jest \kod{DT\_LNK}: pewniej jest użyć \kod{lstat}.
+  \item Nie otwieraj wpisów przez \kod{open}: kolejka fifo zablokowałaby program.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Drzewo z podkatalogami, plikami z kropką i wielkimi literami (kolejność według \kod{strcmp}),
+dowiązania (do pliku, do katalogu, zerwane, pętla do \kod{.}), pusty katalog, kolejka fifo i plik
+bez praw, ścieżka z \kod{./} i ukośnikiem na końcu, 40 poziomów zagłębienia, katalog bez praw w
+środku drzewa, 300 podkatalogów przy limicie 128 otwartych plików, plik zamiast katalogu, brak
+katalogu.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{static int filtr(const struct dirent *e) \{ return strcmp(e->d\_name, ".") \&\&
+        strcmp(e->d\_name, ".."); \}}
+  \item \kod{snprintf(p, sizeof p, "\%s/\%s", path, nazwa);} (bufor \kod{char p[PATH\_MAX]} z
+        \kod{<limits.h>}).
+  \item Wcięcie: \kod{printf("\%*s\%s", 2 * glebokosc, "", nazwa);}
+  \item Liczniki katalogów i plików trzymaj w zmiennych globalnych.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{scandir}{3}, \man{opendir}{3}, \man{readdir}{3}, \man{closedir}{3}, \man{qsort}{3},
+\man{lstat}{2} (= \man{stat}{2}), \man{inode}{7} (\kod{S\_ISDIR}, \kod{S\_ISLNK}),
+\man{readlink}{2}.
+\end{document}

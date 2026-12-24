@@ -1,0 +1,5 @@
+grupa 0: bloki 885/2048, i-wezly 128/128
+grupa 1: bloki 147/2048, i-wezly 15/128
+grupa 2: bloki 18/2048, i-wezly 0/128
+grupa 3: bloki 20/2047, i-wezly 0/128
+razem: bloki 1070/8191, i-wezly 143/512

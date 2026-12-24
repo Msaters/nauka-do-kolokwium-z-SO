@@ -1,0 +1,21 @@
+\begin{tresc}{1}
+Napisz program \kod{./zadanie N} ($1 \le N \le 100000$), który tworzy dwa procesy potomne,
+\kod{A} i \kod{B}, połączone ze sobą gniazdem utworzonym przez \kod{socketpair}. Rodzic nie bierze
+udziału w wymianie. Proces \kod{A} wysyła do \kod{B} liczbę \kod{1}. Proces, który odebrał liczbę
+\kod{k}, wypisuje na standardowe wyjście linię \kod{A: k} albo \kod{B: k} (zależnie od tego, którym
+jest procesem), a następnie, jeśli $k < N$, odsyła drugiemu liczbę $k + 1$, a jeśli $k = N$,
+kończy się kodem \kod{0}. Proces, który zauważy, że druga strona zamknęła połączenie, także kończy
+się kodem \kod{0}. Linie mają się pojawić w kolejności wymiany, także gdy standardowe wyjście
+prowadzi do pliku lub rury. Rodzic grzebie oba dzieci, wypisuje \kod{koniec} i kończy się kodem
+\kod{0}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ ./zadanie 4
+B: 1
+A: 2
+B: 3
+A: 4
+koniec
+\end{Verbatim}

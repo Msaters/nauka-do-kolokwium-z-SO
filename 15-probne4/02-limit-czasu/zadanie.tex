@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{4}{limit czasu}{50}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+To zadanie łączy 2.2 (najwyżej $K$ poleceń naraz) z modułem 8: program czeka naraz na trzy rzeczy,
+czyli dane na stdin, zakończenie dziecka i upływ limitu najstarszego polecenia. Jeden \kod{poll}
+obsługuje wszystkie trzy:
+\begin{itemize}
+  \item zakończenie dziecka: \kod{SIGCHLD} zablokowany i odbierany przez \kod{signalfd} (moduł 8.4);
+  \item upływ czasu: argument \kod{timeout} w \kod{poll}, policzony jako czas do najbliższego
+        końca limitu (\kod{clock\_gettime(CLOCK\_MONOTONIC)}); można też użyć \kod{timerfd};
+  \item stdin dodajesz do \kod{poll} tylko wtedy, gdy jest miejsce na nowe polecenie.
+\end{itemize}
+Po każdym powrocie z \kod{poll}: zabij polecenia po terminie (\kod{SIGKILL} i znacznik
+,,zabite''), pogrzeb wszystkie zakończone (\kod{waitpid(-1, \&st, WNOHANG)} w pętli, bo kilka
+\kod{SIGCHLD} skleja się w jeden) i wypisz wyniki, a potem uruchom kolejne polecenia z pełnych linii.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Maska sygnałów przechodzi przez \kod{exec}: w dziecku odblokuj \kod{SIGCHLD} przed
+        \kod{execvp}.
+  \item Polecenie zabite przez Ciebie kończy się sygnałem 9, ale wypisujesz
+        \kod{limit czasu}: zapamiętaj, które dzieci zabiłeś.
+  \item Już zabitych dzieci nie licz do \kod{timeout}: inaczej \kod{poll} z limitem \kod{0}
+        kręci się, dopóki dziecko nie zostanie pogrzebane.
+  \item Wyniki wypisuj przez \kod{dprintf} albo z \kod{fflush}: bufor \kod{stdio} skopiowałby się
+        do kolejnych dzieci przy \kod{fork}.
+  \item Jedno \kod{read} może przynieść kilka linii albo kawałek linii.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Kody wyjścia, sygnał, \kod{127}, pusta linia, wiele argumentów; polecenie zabite po ok. \kod{T}~ms
+(także to, że naprawdę już nie działa); limit $K$ mierzony czasem; kolejność kończenia się; zwolnione
+miejsce od razu zajęte; osobny limit dla każdego polecenia; brak aktywnego czekania, gdy polecenie
+działa i gdy nic nie przychodzi; wynik od razu; puste wejście; 30 poleceń; brak \kod{sleep} w
+programie; brak procesów po zakończeniu.
+
+\wskazowki
+\begin{enumerate}
+  \item Tablica działających: \kod{struct \{ pid\_t pid; int nr; long koniec; int zabity; \} dz[16];}
+  \item \kod{timeout} dla \kod{poll}: minimum z \kod{dz[i].koniec - teraz} po niezabitych, nie mniej
+        niż \kod{0}; \kod{-1}, gdy żadnego nie ma.
+  \item Linie: bufor \kod{buf}, \kod{memchr(buf, '\textbackslash n', len)}, \kod{strtok} na
+        spacjach, \kod{memmove} reszty na początek.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{poll}{2}, \man{signalfd}{2}, \man{sigprocmask}{2}, \man{clock\_gettime}{2},
+\man{waitpid}{2}, \man{kill}{2}, \man{execvp}{3}, \man{strtok}{3}.
+\end{document}

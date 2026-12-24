@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{4}{ping-pong}{25}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduły 1, 6 i 7. Gniazdo z \kod{socketpair} tworzysz \emph{przed} oboma \kod{fork}, żeby oba
+dzieci je odziedziczyły. Każde dziecko zostawia sobie jeden koniec (\kod{A} np. \kod{sv[0]},
+\kod{B} \kod{sv[1]}) i zamyka drugi. Gracz to pętla: \kod{read} liczby, wypisanie, a potem
+\kod{write} następnej albo koniec. Liczbę można przesyłać binarnie (\kod{sizeof(long)} bajtów).
+
+\textbf{Koniec połączenia.} \kod{read} zwraca \kod{0} dopiero wtedy, gdy zamknięte są
+\emph{wszystkie} kopie drugiego końca gniazda. Kopie mają: drugi gracz, rodzic i sam czytający
+(jeśli nie zamknął niepotrzebnego końca). Wystarczy jedna zapomniana i program wisi.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Rodzic musi zamknąć oba końce, zanim zacznie czekać na dzieci.
+  \item Wypisuj przez \kod{write} albo \kod{dprintf}, a nie \kod{printf} bez \kod{fflush}: gdy
+        stdout to plik, bufor \kod{stdio} wypisze linie dopiero przy końcu procesu, czyli w złej
+        kolejności (a po \kod{\_exit} wcale).
+  \item Oba dzieci piszą do tego samego otwartego pliku (wspólny kursor), więc kolejne
+        \kod{write} nie nadpisują się.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Wywołanie \kod{socketpair} w programie, $N = 1$, przykład, 1000 liczb ze stdout do pliku, stdout
+do rury, 100\,000 liczb (limit 20~s), kod \kod{0}, brak procesów po zakończeniu.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{static void graj(int s, char nazwa, int zaczyna)} z pętlą
+        \kod{while (read(s, \&k, sizeof k) == sizeof k) \{ ... \}} i \kod{\_exit(0)} na końcu.
+  \item W rodzicu: dwa \kod{fork}, \kod{close(sv[0]); close(sv[1]);}, dwa \kod{waitpid},
+        \kod{printf("koniec\textbackslash n")}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{socketpair}{2}, \man{unix}{7}, \man{read}{2}, \man{write}{2}, \man{dprintf}{3},
+\man{waitpid}{2}.
+\end{document}

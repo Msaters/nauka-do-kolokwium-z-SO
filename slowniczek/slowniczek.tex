@@ -256,6 +256,11 @@ Typ z \kod{st\_mode}. Prawa: \kod{m \& 0777}; \kod{S\_ISUID} \kod{04000}, \kod{S
 \kod{.} i \kod{..}, w dowolnej kolejności; \kod{NULL} na końcu. Metadane osobno przez
 \kod{fstatat}.
 
+\fn{int scandir(path, struct dirent ***lista, filtr, alphasort)}{<dirent.h> scandir(3)}
+Czyta cały katalog, zamyka go i zwraca liczbę wpisów ($-1$ przy błędzie) w tablicy posortowanej
+przez \kod{alphasort} (bez \kod{setlocale} to kolejność \kod{strcmp}). \kod{filtr(e)} zwraca
+$\neq 0$ dla wpisów do zostawienia. Każdy \kod{lista[i]} i samą \kod{lista} zwolnij przez \kod{free}.
+
 \fn{ssize\_t readlink(path, char *buf, size\_t n) / readlinkat(dirfd, ...)}{<unistd.h> readlink(2)}
 Cel dowiązania symbolicznego. \textbf{Nie} dopisuje \kod{'\textbackslash 0'}: \kod{buf[r] = 0}
 (bufor o 1 większy).

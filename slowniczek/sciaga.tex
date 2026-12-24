@@ -69,7 +69,7 @@
 \f{stat/fstat/lstat(…, \&sb)} \kod{st\_mode}, \kod{st\_size}, \kod{st\_blocks}$\times$512, \kod{st\_nlink}, \kod{st\_uid/gid}, \kod{st\_rdev} $\to$ \kod{major/minor} (\kod{<sys/sysmacros.h>}). \kod{lstat}: nie idzie za symlinkiem.
 \f{fstatat(dirfd(d), name, \&sb, AT\_SYMLINK\_NOFOLLOW)}
 \f{S\_ISREG/DIR/LNK/CHR/BLK/FIFO/SOCK(m)} \kod{04000} suid, \kod{02000} sgid, \kod{01000} sticky ($s/S$, $t/T$).
-\f{opendir / readdir / closedir / dirfd} \kod{d\_name}; są \kod{.} i \kod{..}; kolejność dowolna.
+\f{opendir / readdir / closedir / dirfd} \kod{d\_name}; są \kod{.} i \kod{..}; kolejność dowolna; posortowane: \kod{scandir(p, \&l, filtr, alphasort)}.
 \f{readlink(p, buf, n-1)} brak \kod{'\textbackslash 0'}: \kod{buf[r] = 0}.
 \f{getuid / getgid / getgroups(0, NULL)} liczba grup dod. (bez gwarancji \kod{getgid}).
 \f{getpwuid(u)->pw\_name / getgrgid(g)->gr\_name} \kod{NULL} gdy brak.

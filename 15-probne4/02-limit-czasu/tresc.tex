@@ -1,0 +1,23 @@
+\begin{tresc}{2}
+Napisz program \kod{./zadanie K T} ($1 \le K \le 16$, $100 \le T \le 60000$), który bez używania
+\kod{sleep} i pokrewnych, a także bez aktywnego czekania, czyta ze standardowego wejścia polecenia
+(po jednym w linii; słowa oddzielone jedną lub kilkoma spacjami, najwyżej 15 słów, linie mają
+najwyżej 1000 znaków, puste linie pomijamy) i uruchamia je po kolei tak, by jednocześnie działało
+najwyżej \kod{K} z nich. Gdy limit jest osiągnięty, kolejne polecenie uruchamia od razu po
+zakończeniu któregoś z działających. Polecenie, które działa dłużej niż \kod{T} milisekund od
+swojego uruchomienia, zabij sygnałem \kod{SIGKILL}. Po zakończeniu każdego polecenia wypisz od razu
+na standardowe wyjście \kod{[nr] exit W}, \kod{[nr] signal S} albo, dla polecenia zabitego po
+upływie limitu, \kod{[nr] limit czasu}, gdzie \kod{nr} to numer polecenia (od 1), \kod{W} jego kod
+wyjścia, a \kod{S} numer sygnału, który je zabił. Po końcu wejścia poczekaj na wszystkie polecenia
+i zakończ program kodem \kod{0}. Jeśli polecenia nie da się uruchomić, jego proces kończy się
+kodem \kod{127}.
+\end{tresc}
+
+\paragraph{Przykład}
+\begin{Verbatim}
+$ printf 'sleep 10\necho ala\nfalse\n' | ./zadanie 2 500
+ala
+[2] exit 0
+[3] exit 1
+[1] limit czasu
+\end{Verbatim}

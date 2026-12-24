@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+\usepackage{zadanie}
+\begin{document}
+\naglowekp{4}{bitmapy ext2}{35}
+
+\input{tresc}
+
+\materialy
+
+\section*{Omówienie}
+Moduł 11 (11.1) i procedury \kod{ext2\_block\_used} i \kod{ext2\_inode\_used} z drugiej
+pracowni. Superblok jest pod offsetem \kod{1024}, rozmiar bloku to \kod{1024 << s\_log\_block\_size},
+a tablica deskryptorów grup zaczyna się w bloku \kod{s\_first\_data\_block + 1}. Grupy pokrywają
+bloki od \kod{s\_first\_data\_block} do końca, więc w ostatniej grupie jest
+\kod{(s\_blocks\_count - s\_first\_data\_block) - g * s\_blocks\_per\_group} bloków. W każdej grupie
+czytasz dwa bloki: bitmapę bloków (\kod{bg\_block\_bitmap}) i bitmapę i-węzłów
+(\kod{bg\_inode\_bitmap}), i liczysz jedynki w pierwszych $N$ bitach.
+
+\begin{uwaga}
+\begin{itemize}
+  \item Bitmapa zajmuje cały blok, ale znaczenie ma tylko $N$ pierwszych bitów. Reszta (także
+        brakujące bloki ostatniej grupy) jest wypełniona jedynkami: liczenie całego bloku albo
+        zawsze \kod{s\_blocks\_per\_group} bitów daje za dużo zajętych.
+  \item Przy blokach 1~KiB \kod{s\_first\_data\_block = 1}, a przy większych \kod{0}: tablica
+        deskryptorów nie zawsze jest w bloku 2.
+  \item Najpierw sprawdź superblok, a dopiero potem wypisuj: przy złym obrazie stdout ma być pusty.
+  \item Offsety licz w \kod{off\_t}: \kod{(off\_t)nr\_bloku * bsize}.
+\end{itemize}
+\end{uwaga}
+
+\section*{Co sprawdzają testy}
+Dwa obrazy (bloki 1~KiB z krótszą ostatnią grupą oraz bloki 4~KiB), wyniki porównane z
+\kod{dumpe2fs}; obraz z dodatkowym zajętym blokiem i obraz z dodatkowym zajętym i-węzłem
+(\kod{niezgodne}); plik z samymi zerami, za krótki plik, brak pliku.
+
+\wskazowki
+\begin{enumerate}
+  \item \kod{for (k = 0; k < n; k++) z += (bm[k / 8] >> (k \% 8)) \& 1;}
+  \item Wolne według bitmapy to \kod{N - Z}; porównaj z \kod{bg\_free\_blocks\_count} i
+        \kod{bg\_free\_inodes\_count}.
+\end{enumerate}
+
+\section*{Gdzie szukać w manualu}
+\man{pread}{2}, \man{open}{2}; struktury i opisy pól w \kod{pliki/ext2.h}.
+\end{document}
