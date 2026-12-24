@@ -4,14 +4,15 @@
 \naglowek{8: Multipleksowanie wejścia}{8.3}{okresy}{B}{30}
 
 \begin{tresc}{8.3}
-Napisz program \kod{./zadanie T}, który bez używania \kod{sleep} i pokrewnych, a także bez
+Napisz program \kod{./zadanie T} ($100 \le T \le 10000$), który bez używania \kod{sleep} i pokrewnych, a także bez
 aktywnego czekania, czyta liczby całkowite zapisywane do nazwanej kolejki fifo \kod{liczby}
 (istnieje już w bieżącym katalogu; każda liczba w nowej linii, jednym odczytem możesz dostać
-kilka liczb). Co \kod{T} milisekund, licząc od startu programu, wypisz od razu jedną linię:
-\kod{okres K: suma S}, jeśli w tym okresie przyszła co najmniej jedna liczba (\kod{S} to suma
+kilka liczb). Co \kod{T} milisekund, licząc od startu programu, wypisz od razu na standardowe wyjście jedną linię:
+\kod{okres K: suma S}, jeśli w tym okresie przyszła co najmniej jedna liczba (\kod{K} to numer okresu, \kod{S} to suma
 liczb z tego okresu), albo \kod{okres K: cisza}, jeśli nie przyszła żadna. Okresy numeruj
 od~\kod{1}. Okresy mają płynąć równo także wtedy, gdy liczby przychodzą częściej niż co
-\kod{T}~ms. Liczba \kod{0} kończy program: wypisz \kod{koniec} i zakończ program kodem~\kod{0}.
+\kod{T}~ms. Liczba \kod{0} od razu kończy program: wypisz \kod{koniec} (bez linii dla bieżącego okresu)
+i zakończ program kodem~\kod{0}.
 \wskazowka{Czasomierz może zgłaszać upływ czasu przez deskryptor pliku.}
 \end{tresc}
 

@@ -4,7 +4,7 @@
 \naglowek{1: Procesy}{1.1}{drzewo}{A}{15}
 
 \begin{tresc}{1.1}
-Napisz program \kod{./zadanie N} ($1 \le N \le 50$), który wypisuje \kod{start N}, a następnie
+Napisz program \kod{./zadanie N} ($1 \le N \le 50$), który wypisuje na standardowe wyjście \kod{start N}, a następnie
 tworzy $N$ procesów potomnych działających jednocześnie. Dziecko numer $i$ ($i = 0, \dots, N-1$)
 kończy się kodem $i^2 \bmod 256$, chyba że $i \bmod 4 = 3$ -- wtedy wysyła samo sobie sygnał
 \kod{SIGUSR1}. Rodzic czeka na dzieci w kolejności ich tworzenia i dla każdego wypisuje

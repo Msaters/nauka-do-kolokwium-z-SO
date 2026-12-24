@@ -9,7 +9,7 @@ pomocy procesów. Mając niekonfliktujące ustawienie hetmanów w wierszach $0, 
 proces tworzy $N$ procesów potomnych, z których $j$-ty próbuje postawić hetmana w wierszu $k$
 i kolumnie $j$. Proces, który wykryje konflikt, kończy się; w przeciwnym razie zachowuje się
 jak rodzic dla wiersza $k+1$. Proces, który ustawi wszystkie $N$ hetmanów, wypisuje rozwiązanie
-w jednej linii: kolumny hetmanów w kolejnych wierszach oddzielone spacją (np. \kod{1 3 0 2}).
+na standardowe wyjście w jednej linii: kolumny hetmanów w kolejnych wierszach oddzielone spacją (np. \kod{1 3 0 2}).
 Linie mogą pojawić się w dowolnej kolejności, ale nie mogą się przeplatać. Każdy proces musi
 pogrzebać swoje dzieci, a proces główny kończy się (kodem \kod{0}) dopiero, gdy wszystkie
 rozwiązania zostały wypisane.

@@ -5,14 +5,18 @@
 
 \begin{tresc}{1.2}
 Napisz program \kod{./zadanie PLIK}, który pokazuje, jak procesy współdzielą otwarte pliki.
-Rodzic otwiera \kod{PLIK} i wypisuje \kod{rodzic: pozycja P}. Następnie tworzy dziecko, które
-czyta 4 bajty, wypisuje \kod{dziecko: przeczytalo 'XXXX', pozycja P}, zamyka deskryptor i się
-kończy. Rodzic po zakończeniu dziecka wypisuje \kod{rodzic: pozycja P}, czyta 4 bajty i wypisuje
+Wszystkie komunikaty program wypisuje na standardowe wyjście. Rodzic otwiera \kod{PLIK} do
+odczytu i wypisuje \kod{rodzic: pozycja P}. Następnie tworzy dziecko, które czyta 4 bajty
+z deskryptora odziedziczonego po rodzicu, wypisuje \kod{dziecko: przeczytalo 'XXXX', pozycja P},
+zamyka ten deskryptor i kończy się. Rodzic po zakończeniu dziecka wypisuje
+\kod{rodzic: pozycja P}, czyta 4 bajty ze swojego deskryptora i wypisuje
 \kod{rodzic: przeczytal 'XXXX', pozycja P}. Potem tworzy drugie dziecko, które samo otwiera
-\kod{PLIK} od nowa, czyta 4 bajty i wypisuje \kod{dziecko2: przeczytalo 'XXXX', pozycja P}.
-Na koniec rodzic wypisuje \kod{rodzic: pozycja P} i kończy się kodem \kod{0}.
-\kod{XXXX} to przeczytane bajty, a \kod{P} to pozycja kursora pliku w danym procesie po
-operacji. Nie używaj \kod{sleep}. Gdy pliku nie da się otworzyć, zakończ program kodem \kod{1}.
+\kod{PLIK} od nowa do odczytu, czyta z nowego deskryptora 4 bajty i wypisuje
+\kod{dziecko2: przeczytalo 'XXXX', pozycja P}. Po zakończeniu drugiego dziecka rodzic wypisuje
+\kod{rodzic: pozycja P} i kończy się kodem \kod{0}. \kod{XXXX} to przeczytane bajty, a \kod{P}
+to pozycja kursora deskryptora, którego dany proces używa, odczytana po operacji. \kod{PLIK} ma
+co najmniej 8 bajtów. Nie używaj \kod{sleep}. Gdy pliku nie da się otworzyć, zakończ program
+kodem \kod{1}.
 \wskazowka{Pozycję kursora można odczytać funkcją \kod{lseek}.}
 \end{tresc}
 

@@ -27,7 +27,13 @@ for i in $(seq 10); do
   cmp -s exp "$OUT" || { ok=0; break; }
 done
 if [ $ok -eq 1 ]; then pass "10 przebiegów N=8 R=20 bez zgubionej piłki"
-else fail "10 przebiegów N=8 R=20 bez zgubionej piłki" "przebieg $i: wyjście inne niż oczekiwane albo zawieszenie (kod $CODE)"; fi
+else
+  if [ "$TIMED_OUT" -eq 1 ]; then fail "10 przebiegów N=8 R=20 bez zgubionej piłki" "przebieg $i z 10: $(_koniec_programu)"
+  else
+    mapfile -t d < <(_tabela exp "$OUT" "Twój program")
+    fail "10 przebiegów N=8 R=20 bez zgubionej piłki" "przebieg $i z 10: stdout różni się od oczekiwanego:" "${d[@]}"
+  fi
+fi
 check_no_leftovers "po zakończeniu wszystkie dzieci pogrzebane (N=8)"
 
 run_pipe -t 3 -- 3 2

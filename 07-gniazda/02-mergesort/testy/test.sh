@@ -35,13 +35,13 @@ sleep 0.5
 maxfd=0; worst=""
 for p in $(pgrep -f -- "^$PROG( |$)"); do
   c=$(ls /proc/$p/fd 2>/dev/null | wc -l)
-  if [ "$c" -gt "$maxfd" ]; then maxfd=$c; worst="$p: $(open_fds $p)"; fi
+  if [ "$c" -gt "$maxfd" ]; then maxfd=$c; worst="proces $p ma $c otwartych deskryptorów: $(open_fds $p)"; fi
 done
 for i in 6 5 4 3 2 1; do feed "$i\n"; done
 bg_close
 bg_wait 10
 if [ "$maxfd" -le 6 ]; then pass "każdy proces trzyma najwyżej 6 deskryptorów (zamyka zbędne gniazda)"
-else fail "każdy proces trzyma najwyżej 6 deskryptorów" "proces $worst"; fi
+else fail "każdy proces trzyma najwyżej 6 deskryptorów" "$worst"; fi
 seq 1 16 > exp
 check_out "dane podawane w trakcie: wynik" exp
 

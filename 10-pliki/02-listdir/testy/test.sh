@@ -38,7 +38,11 @@ for f in d/*; do
   n=$(basename "$f")
   exp=$(expect_line d "$n")
   if grep -qxF -- "$exp" "$OUT"; then pass "$exp"
-  else fail "$exp" "brak takiej linii; dla tego pliku jest: '$(grep -E " $n( |\$)" "$OUT" | head -1)'"; fi
+  else
+    got=$(grep -E " $n( |\$)" "$OUT" | head -1)
+    if [ -n "$got" ]; then fail "$exp" "brak takiej linii; dla tego wpisu jest: $(_cytat "$got")"
+    else fail "$exp" "brak linii dla wpisu $n"; fi
+  fi
 done
 n_exp=$(ls d | wc -l); n_out=$(wc -l < "$OUT")
 if [ "$n_out" -eq "$n_exp" ]; then pass "liczba linii: $n_exp (każdy plik raz)"
@@ -54,8 +58,8 @@ run -t 5 -- /dev
 for n in $devs; do grep -E " $n\$" "$OUT"; done | sort > out2
 if cmp -s exp2 out2; then pass "urządzenia znakowe w /dev: major, minor zamiast rozmiaru ($(echo $devs))"
 else
-  mapfile -t df < <(diff -u --label oczekiwane --label twoje exp2 out2 | sed -n '3,12p')
-  fail "urządzenia znakowe w /dev: major, minor zamiast rozmiaru" "${df[@]}"
+  mapfile -t df < <(_tabela exp2 out2 "Twój program")
+  fail "urządzenia znakowe w /dev: major, minor zamiast rozmiaru" "linie dla urządzeń z /dev ($(echo $devs)), posortowane:" "${df[@]}"
 fi
 
 cd d

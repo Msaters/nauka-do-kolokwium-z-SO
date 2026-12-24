@@ -37,7 +37,7 @@ expect_now "suma większa niż int" "5
 3000000001"
 exec 8<> 3.txt
 printf '7\n' >&8
-expect_now "piszący trzyma kolejkę otwarta" "5
+expect_now "piszący trzyma kolejkę otwartą" "5
 15
 -5
 -4

@@ -89,6 +89,7 @@ _LAST_BG=0
 _RAN=0
 _RUN_ID=0
 _SHOWN_RUN=-1
+_SHOWN_IN=0
 
 # run_pipe [-t sekundy] -- argumenty...
 # Jak run, ale stdout programu prowadzi do rury (a nie do pliku).
@@ -111,20 +112,40 @@ for _c in 01 02 03 04 05 06 07 08 0b 0c 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1
 done
 _widoczne() { LC_ALL=C sed "$_SED_WIDOCZNE" "$@"; }
 
+# _pokaz_dane <plik> <naglowek 12 znakow>: dane wejsciowe, najwyzej 8 linii po 70 znakow
+_pokaz_dane() {
+  local f="$1" n
+  n=$(wc -l < "$f")
+  [ -n "$(tail -c1 "$f")" ] && n=$((n + 1))
+  _widoczne "$f" | head -n 8 | LC_ALL=C awk -v h="$2" '{
+      t = $0
+      if (t == "") t = "(pusta linia)"
+      else if (length(t) > 70) t = substr(t, 1, 60) "… (razem " length($0) " znaków)"
+      printf "      %s %s\n", (NR == 1 ? h : "            "), t }'
+  [ "$n" -gt 8 ] && echo "                   … (razem $n linii)"
+  [ -n "$(tail -c1 "$f")" ] && echo "                   (ostatnia linia bez \\n na końcu)"
+  return 0
+}
+
 # _opis_uruchomienia: jak test uruchomił program (argumenty i stdin)
 _opis_uruchomienia() {
   [ "$_RAN" -eq 1 ] || return 0
-  if [ "$_SHOWN_RUN" -eq "$_RUN_ID" ]; then echo "      Uruchomienie: to samo co w teście wyżej."; return 0; fi
-  _SHOWN_RUN=$_RUN_ID
-  echo "      Uruchomiono: ./zadanie${_LAST_ARGS:+ $_LAST_ARGS}"
-  local f="$WORK/.last_in" naglowek="Na stdin:   "
-  [ "$_LAST_BG" -eq 1 ] && naglowek="Wysłano:    "
-  if [ -s "$f" ]; then
-    local n; n=$(wc -l < "$f")
-    [ -n "$(tail -c1 "$f")" ] && n=$((n + 1))
-    _widoczne "$f" | head -n 8 | cut -c1-70 | awk -v h="$naglowek" '{ printf "      %s %s\n", (NR == 1 ? h : "            "), ($0 == "" ? "(pusta linia)" : $0) }'
-    [ "$n" -gt 8 ] && echo "                   … (razem $n linii)"
+  local f="$WORK/.last_in" rozmiar
+  rozmiar=$(stat -c %s "$f" 2>/dev/null || echo 0)
+  if [ "$_SHOWN_RUN" -eq "$_RUN_ID" ]; then
+    echo "      Uruchomienie: to samo co w teście wyżej."
+    if [ "$rozmiar" -gt "$_SHOWN_IN" ]; then
+      tail -c +$((_SHOWN_IN + 1)) "$f" > "$WORK/.nowe_in"
+      _pokaz_dane "$WORK/.nowe_in" "Dosłano:    "
+    fi
+    _SHOWN_IN=$rozmiar
+    return 0
   fi
+  _SHOWN_RUN=$_RUN_ID; _SHOWN_IN=$rozmiar
+  echo "      Uruchomiono: ./zadanie${_LAST_ARGS:+ $_LAST_ARGS}"
+  local naglowek="Na stdin:   "
+  [ "$_LAST_BG" -eq 1 ] && naglowek="Wysłano:    "
+  [ -s "$f" ] && _pokaz_dane "$f" "$naglowek"
   return 0
 }
 
@@ -164,7 +185,7 @@ _tabela() {
   awk -v kol="$3" -v R="$_R" -v N="$_N" '
     function skroc(t) { return length(t) > 32 ? substr(t, 1, 29) "..." : t }
     function pokaz(t, jest) { if (!jest) return "(brak linii)"; if (t == "") return "(pusta linia)"; return skroc(t) }
-    FNR == NR { a[++na] = $0; next }
+    FILENAME == ARGV[1] { a[++na] = $0; next }
     { b[++nb] = $0 }
     END {
       n = na > nb ? na : nb
@@ -277,14 +298,26 @@ bg_wait() {
 # Czeka do 1 s, az stdout programu bedzie rowny oczekiwanemu (bez czekania na koniec programu).
 # Wykrywa buforowanie stdout: wynik musi pojawic sie od razu po zdarzeniu.
 expect_now() {
-  local name="$1" exp="$WORK/.exp" i
+  local exp="$WORK/.exp"
   if [ -n "$2" ]; then printf '%s\n' "$2" > "$exp"; else : > "$exp"; fi
+  expect_now_file "$1" "$exp"
+}
+
+# expect_now_raw <nazwa> <tekst w formacie printf %b> -- jak expect_now, ale bez dopisywania \n
+expect_now_raw() {
+  printf '%b' "$2" > "$WORK/.exp"
+  expect_now_file "$1" "$WORK/.exp"
+}
+
+# expect_now_file <nazwa> <plik z oczekiwanym wyjsciem>
+expect_now_file() {
+  local name="$1" exp="$2" i
   for i in $(seq 20); do
     cmp -s "$exp" "$OUT" && { pass "$name"; return; }
     sleep 0.05
   done
   local d
-  mapfile -t d < <(_tabela "$exp" "$OUT" "jest po 1 s")
+  mapfile -t d < <(_tabela "$exp" "$OUT" "jest po 1 s"; _koniec_linii "$exp" "$OUT" | sed 's/^/  Uwaga: /')
   if [ ! -s "$OUT" ] || cmp -s "$OUT" <(head -c "$(stat -c %s "$OUT")" "$exp"); then
     if [ -n "$BG_PID" ] && ! kill -0 "$BG_PID" 2>/dev/null; then
       fail "$name" "odpowiedź nie pojawiła się na stdout, a program już się zakończył:" "${d[@]}"
@@ -295,6 +328,48 @@ expect_now() {
     fail "$name" "stdout różni się od oczekiwanego:" "${d[@]}"
   fi
 }
+
+# still_raw <nazwa> <tekst w formacie printf %b> -- przez 0,4 s stdout ma pozostac dokladnie taki
+still_raw() {
+  sleep 0.4
+  printf '%b' "$2" > "$WORK/.exp"
+  if cmp -s "$WORK/.exp" "$OUT"; then pass "$1"; return; fi
+  local d
+  mapfile -t d < <(_tabela "$WORK/.exp" "$OUT" "jest po 0,4 s"; _koniec_linii "$WORK/.exp" "$OUT" | sed 's/^/  Uwaga: /')
+  fail "$1" "stdout różni się od oczekiwanego:" "${d[@]}"
+}
+
+# _pierwsza_roznica <oczekiwany> <faktyczny>: gdzie zaczyna sie roznica (bajty od 1)
+_pierwsza_roznica() {
+  local r sa sb
+  r=$(LC_ALL=C cmp "$1" "$2" 2>&1 | grep -o 'differ: \(byte\|char\) [0-9]*' | grep -o '[0-9]*$')
+  if [ -n "$r" ]; then echo "pierwsza różnica w bajcie $r"; return; fi
+  sa=$(stat -c %s "$1"); sb=$(stat -c %s "$2")
+  if [ "$sb" -lt "$sa" ]; then echo "początek się zgadza, ale brakuje końca (od bajtu $((sb + 1)))"
+  elif [ "$sa" -eq 0 ]; then echo "oczekiwano pustego wyniku"
+  elif [ "$sb" -gt "$sa" ]; then echo "początek się zgadza, ale po bajcie $sa są jeszcze dane"; fi
+}
+
+# _linie <plik> [ile]: linie pliku do komunikatu (widoczne znaki, najwyzej 12 albo [ile])
+_linie() {
+  if [ ! -s "$1" ]; then echo "  (nic)"; return; fi
+  _widoczne "$1" | head -n "${2:-12}" | LC_ALL=C awk '{ t = length($0) > 60 ? substr($0, 1, 57) "..." : $0; printf "  %s\n", (t == "" ? "(pusta linia)" : t) }'
+  local n; n=$(wc -l < "$1")
+  [ "$n" -gt "${2:-12}" ] && echo "  … (razem $n linii)"
+  return 0
+}
+
+# _linia <plik> <numer|$>: dana linia w cudzyslowie albo (brak linii)
+_linia() {
+  local n
+  n=$(awk 'END { print NR }' "$1" 2>/dev/null)
+  if [ "$2" = '$' ]; then [ "${n:-0}" -gt 0 ] && _cytat "$(tail -n 1 "$1")" || printf '(brak linii)'
+  elif [ "${n:-0}" -ge "$2" ]; then _cytat "$(sed -n "$2p" "$1")"
+  else printf '(brak linii)'; fi
+}
+
+# _cytat <tekst>: tekst w cudzyslowie, z widocznymi znakami niedrukowalnymi
+_cytat() { printf '„%s”' "$(printf '%s' "$1" | _widoczne)"; }
 
 # --- narzedzia do testow procesow ---
 

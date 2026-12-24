@@ -5,12 +5,13 @@
 
 \begin{tresc}{10.3}
 Napisz program \kod{./zadanie TRYB PLIK...}, gdzie \kod{TRYB} to niepusty napis złożony z
-liter \kod{r}, \kod{w}, \kod{x} (np. \kod{rw}). Dla każdego pliku wypisz w osobnej linii
+liter \kod{r}, \kod{w}, \kod{x} (np. \kod{rw}). Dla każdego pliku wypisz na standardowe wyjście, w osobnej linii,
 \kod{PLIK: tak}, jeśli proces o tożsamości zadanej przez \kod{getuid}, \kod{getgid} i
 \kod{getgroups} ma do niego wszystkie prawa z \kod{TRYB}, \kod{PLIK: nie}, jeśli nie ma, albo
 \kod{PLIK: brak}, jeśli nie da się pobrać metadanych pliku. Decyzję podejmij na podstawie
 metadanych pliku, tak jak robi to jądro, ale bez używania funkcji z rodziny \kod{access}
-(\kod{access}, \kod{faccessat}, \kod{euidaccess}). Uwzględnij użytkownika \kod{root}. Nie
+(\kod{access}, \kod{faccessat}, \kod{euidaccess}). Uwzględnij użytkownika \kod{root}. Dowiązanie
+symboliczne oceniaj tak jak plik, na który wskazuje. Nie
 sprawdzaj praw do katalogów na ścieżce.
 \end{tresc}
 

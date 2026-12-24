@@ -7,7 +7,7 @@
 Napisz program, który bez używania \kod{sleep} i pokrewnych, a także bez aktywnego czekania,
 czyta liczby całkowite ze standardowego wejścia (każda w nowej linii, jednym odczytem możesz
 dostać kilka liczb) i sumuje je, nic przy tym nie wypisując. Po otrzymaniu sygnału
-\kod{SIGUSR1} wypisz od razu linię \kod{|N|S|}, gdzie \kod{N} to liczba odczytanych dotąd
+\kod{SIGUSR1} wypisz od razu na standardowe wyjście linię \kod{|N|S|}, gdzie \kod{N} to liczba odczytanych dotąd
 liczb, a \kod{S} ich suma. Po \kod{SIGUSR2} wyzeruj \kod{N} i \kod{S} i wypisz
 \kod{zerowanie}. Po \kod{SIGINT} wypisz \kod{przerwano |N|S|} i zakończ program kodem
 \kod{1}. Gdy skończy się standardowe wejście, wypisz \kod{koniec |N|S|} i zakończ program

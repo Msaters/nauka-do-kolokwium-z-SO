@@ -6,7 +6,7 @@
 \begin{tresc}{3.1}
 Napisz program, w którym proces główny przygarnia osieroconego wnuka. Proces główny ustawia się
 jako \emph{subreaper} i tworzy syna. Syn zakłada nową grupę procesów, tworzy wnuka, który czeka
-na sygnał, po czym od razu kończy się kodem \kod{0}. Proces główny czeka na syna i wypisuje
+na sygnał, po czym od razu kończy się kodem \kod{0}. Proces główny czeka na syna i wypisuje na standardowe wyjście
 \kod{glowny: syn zakonczony (exit 0)}. Następnie, nie znając PID-u wnuka, wysyła mu sygnał
 \kod{SIGINT} i wypisuje \kod{glowny: wyslano SIGINT do grupy syna}. Potem grzebie wszystkie
 swoje dzieci, dla każdego wypisując \kod{glowny: pogrzebano wnuka (signal S)} (\kod{S} to numer sygnału, który zabił wnuka), a gdy dzieci

@@ -5,7 +5,7 @@
 
 \begin{tresc}{11.1}
 Napisz program \kod{./zadanie OBRAZ}, który odczytuje funkcją \kod{pread} superblok obrazu
-systemu plików ext2 (rewizja~1) i tablicę deskryptorów grup bloków, a następnie wypisuje:
+systemu plików ext2 (rewizja~1) i tablicę deskryptorów grup bloków, a następnie wypisuje na standardowe wyjście:
 \begin{Verbatim}
 etykieta: E
 rozmiar bloku: B
@@ -16,7 +16,7 @@ grupa 0: bitmapa blokow X, bitmapa i-wezlow Y, tablica i-wezlow Z, wolne bloki U
 ...
 \end{Verbatim}
 (jedna linia \kod{grupa} dla każdej grupy). Etykieta ma do 16 znaków i nie musi kończyć się
-znakiem \kod{'\textbackslash 0'}. Jeśli plik nie zawiera systemu ext2 (zła liczba magiczna albo
+znakiem \kod{'\textbackslash 0'}. Jeśli pliku nie da się otworzyć albo nie zawiera on systemu ext2 (zła liczba magiczna albo
 za krótki plik), nie wypisuj nic na standardowe wyjście i zakończ program kodem różnym
 od~\kod{0}. Struktury dyskowe są opisane w pliku \kod{ext2.h}.
 \end{tresc}

@@ -27,9 +27,9 @@ if [ "$ms" -le 1500 ]; then pass "cisza: koniec po ok. 300 ms (było $ms ms)"
 else fail "cisza: koniec po ok. 300 ms" "trwało $ms ms"; fi
 sleep 0.1
 if pgrep -f 'sleep 7.31' >/dev/null; then
-  fail "zabita cała grupa (wnuk 'sleep' też)" "proces 'sleep 7.31' nadal działa"
+  fail "zabite też procesy utworzone przez program (sleep)" "proces 'sleep 7.31' nadal działa"
   pkill -f 'sleep 7.31'
-else pass "zabita cała grupa (wnuk 'sleep' też)"; fi
+else pass "zabite też procesy utworzone przez program (sleep)"; fi
 
 bg_start 3000 sh -c 'echo pierwsza; sleep 1; echo druga'
 expect_now "wyjście przepisywane od razu" "pierwsza"

@@ -22,7 +22,7 @@ ms=$(( (t1 - t0) / 1000000 ))
 if [ "$(sed -n 1p "$OUT")" = "okres 1: cisza" ] && [ "$ms" -ge 200 ] && [ "$ms" -le 700 ]; then
   pass "po ok. 300 ms: okres 1: cisza (było po $ms ms)"
 else
-  fail "po ok. 300 ms: okres 1: cisza" "pierwsza linia: '$(sed -n 1p "$OUT")' po $ms ms"
+  fail "po ok. 300 ms: okres 1: cisza" "pierwsza linia: oczekiwano „okres 1: cisza” po 200–700 ms, jest $(_linia "$OUT" 1) po $ms ms"
 fi
 
 # zaraz po poczatku okresu 2 dwie liczby
@@ -31,7 +31,7 @@ fifo_write liczby '7\n'
 wait_lines 2 2
 check_line() {
   if [ "$(sed -n "$1p" "$OUT")" = "$2" ]; then pass "$3"
-  else fail "$3" "linia $1: oczekiwano '$2', jest '$(sed -n "$1p" "$OUT")'"; fi
+  else fail "$3" "linia $1: oczekiwano „$2”, jest $(_linia "$OUT" "$1")"; fi
 }
 check_line 2 "okres 2: suma 12" "dwie liczby w okresie 2: suma 12"
 fifo_write liczby '5\n-5\n'
@@ -60,13 +60,13 @@ fi
 if awk -F'[ :]' '{ if ($2 != NR) bad = 1 } END { exit bad }' "$OUT"; then
   pass "okresy numerowane po kolei od 1"
 else
-  fail "okresy numerowane po kolei od 1" "$(cut -d: -f1 "$OUT" | tr '\n' ' ')"
+  fail "okresy numerowane po kolei od 1" "początki linii na stdout: $(cut -d: -f1 "$OUT" | head -20 | tr '\n' ' ')"
 fi
 
 fifo_write liczby '3\n0\n'
 bg_wait 2
 last=$(tail -n 1 "$OUT")
-if [ "$last" = "koniec" ]; then pass "liczba 0: koniec"; else fail "liczba 0: koniec" "ostatnia linia: '$last'"; fi
+if [ "$last" = "koniec" ]; then pass "liczba 0: koniec"; else fail "liczba 0: koniec" "ostatnia linia: oczekiwano „koniec”, jest $(_cytat "$last")"; fi
 check_code "kod 0" 0
 
 bg_start 5000

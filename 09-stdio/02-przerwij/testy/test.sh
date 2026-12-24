@@ -16,7 +16,7 @@ sleep 0.4
 sz=$(stat -c %s wynik.txt 2>/dev/null || echo brak)
 if [ "$sz" = "0" ]; then pass "przed końcem plik jest pusty (pełne buforowanie, bufor 1 MiB)"
 else fail "przed końcem plik jest pusty (pełne buforowanie, bufor 1 MiB)" "rozmiar pliku: $sz"; fi
-kill -INT "$BG_PID"
+kill -INT "$BG_PID" 2>/dev/null
 for i in $(seq 20); do kill -0 "$BG_PID" 2>/dev/null || break; sleep 0.05; done
 if kill -0 "$BG_PID" 2>/dev/null; then
   fail "SIGINT w czasie czekania na dane: koniec od razu" "po 1 s program nadal działa"
@@ -35,7 +35,7 @@ bg_start wynik2.txt
 sleep 0.2
 feed "$(cat duzo)\n"
 sleep 0.5
-kill -INT "$BG_PID"
+kill -INT "$BG_PID" 2>/dev/null
 bg_wait 3; bg_close
 check_out_str "120000 linii (ok. 800 KB), potem SIGINT" "przerwano, linii: 120000"
 check_file "duży plik kompletny po SIGINT (bufor opróżniony)" exp_duzo wynik2.txt

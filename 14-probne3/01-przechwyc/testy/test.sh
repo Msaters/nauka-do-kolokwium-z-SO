@@ -21,11 +21,11 @@ run -t 5 -- sh -c 'seq 1 30000 >&2; seq 1 5'
 grep '^err: ' "$OUT" | sed 's/^err: //' > e; grep '^out: ' "$OUT" | sed 's/^out: //' > o
 seq 1 30000 > exp_e; seq 1 5 > exp_o
 if [ "$TIMED_OUT" -eq 0 ] && cmp -s e exp_e && cmp -s o exp_o && [ "$(tail -n 1 "$OUT")" = "koniec: kod 0" ]; then
-  pass "170 KB na stderr, potem stdout (bez zakleszczenia, linie nie pomieszane)"
+  pass "170 KB na stderr, potem stdout"
 else
-  fail "170 KB na stderr, potem stdout (bez zakleszczenia, linie nie pomieszane)" \
-    "$( [ "$TIMED_OUT" -eq 1 ] && echo 'przekroczono limit czasu: czytasz najpierw stdout do końca?')" \
-    "linii err: $(wc -l < e) (oczekiwano 30000), out: $(wc -l < o) (oczekiwano 5)"
+  k=""; [ "$TIMED_OUT" -eq 1 ] && k=$(_koniec_programu)
+  fail "170 KB na stderr, potem stdout" ${k:+"$k"} \
+    "linii err: $(wc -l < e) (oczekiwano 30000), linii out: $(wc -l < o) (oczekiwano 5), ostatnia linia: $(_linia "$OUT" "$")"
 fi
 
 bg_start sh -c 'echo teraz; echo blad >&2; sleep 1; echo potem'

@@ -4,10 +4,11 @@
 \naglowek{4: Sygnały}{4.1}{licznik}{A}{15}
 
 \begin{tresc}{4.1}
-Napisz program, który po starcie wypisuje \kod{gotowy}, a następnie bez używania \kod{sleep}
+Napisz program, który po starcie wypisuje na standardowe wyjście \kod{gotowy}, a następnie bez używania \kod{sleep}
 i bez aktywnego czekania zlicza otrzymane sygnały \kod{SIGUSR1}. Po otrzymaniu \kod{SIGUSR2}
 wypisuje od razu \kod{usr1: N}, gdzie \kod{N} to dotychczasowa liczba sygnałów \kod{SIGUSR1}.
 Po otrzymaniu \kod{SIGTERM} wypisuje \kod{koniec: N} i kończy się kodem \kod{0}.
+Kolejne sygnały przychodzą w odstępach co najmniej 20~ms.
 W procedurach obsługi sygnałów wolno używać tylko funkcji wielobieżnych.
 \wskazowka{\kod{printf} nie jest wielobieżny.}
 \end{tresc}

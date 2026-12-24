@@ -2,8 +2,8 @@
 source "$(dirname "$0")/../../../common/test_lib.sh"
 init "$1"
 copy_files
-gcc -o leaky leaky.c || { fail "kompilacja leaky.c" ""; summary; exit 1; }
-gcc -DNAPRAWIONY -o leaky_naprawiony leaky.c
+gcc -o leaky "$(tfile leaky.c)" || { fail "kompilacja leaky.c" ""; summary; exit 1; }
+gcc -DNAPRAWIONY -o leaky_naprawiony "$(tfile leaky.c)"
 here=$(pwd -P)
 
 { timeout 5 ./leaky "$PROG" > "$OUT" 2> "$ERR"; } 2>/dev/null; CODE=$?; TIMED_OUT=0

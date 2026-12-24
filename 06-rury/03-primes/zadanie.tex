@@ -8,7 +8,7 @@ Napisz program \kod{./zadanie N} ($2 \le N \le 100000$), który wypisuje liczby 
 z przedziału od 2 do $N$, każdą w osobnej linii, w kolejności rosnącej, używając sita
 Eratostenesa na łańcuchu procesów. Proces główny tworzy dwa procesy potomne: generator, który
 wpisuje do rury kolejne liczby od 2 do $N$, oraz pierwszy filtr. Każdy filtr najpierw czyta
-od poprzednika liczbę pierwszą $p$ i ją wypisuje, a następnie kopiuje do następnika (filtra
+od poprzednika liczbę pierwszą $p$ i ją wypisuje na standardowe wyjście, a następnie kopiuje do następnika (filtra
 tworzonego dopiero wtedy, gdy jest dla niego pierwsza liczba) kolejne liczby, pomijając
 podzielne przez $p$. Liczby przesyłaj binarnie. Program musi działać dla $N = 10000$
 (powstanie wtedy ponad 1200 procesów). Proces główny kończy się kodem \kod{0} po wypisaniu

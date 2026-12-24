@@ -50,7 +50,7 @@ bg_start 2
 feed '3\n'
 expect_now "T=2: liczba" "liczba: 3"
 sleep 0.2
-kill -INT "$BG_PID"
+kill -INT "$BG_PID" 2>/dev/null
 bg_wait 2
 check_out_str "SIGINT przerywa czekanie" "liczba: 3
 przerwano

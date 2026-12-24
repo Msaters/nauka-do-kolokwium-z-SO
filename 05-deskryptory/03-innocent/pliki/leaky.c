@@ -1,8 +1,7 @@
-/* leaky -- program z wyciekiem deskryptorow (dostarczony, nie modyfikuj).
+/* leaky -- program z wyciekiem deskryptorow.
  * Uzycie: ./leaky SCIEZKA_DO_INNOCENT
  * Otwiera "mypasswd" pod losowym numerem deskryptora i "notatki.txt" pod numerem 50,
- * czyta poczatek mypasswd, po czym uruchamia program uzytkownika.
- * Kompilacja z -DNAPRAWIONY ustawia FD_CLOEXEC na mypasswd (wersja naprawiona). */
+ * czyta poczatek mypasswd, po czym uruchamia program uzytkownika. */
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,10 +30,6 @@ int main(int argc, char *argv[]) {
     return 1;
   }
   close(fd);
-
-#ifdef NAPRAWIONY
-  fcntl(secret, F_SETFD, FD_CLOEXEC);
-#endif
 
   execl(argv[1], argv[1], (char *)NULL);
   perror(argv[1]);

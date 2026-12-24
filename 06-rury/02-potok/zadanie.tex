@@ -10,7 +10,7 @@ Jeśli dwa ostatnie argumenty to \kod{>} i nazwa pliku, standardowe wyjście ost
 ma trafić do tego pliku (tworzonego z prawami \kod{0644} i czyszczonego), tak jak
 \kod{ps -ef | grep sh | wc -l > cnt} w powłoce. Pierwsze polecenie dziedziczy standardowe
 wejście programu. Program czeka na wszystkie polecenia i kończy się kodem wyjścia ostatniego
-z nich. Żadne polecenie nie może dostać zbędnych deskryptorów.
+z nich (albo $128 + S$, jeśli ostatnie zabił sygnał $S$). Żadne polecenie nie może dostać zbędnych deskryptorów.
 \wskazowka{Rodzic nie potrzebuje trzymać otwartych więcej niż dwóch końców rur naraz.}
 \end{tresc}
 

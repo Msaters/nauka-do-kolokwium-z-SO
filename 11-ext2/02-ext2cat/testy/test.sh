@@ -6,10 +6,13 @@ Z="$(tfile zrodlo)"
 
 cat_case() { # cat_case <opis> <sciezka w obrazie>
   run -t 10 -- obraz.img "$2"
-  if [ "$TIMED_OUT" -eq 1 ]; then fail "$1" "przekroczono limit czasu"; return; fi
+  if [ "$TIMED_OUT" -eq 1 ]; then fail "$1" "$(_koniec_programu)"; return; fi
   if cmp -s "$Z$2" "$OUT"; then pass "$1"
-  else fail "$1" "zawartość różni się od pliku $2 ($(stat -c %s "$Z$2") B oczekiwano, jest $(stat -c %s "$OUT") B)" \
-    "$(cmp "$Z$2" "$OUT" 2>&1 | head -1)"; fi
+  else
+    local d
+    mapfile -t d < <(_tabela "$Z$2" "$OUT" "Twój program")
+    fail "$1" "stdout różni się od pliku $2 (rozmiar: oczekiwano $(stat -c %s "$Z$2") B, jest $(stat -c %s "$OUT") B; $(_pierwsza_roznica "$Z$2" "$OUT")):" "${d[@]}"
+  fi
 }
 
 cat_case "/README.txt (mały plik, bloki bezpośrednie)" /README.txt
@@ -20,7 +23,7 @@ cat_case "/katalog/pusty (pusty plik)" /katalog/pusty
 cat_case "/sredni.txt (116 KB: blok pośredni)" /sredni.txt
 cat_case "/duzy.txt (740 KB: blok podwójnie pośredni)" /duzy.txt
 cat_case "/dziury.bin (dziury w blokach bezpośrednich i pośrednich)" /dziury.bin
-cat_case "/duzy_katalog/plik_o_dlugiej_nazwie_119.txt (katalog na 5 blokach, i-wezel w grupie 1)" \
+cat_case "/duzy_katalog/plik_o_dlugiej_nazwie_119.txt (katalog na 5 blokach, i-węzeł w grupie 1)" \
   /duzy_katalog/plik_o_dlugiej_nazwie_119.txt
 
 for d in / /katalog /katalog/gleboki /duzy_katalog; do
@@ -29,13 +32,13 @@ for d in / /katalog /katalog/gleboki /duzy_katalog; do
 done
 
 run -t 5 -- obraz.img /link
-check_out_str "/link (szybkie dowiązanie, cel w i-wezle)" "-> katalog/plik.txt"
+check_out_str "/link (szybkie dowiązanie, cel w i-węźle)" "-> katalog/plik.txt"
 run -t 5 -- obraz.img /dlugi_link
 check_out_str "/dlugi_link (cel dłuższy niż 60 B, w bloku danych)" \
   "-> katalog/gleboki/../gleboki/a.txt/../../../katalog/gleboki/a.txt/bardzo/dlugi/cel/dowiazania"
 
 run -t 5 -- obraz2.img /a/plik
-check_out_str "obraz2.img: bloki 4 KiB, i-wezly po 256 B (s_inode_size)" "drugi obraz"
+check_out_str "obraz2.img: bloki 4 KiB, i-węzły po 256 B (s_inode_size)" "drugi obraz"
 
 run -t 5 -- obraz.img /katalog/usuniety
 check_code_nonzero "skasowany plik /katalog/usuniety: nie ma go"

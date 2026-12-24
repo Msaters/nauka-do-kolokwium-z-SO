@@ -17,9 +17,10 @@ i pokrewnych, a także bez aktywnego czekania, opiekuje się aplikacją \kod{PRO
   \item Po odczytaniu z deskryptora \kod{3} aplikacji każdego bajtu \kod{'1'} wypisuje
         \kod{Otrzymano Keep alive}.
   \item Czyta polecenia, które aplikacja wypisuje na swoje standardowe wyjście, każde w osobnej
-        linii: \kod{read N} ($1 \le N \le 4096$) oznacza wysłanie aplikacji kolejnych \kod{N}
-        bajtów pliku \kod{PLIK} (od miejsca, w którym skończył poprzedni \kod{read}; po końcu
-        pliku od jego początku), a \kod{restart} oznacza, że następny \kod{read} zacznie od
+        linii: \kod{read N} ($1 \le N \le 4096$) oznacza wysłanie aplikacji dokładnie \kod{N}
+        kolejnych bajtów pliku \kod{PLIK}, od miejsca, w którym skończył poprzedni \kod{read}
+        (gdy plik się skończy, czytanie wraca na jego początek, także w trakcie jednego
+        polecenia), a \kod{restart} oznacza, że następny \kod{read} zacznie od
         początku pliku. Inne polecenia zgłasza na stderr i działa dalej.
   \item Po otrzymaniu \kod{SIGUSR2} wypisuje linię \kod{|T|K|}: \kod{T} to liczba wysłanych
         dotąd sygnałów \kod{SIGUSR1}, \kod{K} to liczba wiadomości keep alive.
@@ -28,7 +29,9 @@ i pokrewnych, a także bez aktywnego czekania, opiekuje się aplikacją \kod{PRO
         (\kod{W} to kod wyjścia aplikacji, \kod{S} to numer sygnału, który ją zabił)
         i kończy się kodem \kod{2}.
 \end{enumerate}
-Każdą linię wypisuj od razu. Sygnały nie mogą przerwać działania programu (\kod{EINTR}).
+Każdą linię wypisuj od razu na standardowe wyjście. Sygnały nie mogą przerwać działania programu
+(\kod{EINTR}). Aplikacja może w każdej chwili przestać czytać swoje standardowe wejście;
+nie może to zakończyć Twojego programu.
 \wskazowka{Przydadzą się funkcje z rodzin \kod{timerfd\_*} i \kod{signalfd}.}
 \end{tresc}
 

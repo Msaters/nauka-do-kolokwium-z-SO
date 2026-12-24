@@ -49,7 +49,7 @@ feed '100\n'
 bg_close
 bg_wait 3
 if [ "$(tail -n 1 "$OUT")" = "koniec |1|100|" ]; then pass "EOF: koniec z licznikami po ostatnim zerowaniu"
-else fail "EOF: koniec z licznikami po ostatnim zerowaniu" "ostatnia linia: '$(tail -n 1 "$OUT")', oczekiwano 'koniec |1|100|'"; fi
+else fail "EOF: koniec z licznikami po ostatnim zerowaniu" "ostatnia linia: oczekiwano „koniec |1|100|”, jest $(_linia "$OUT" "$")"; fi
 check_code "kod 0" 0
 
 bg_start

@@ -48,7 +48,7 @@ done
 for m in r w x rw; do
   run -t 3 -- "$m" $sysf nie_ma_takiego_pliku
   expected "$m" $sysf nie_ma_takiego_pliku > exp
-  check_out "pliki systemowe ($grp z moja grupa dodatkowa), tryb $m" exp
+  check_out "pliki systemowe ($grp z moją grupą dodatkową), tryb $m" exp
 done
 echo "   (uruchomiono jako $(id -un), uid $(id -u); jako root wyniki są inne niż dla zwykłego użytkownika)"
 summary

@@ -4,8 +4,9 @@ zapisanych w pliku \kod{PLIK} (jedna w linii, suma i każda suma częściowa mie
 \kod{long}) przy pomocy \kod{N} procesów potomnych działających równocześnie. Dziecko numer
 \kod{i} (od \kod{0}) sumuje liczby z linii o numerach \kod{k} (od \kod{0}) takich, że
 \kod{k \% N == i}, i przekazuje wynik rodzicowi przez rurę. Rodzic tworzy wszystkie dzieci,
-a dopiero potem odbiera wyniki i wypisuje je w kolejności numerów:
-\kod{dziecko i: S} (\kod{S} to suma policzona przez dziecko), a na końcu \kod{suma: S}. Rodzic grzebie wszystkie dzieci. Gdy pliku nie da się czytać, program kończy się
+a dopiero potem odbiera wyniki i wypisuje je na standardowe wyjście w kolejności numerów:
+\kod{dziecko i: S} (\kod{S} to suma policzona przez dziecko), a na końcu \kod{suma: T}
+(\kod{T} to suma wszystkich liczb). Rodzic grzebie wszystkie dzieci. Gdy pliku nie da się czytać, program kończy się
 kodem różnym od \kod{0}.
 \end{tresc}
 

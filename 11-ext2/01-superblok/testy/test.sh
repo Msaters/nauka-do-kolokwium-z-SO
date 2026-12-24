@@ -8,13 +8,13 @@ check_out "obraz.img: bloki 1 KiB, 4 grupy" "$(tfile oczekiwane1.txt)"
 check_code "kod 0" 0
 
 run -t 5 -- obraz2.img
-check_out "obraz2.img: bloki 4 KiB (s_first_data_block = 0), i-wezly po 256 B" "$(tfile oczekiwane2.txt)"
+check_out "obraz2.img: bloki 4 KiB (s_first_data_block = 0), i-węzły po 256 B" "$(tfile oczekiwane2.txt)"
 
 cp obraz.img etykieta.img
 printf 'ABCDEFGHIJKLMNOP' | dd of=etykieta.img bs=1 seek=$((1024 + 120)) conv=notrunc status=none
 run -t 5 -- etykieta.img
 if [ "$(head -n 1 "$OUT")" = "etykieta: ABCDEFGHIJKLMNOP" ]; then pass "etykieta 16 znaków bez '\\0' na końcu"
-else fail "etykieta 16 znaków bez '\\0' na końcu" "pierwsza linia: '$(head -n 1 "$OUT" | cat -A)'"; fi
+else fail "etykieta 16 znaków bez '\\0' na końcu" "pierwsza linia: oczekiwano „etykieta: ABCDEFGHIJKLMNOP”, jest $(_linia "$OUT" 1)"; fi
 
 head -c 1048576 /dev/zero > zera.img
 run -t 5 -- zera.img

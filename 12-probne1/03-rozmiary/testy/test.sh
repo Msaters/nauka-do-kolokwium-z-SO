@@ -9,13 +9,13 @@ expected() { # expected <katalog> -- "SUMA SCIEZKA" dla kazdego katalogu, posort
 }
 check_tree() { # check_tree <opis> <katalog>
   run -t 5 -- "$2"
-  if [ "$TIMED_OUT" -eq 1 ]; then fail "$1" "przekroczono limit czasu"; return; fi
+  if [ "$TIMED_OUT" -eq 1 ]; then fail "$1" "$(_koniec_programu)"; return; fi
   expected "$2" > exp
   sort "$OUT" > out
   if cmp -s exp out; then pass "$1"
   else
-    mapfile -t df < <(diff -u --label oczekiwane --label twoje exp out | sed -n '3,12p')
-    fail "$1" "różnice (linie posortowane):" "${df[@]}"
+    mapfile -t df < <(_tabela exp out "Twój program")
+    fail "$1" "stdout różni się od oczekiwanego (linie posortowane):" "${df[@]}"
   fi
 }
 
@@ -35,7 +35,7 @@ ln -s plik1 d/link_do_pliku
 check_tree "dowiązania symboliczne (także pętla do ..) nie są śledzone ani liczone" d
 
 mkfifo d/a/kolejka
-check_tree "kolejka fifo nie jest liczona (i nie blokuje programu)" d
+check_tree "kolejka fifo nie jest liczona" d
 
 check_tree "ścieżka z ukośnikiem w środku" ./d/a
 run -t 5 -- d/plik1

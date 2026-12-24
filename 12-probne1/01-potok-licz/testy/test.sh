@@ -24,7 +24,7 @@ head -c 20000 /dev/zero | tr '\0' 'x' >> tekst.txt
 printf ' koniec' >> tekst.txt
 run -t 5 -- cat tekst.txt
 expect_wc "kod: 0" cat tekst.txt > exp
-check_out "białe znaki, tabulatory, słowo dłuższe niż bufor, brak \\n na końcu" exp
+check_out "białe znaki, tabulatory, słowo z 20000 znaków, brak \\n na końcu" exp
 
 run -t 5 -- sh -c 'echo raz; exit 3'
 check_out_str "kod wyjścia programu" "linie: 1, slowa: 1, bajty: 4

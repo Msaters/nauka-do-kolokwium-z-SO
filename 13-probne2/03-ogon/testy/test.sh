@@ -33,8 +33,13 @@ if truncate -s 8G ogromny.bin 2>/dev/null; then
   run -t 3 -- 2 ogromny.bin
   ms=$(( ($(date +%s%N) - t0) / 1000000 ))
   if [ "$TIMED_OUT" -eq 0 ] && [ "$(cat "$OUT")" = "przedostatnia
-ostatnia" ]; then pass "plik 8 GB (rzadki): czytany od konca ($ms ms)"
-  else fail "plik 8 GB (rzadki): czytany od końca" "po $ms ms: $(head -c 60 "$OUT" | tr '\0\n' '0|')"; fi
+ostatnia" ]; then pass "plik 8 GB (rzadki): czytany od końca ($ms ms)"
+  elif [ "$TIMED_OUT" -eq 1 ]; then fail "plik 8 GB (rzadki): czytany od końca" "$(_koniec_programu)"
+  else
+    printf 'przedostatnia\nostatnia\n' > exp
+    mapfile -t d < <(_tabela exp "$OUT" "Twój program")
+    fail "plik 8 GB (rzadki): czytany od końca" "stdout różni się od oczekiwanego:" "${d[@]}"
+  fi
 else
   echo "   (pominięto test pliku 8 GB: truncate nie działa w tym katalogu)"
 fi

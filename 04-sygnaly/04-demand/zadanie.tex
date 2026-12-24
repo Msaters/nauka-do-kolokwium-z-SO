@@ -7,14 +7,15 @@
 Napisz program \kod{./zadanie [STRONA...]}, który obsługuje błędy stron w zakresie adresów od
 \kod{0x10000000} do \kod{0x10010000} (16 stron po 4096 bajtów). Na starcie strony o numerach
 podanych w argumentach (0--15) mapuje jako anonimowe, tylko do odczytu. Następnie czyta ze
-standardowego wejścia adresy szesnastkowo (po jednym w linii), pod każdy zapisuje jeden bajt
+standardowego wejścia adresy szesnastkowo (po jednym w linii, z przedrostkiem \kod{0x} albo bez), pod każdy zapisuje jeden bajt
 i po udanym zapisie wypisuje \kod{ok 0x<adres>}. Procedura obsługi \kod{SIGSEGV}:
 dla brakującej strony wypisuje \kod{MAPERR 0x<strona>: mapuje strone} i mapuje ją do odczytu
 i zapisu; dla strony tylko do odczytu wypisuje \kod{ACCERR 0x<strona>: odblokowuje zapis}
 i odblokowuje zapis; dla adresu spoza zakresu wypisuje \kod{poza zakresem 0x<adres>} i program
 ma się zakończyć z takim kodem wyjścia, jakby został zabity sygnałem \kod{SIGSEGV}.
 \kod{<adres>} to adres z wejścia, a \kod{<strona>} -- adres początku strony, w której on leży.
-Adresy wypisuj małymi literami, bez zer wiodących. Po końcu wejścia kod \kod{0}.
+Wszystkie komunikaty wypisuj na standardowe wyjście, adresy małymi literami i bez zer
+wiodących. Po końcu wejścia kod \kod{0}.
 \wskazowka{W procedurze obsługi sygnału można używać tylko procedur wielobieżnych.}
 \wskazowka[Wskazówka 2]{Adres i rodzaj błędu znajdziesz w argumencie procedury obsługi
 o typie \kod{siginfo\_t}.}

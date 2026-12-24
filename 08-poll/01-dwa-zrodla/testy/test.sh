@@ -57,7 +57,8 @@ sed 's/\[stdin\] //g' "$OUT" > out2
 if cmp -s exp2 out2 && head -c 8 "$OUT" | grep -q '^\[stdin\] '; then
   pass "stdin z pliku (ok. 9 KB), potem koniec"
 else
-  fail "stdin z pliku (ok. 9 KB), potem koniec" "treść wyjścia (bez prefiksów) różni się od pliku"
+  mapfile -t d < <(_tabela exp2 out2 "Twój program")
+  fail "stdin z pliku (ok. 9 KB), potem koniec" "stdout po usunięciu napisów [stdin] różni się od oczekiwanego:" "${d[@]}"
 fi
 
 summary

@@ -43,6 +43,6 @@ bg_wait 3
 check_code "EOF na stdin: kod 0" 0
 
 run -- nie/ma/takiego/katalogu.txt
-check_code_nonzero "nie da się otworzyć pliku: kod błędu"
+check_code "nie da się otworzyć pliku: kod 1" 1
 
 summary

@@ -20,7 +20,7 @@ run -- -a nowy.txt echo x
 printf 'x\n' > exp
 check_file "-a tworzy plik, gdy go nie ma" exp nowy.txt
 perm=$(stat -c %a nowy.txt)
-if [ "$perm" = "644" ] || [ "$perm" = "$(printf '%o' $((0644 & ~0$(umask))))" ]; then pass "prawa nowego pliku 0644 (z umask)"; else fail "prawa nowego pliku 0644" "są: $perm"; fi
+if [ "$perm" = "644" ] || [ "$perm" = "$(printf '%o' $((0644 & ~0$(umask))))" ]; then pass "prawa nowego pliku 0644 (z umask)"; else fail "prawa nowego pliku 0644" "prawa pliku: oczekiwano 644, są $perm"; fi
 
 run -- fds.txt ls /proc/self/fd
 printf '0\n1\n2\n3\n' > exp
@@ -37,6 +37,6 @@ run -- out.txt nie_ma_takiego_programu
 check_out_str "nieistniejący program: exit 127" "exit 127"
 
 run -- nie/ma/katalogu.txt echo x
-check_code_nonzero "nie da się otworzyć pliku: błąd"
+check_code "nie da się otworzyć pliku: kod 1" 1
 
 summary

@@ -6,9 +6,9 @@
 \begin{tresc}{5.2}
 Napisz program \kod{./zadanie LICZNIK K M} ($1 \le K \le 32$, $M \ge 1$), który tworzy $K$
 procesów potomnych, z których każdy $M$ razy zwiększa o 1 liczbę zapisaną tekstowo w pliku
-\kod{LICZNIK} (brak pliku oznacza 0). Dostęp do licznika chroni blokada: plik o nazwie
+\kod{LICZNIK} i zakończoną znakiem nowej linii (brak pliku oznacza 0). Dostęp do licznika chroni blokada: plik o nazwie
 \kod{LICZNIK.lock}, którego istnienie oznacza, że blokada jest założona. Gdy blokada jest
-zajęta, proces czeka chwilę i próbuje ponownie. Rodzic czeka na wszystkie dzieci i wypisuje
+zajęta, proces czeka chwilę i próbuje ponownie. Rodzic czeka na wszystkie dzieci i wypisuje na standardowe wyjście
 końcową wartość licznika. Po zakończeniu programu plik blokady nie może istnieć.
 \wskazowka{Sprawdzenie, czy plik istnieje, i jego utworzenie muszą być jedną operacją.}
 \end{tresc}

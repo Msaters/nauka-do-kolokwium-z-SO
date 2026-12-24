@@ -2,7 +2,7 @@
 Napisz program \kod{./zadanie KOLEJKA...} (od 1 do 8 argumentów), który bez używania
 \kod{sleep} i pokrewnych, a także bez aktywnego czekania, nasłuchuje na linie zapisywane do
 podanych nazwanych kolejek fifo (istnieją już; do każdej mogą kolejno pisać różne procesy, a
-każdy zapis to jedna lub więcej pełnych linii). Każdą linię z kolejki \kod{K} wypisz od razu w
+każdy zapis to jedna lub więcej pełnych linii). Każdą linię z kolejki \kod{K} wypisz od razu na standardowe wyjście w
 postaci \kod{K: linia}. Po otrzymaniu sygnału \kod{SIGUSR1} wypisz jedną linię
 \kod{statystyka: K1=N1 K2=N2 ...}, gdzie \kod{Ni} to liczba linii odczytanych dotąd z kolejki
 \kod{Ki} (w kolejności argumentów). Po otrzymaniu \kod{SIGTERM} wypisz taką samą linię i zakończ

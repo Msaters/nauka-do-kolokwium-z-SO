@@ -4,11 +4,11 @@
 \naglowek{10: Pliki i katalogi}{10.2}{listdir}{B}{30}
 
 \begin{tresc}{10.2}
-Napisz program \kod{./zadanie [KATALOG]}, który wypisuje zawartość katalogu \kod{KATALOG}
+Napisz program \kod{./zadanie [KATALOG]}, który wypisuje na standardowe wyjście zawartość katalogu \kod{KATALOG}
 (domyślnie bieżącego) w formacie przypominającym \kod{ls -l}, pomijając wpisy zaczynające się
 od kropki. Dla każdego wpisu wypisz w jednej linii, oddzielone pojedynczą spacją: typ i
-uprawnienia (np. \kod{-rwsr-xr-x}, \kod{drwxrwxrwt}, z uwzględnieniem bitów set-uid, set-gid i
-sticky), liczbę dowiązań, nazwę właściciela, nazwę grupy, rozmiar w bajtach (dla urządzeń
+uprawnienia dokładnie tak jak w pierwszej kolumnie \kod{ls -l}, bez końcowej kropki ani plusa
+(np. \kod{-rwsr-xr-x}, \kod{drwxrwxrwt}, z uwzględnieniem bitów set-uid, set-gid i sticky), liczbę dowiązań, nazwę właściciela, nazwę grupy, rozmiar w bajtach (dla urządzeń
 znakowych i blokowych zamiast rozmiaru: \kod{major, minor}) i nazwę wpisu. Dla dowiązania
 symbolicznego opisz samo dowiązanie, a po nazwie dopisz \kod{ -> CEL}. Kolejność wpisów jest
 dowolna. Gdy katalogu nie da się otworzyć, zakończ program kodem różnym od \kod{0}.

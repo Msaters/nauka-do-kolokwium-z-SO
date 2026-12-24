@@ -7,7 +7,7 @@
 W katalogu \kod{pliki/} znajduje się program \kod{leaky.c}, który otwiera dane wrażliwe pod
 deskryptorem o nieustalonym numerze, a następnie uruchamia program podany w argumencie.
 Napisz program, który przeszuka swoje otwarte deskryptory i dla każdego deskryptora większego
-niż 2, wskazującego na plik zwykły, w kolejności rosnących numerów wypisze linię
+niż 2, wskazującego na plik zwykły, w kolejności rosnących numerów wypisze na standardowe wyjście linię
 \kod{File descriptor N is 'ŚCIEŻKA' file!} (\kod{N} to numer deskryptora, ścieżka bezwzględna), a pod nią całą zawartość
 pliku od początku. Kod wyjścia \kod{0}. Następnie (bez testu automatycznego) napraw
 \kod{leaky.c} tak, by przy założeniu, że nie może on zamknąć pliku z danymi, Twój program nie

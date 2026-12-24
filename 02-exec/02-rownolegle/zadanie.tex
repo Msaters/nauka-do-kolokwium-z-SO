@@ -5,13 +5,14 @@
 
 \begin{tresc}{2.2}
 Napisz program \kod{./zadanie K} ($1 \le K \le 16$), który czyta ze standardowego wejścia
-polecenia (po jednym w linii; słowa oddzielone spacjami, najwyżej 15 argumentów, puste linie
+polecenia (po jednym w linii; słowa oddzielone jedną lub kilkoma spacjami, najwyżej 15 argumentów, puste linie
 pomijamy) i uruchamia je po kolei tak, by jednocześnie działało najwyżej $K$ z nich. Gdy limit
 jest osiągnięty, program czeka na zakończenie dowolnego z działających poleceń i od razu
-uruchamia kolejne. Po zakończeniu każdego polecenia wypisz od razu \kod{[nr] exit W} albo
+uruchamia kolejne. Po zakończeniu każdego polecenia wypisz od razu na standardowe wyjście \kod{[nr] exit W} albo
 \kod{[nr] signal S}, gdzie \kod{nr} to numer polecenia (od 1), \kod{W} jego kod wyjścia, a \kod{S}
 numer sygnału, który je zabił. Po końcu wejścia poczekaj na
-wszystkie polecenia i zakończ program kodem \kod{0}. Nieudane uruchomienie -- kod \kod{127}.
+wszystkie polecenia i zakończ program kodem \kod{0}. Jeśli polecenia nie da się uruchomić, jego proces kończy się
+kodem \kod{127}. Linie mają najwyżej 1000 znaków.
 \wskazowka{Wynik każdego polecenia ma się pojawić od razu, a nie dopiero na końcu programu.}
 \end{tresc}
 

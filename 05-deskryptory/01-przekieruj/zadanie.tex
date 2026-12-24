@@ -10,8 +10,8 @@ z prawami \kod{0644}; bez \kod{-a} jest czyszczony, z \kod{-a} dane są dopisywa
 Program uruchamiany jest w procesie potomnym z przekierowanym tylko standardowym wyjściem
 i nie może dostać żadnych innych dodatkowych deskryptorów. Po jego zakończeniu wypisz na
 swoje standardowe wyjście \kod{exit W} albo \kod{signal S} (\kod{W} to kod wyjścia programu, \kod{S}
-to numer sygnału, który go zabił). Nieudane uruchomienie programu -- kod \kod{127}; błąd otwarcia
-pliku -- kod \kod{1}.
+to numer sygnału, który go zabił). Jeśli programu nie da się uruchomić, dziecko kończy się
+kodem \kod{127}. Jeśli pliku nie da się otworzyć, zakończ program kodem \kod{1}.
 \end{tresc}
 
 \section*{Przykład}

@@ -5,11 +5,11 @@
 
 \begin{tresc}{4.3}
 Napisz program \kod{./zadanie T} ($1 \le T \le 10$), który w pętli czeka najwyżej $T$ sekund na
-linię ze standardowego wejścia (całą linię wczytuje jednym wywołaniem \kod{read}). Jeśli linia
-przyszła i zawiera liczbę całkowitą, wypisuje \kod{liczba: X} (\kod{X} to ta liczba); niepoprawną linię pomija.
+linię ze standardowego wejścia (całą linię wczytuje jednym wywołaniem \kod{read}; linie mają najwyżej 100 znaków). Jeśli linia
+przyszła i jest liczbą całkowitą (bez innych znaków), wypisuje na standardowe wyjście \kod{liczba: X} (\kod{X} to ta liczba); niepoprawną linię pomija.
 Jeśli przez $T$ sekund nic nie przyszło, wypisuje \kod{timeout} i czeka dalej. Limit czasu
 liczy się osobno dla każdej linii. Po otrzymaniu \kod{SIGINT} wypisuje \kod{przerwano} i kończy
-pętlę, podobnie po końcu wejścia. Na koniec wypisuje \kod{suma: S} (suma wczytanych liczb)
+pętlę. Po końcu wejścia kończy pętlę bez tego napisu. Na koniec wypisuje \kod{suma: S} (suma wczytanych liczb)
 i kończy się kodem \kod{0}.
 \wskazowka{Należy wykorzystać procedury \kod{siglongjmp}, \kod{sigsetjmp} i \kod{alarm}.}
 \end{tresc}

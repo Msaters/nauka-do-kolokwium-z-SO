@@ -19,14 +19,14 @@ check_copy() { # check_copy <opis> <zrodlo> <max zajetych KiB>
 }
 
 printf 'poczatek' > z1; truncate -s 1000000 z1; printf 'koniec' >> z1
-check_copy "plik z dziura w środku" z1 16
+check_copy "plik z dziurą w środku" z1 16
 check_code "kod 0" 0
 
 { printf 'A'; head -c 409599 /dev/zero; } > z2
-check_copy "zera zapisane naprawdę (nie dziura) też stają się dziura" z2 16
+check_copy "zera zapisane naprawdę (nie dziura) też stają się dziurą" z2 16
 
 { printf 'dane'; head -c 50000 /dev/zero; } > z3
-check_copy "zera na samym końcu (ftruncate)" z3 8
+check_copy "zera na samym końcu" z3 8
 
 head -c 300000 /dev/urandom > z4
 check_copy "same dane, bez zer" z4 400

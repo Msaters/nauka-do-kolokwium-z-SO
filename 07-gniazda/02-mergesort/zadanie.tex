@@ -4,9 +4,9 @@
 \naglowek{7: Gniazda lokalne}{7.2}{mergesort}{C}{30}
 
 \begin{tresc}{7.2}
-Napisz program, który wczytuje ze standardowego wejścia liczbę naturalną $n$, a po niej $n$
+Napisz program, który wczytuje ze standardowego wejścia liczbę całkowitą $n \ge 0$, a po niej $n$
 liczb całkowitych (oddzielonych białymi znakami), sortuje je przez scalanie na drzewie procesów
-i wypisuje posortowane, po jednej w linii. Proces główny wczytuje dane i uruchamia proces
+i wypisuje posortowane na standardowe wyjście, po jednej w linii. Proces główny wczytuje dane i uruchamia proces
 sortujący, z którym rozmawia przez gniazdo utworzone przez \kod{socketpair}, przesyłając mu
 $n$ i liczby. Proces sortujący, który dostał jedną liczbę, odsyła ją od razu. W przeciwnym razie
 uruchamia lewe i prawe dziecko (tak samo połączone), przesyła im odpowiednio pierwszą
