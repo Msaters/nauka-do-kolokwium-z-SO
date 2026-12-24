@@ -29,8 +29,20 @@
 
 \fvset{fontsize=\small,frame=single,framesep=2mm,rulecolor=\color{black!30}}
 
+% Stopka: numer strony po prawej; na pierwszej stronie zadania po lewej drobna
+% informacja o tym, jak testy uruchamiaja program.
+\makeatletter
+\def\ps@zwykla{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfil\thepage}\let\@evenfoot\@oddfoot}
+\def\ps@pierwsza{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{{\scriptsize\color{black!45}Testy przekierowują standardowe wyjście programu
+    do pliku albo rury.}\hfil\thepage}\let\@evenfoot\@oddfoot}
+\makeatother
+\AtBeginDocument{\pagestyle{zwykla}}
+
 % \naglowek{modul}{nr}{tytul}{poziom A/B/C}{czas w minutach}
 \newcommand{\naglowek}[5]{%
+  \thispagestyle{pierwsza}%
   {\small SO -- przygotowanie do kolokwium \hfill Moduł #1 \quad
    poziom \textbf{#4} \quad ok. \textbf{#5 min}}\\[-0.4em]
   \rule{\textwidth}{0.4pt}\\[0.2em]
@@ -41,6 +53,7 @@
 
 % \naglowekp{nr zestawu}{tytul}{czas w minutach} -- zadanie z probnego kolokwium
 \newcommand{\naglowekp}[3]{%
+  \thispagestyle{pierwsza}%
   {\small SO -- przygotowanie do kolokwium \hfill Próbne kolokwium #1 \quad
    ok. \textbf{#3 min}}\\[-0.4em]
   \rule{\textwidth}{0.4pt}\\[0.2em]
@@ -51,6 +64,7 @@
 
 % Strona tytulowa probnego kolokwium (jak na prawdziwym).
 \newcommand{\kolokwium}[1]{%
+  \thispagestyle{pierwsza}%
   \begin{center}{\Large Systemy operacyjne}\\[0.3em]
   Próbne kolokwium #1 (ścieżka przygotowań)\\
   czas trwania: 150 minut\end{center}
